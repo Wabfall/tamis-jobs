@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{My account}} — {{My board}}</title>
+<link rel="manifest" href="/board/manifest.webmanifest"><link rel="icon" href="/board/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/board/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Job hunter">
+<link rel="stylesheet" href="/board/design-system.css">
+<script src="/board/i18n.js" defer></script>
+<script src="/board/shell.js" defer></script>
+<script src="/board/account.js" defer></script>
+<script src="/board/session-banner.js" defer></script>
+<style>
+body[data-page="account"] .account-grid { display: grid; gap: 18px; max-width: 760px; }
+body[data-page="account"] .card { border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: #fff; padding: 22px; display: grid; gap: 14px; }
+body[data-page="account"] .card h2 { margin: 0; font-size: 18px; font-weight: 500; }
+body[data-page="account"] .card p { margin: 0; color: #555; font-size: 14px; line-height: 1.6; }
+body[data-page="account"] .card form { display: grid; gap: 12px; max-width: 420px; }
+body[data-page="account"] .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+body[data-page="account"] .status { font-size: 14px; }
+body[data-page="account"] .status.error { color: var(--status-danger-text); }
+body[data-page="account"] .status.ok { color: var(--status-success-text); }
+body[data-page="account"] .danger { border-color: var(--status-danger-bg); }
+body[data-page="account"] button.delete { background: var(--status-danger-text); border-color: var(--status-danger-text); color: white; }
+</style>
+</head>
+<body data-page="account">
+<a class="skip-link" href="#main-content">{{Skip to content}}</a>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar" aria-label="{{Main navigation}}"></aside>
+  <div class="app-workspace">
+    <header class="app-topbar">
+      <button class="icon-button mobile-menu" data-menu-toggle type="button" aria-label="{{Open the navigation}}" aria-controls="app-sidebar" aria-expanded="false"><span data-icon="panel"></span></button>
+      <div class="breadcrumb"><span class="breadcrumb-panel" data-icon="panel" aria-hidden="true"></span><span class="breadcrumb-section">{{My space}}</span><span data-icon="chevron-right"></span><strong>{{My account}}</strong></div>
+    </header>
+    <main class="app-content" id="main-content">
+      <div class="page-heading"><div><p class="eyebrow">{{MY ACCOUNT}}</p><h1>{{Your account, in your hands.}}</h1><p class="page-description" id="who"></p></div></div>
+      <div class="account-grid">
+        <section class="card" aria-labelledby="h-gmail">
+          <h2 id="h-gmail">{{Follow-up by email}}</h2>
+          <p>{{Connect your Gmail box: acknowledgements, interview invitations and refusals move your applications forward on their own. Read-only access; the emails' text is never stored.}}</p>
+          <p class="status" id="gmail-status" role="status"></p>
+          <div class="actions"><a class="button primary" id="gmail-connect" href="/board/account/gmail/connect" hidden>{{Connect Gmail}}</a><button type="button" id="gmail-disconnect" hidden>{{Disconnect Gmail}}</button></div>
+        </section>
+        <section class="card" aria-labelledby="h-password">
+          <h2 id="h-password">{{Change my password}}</h2>
+          <form id="password-form">
+            <div class="field"><label for="p-current">{{Current password}}</label><input id="p-current" name="current" type="password" autocomplete="current-password" required></div>
+            <div class="field"><label for="p-new">{{New password (at least 12 characters)}}</label><input id="p-new" name="password" type="password" autocomplete="new-password" minlength="12" required></div>
+            <div class="field"><label for="p-again">{{Once more}}</label><input id="p-again" name="password2" type="password" autocomplete="new-password" minlength="12" required></div>
+            <div class="actions"><button type="submit" class="primary">{{Change the password}}</button></div>
+            <p class="status" id="password-status" role="status"></p>
+          </form>
+        </section>
+        <section class="card" aria-labelledby="h-export">
+          <h2 id="h-export">{{Export my data}}</h2>
+          <p>{{A zip file: your expectations, ratings, applications and their history, opportunities, prospecting, emails read (subject and sender only) and your application files.}}</p>
+          <div class="actions"><a class="button" href="/board/api/account/export" download>{{Download my data}}</a></div>
+        </section>
+        <section class="card danger" aria-labelledby="h-delete" id="delete-card">
+          <h2 id="h-delete">{{Delete my account}}</h2>
+          <p>{{Everything goes: ratings, applications, files, mailbox connection. It cannot be undone — export first if you want to keep a copy.}}</p>
+          <form id="delete-form">
+            <div class="field"><label for="d-password">{{Current password}}</label><input id="d-password" name="password" type="password" autocomplete="current-password" required></div>
+            <div class="field"><label for="d-confirm" id="d-confirm-label"></label><input id="d-confirm" name="confirm" autocomplete="off" required></div>
+            <div class="actions"><button type="submit" class="delete">{{Delete my account for good}}</button></div>
+            <p class="status" id="delete-status" role="status"></p>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

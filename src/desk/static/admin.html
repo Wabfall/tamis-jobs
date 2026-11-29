@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{Administration}} — {{My board}}</title>
+<link rel="manifest" href="/board/manifest.webmanifest"><link rel="icon" href="/board/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/board/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Job hunter">
+<link rel="stylesheet" href="/board/design-system.css">
+<style>
+/* What only the admin has: dense tables, states, the row menu. Colours and
+   controls come from the design system, as on every other page. */
+body[data-page="admin"] .card { margin-bottom: 18px; }
+body[data-page="admin"] h2 { font-size: 19px; margin: 0 0 12px; }
+body[data-page="admin"] h3 { font-size: 15px; margin: 18px 0 8px; }
+body[data-page="admin"] .muted { color: var(--color-muted); }
+body[data-page="admin"] .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+body[data-page="admin"] .row input { flex: 1; min-width: 220px; }
+body[data-page="admin"] table { border-collapse: collapse; width: 100%; font-size: 13px; }
+body[data-page="admin"] td, body[data-page="admin"] th { padding: 8px; text-align: left; border-bottom: 1px solid var(--color-border); vertical-align: top; }
+body[data-page="admin"] th { color: var(--color-muted); font-weight: 500; }
+body[data-page="admin"] .scroll { overflow: auto; }
+body[data-page="admin"] td.actions { white-space: nowrap; }
+body[data-page="admin"] td.actions > * { vertical-align: top; margin-right: 6px; }
+body[data-page="admin"] td button { min-height: 32px; padding: 4px 12px; font-size: 13px; }
+body[data-page="admin"] .concern { color: var(--status-danger-text); }
+body[data-page="admin"] .warn { color: #8a5a00; }
+body[data-page="admin"] .empty { padding: 14px; color: var(--color-muted); }
+body[data-page="admin"] .budget { display: grid; gap: 6px; min-width: 190px; }
+body[data-page="admin"] .budget .row { gap: 6px; flex-wrap: nowrap; }
+body[data-page="admin"] .budget input { width: 78px; min-width: 0; min-height: 32px; flex: none; padding: 4px 8px; }
+body[data-page="admin"] .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: end; }
+body[data-page="admin"] .settings label { display: grid; gap: 4px; color: var(--color-muted); font-size: 13px; }
+body[data-page="admin"] .split { display: block; font-size: 12px; color: var(--color-muted); }
+body[data-page="admin"] pre { white-space: pre-wrap; background: #f7f7f7; border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 12px; font-size: 12px; max-height: 420px; overflow: auto; }
+body[data-page="admin"] .flash { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--color-dark); color: white; padding: 12px 20px; border-radius: var(--radius-pill); z-index: 30; max-width: 92vw; }
+body[data-page="admin"] .state { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; white-space: nowrap; border: 1px solid var(--color-border); }
+body[data-page="admin"] .state.ok { background: var(--status-success-bg, #e9f6ee); color: var(--status-success-text); border-color: transparent; }
+body[data-page="admin"] .state.warn { background: #fbf1dc; color: #8a5a00; border-color: transparent; }
+body[data-page="admin"] .state.bad { background: var(--status-danger-bg); color: var(--status-danger-text); border-color: transparent; }
+body[data-page="admin"] .state.off { color: var(--color-muted); }
+body[data-page="admin"] .counts { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+body[data-page="admin"] .error { font-size: 12px; color: var(--color-muted); max-width: 420px; overflow-wrap: anywhere; }
+/* The rare actions of a row, folded in a menu; "Delete" alone at its foot,
+   apart from "Reset link" so that one is never clicked for the other. */
+body[data-page="admin"] .row-menu { display: inline-block; text-align: left; }
+body[data-page="admin"] .row-menu > summary { list-style: none; display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface); cursor: pointer; font-size: 13px; white-space: nowrap; }
+body[data-page="admin"] .row-menu > summary::-webkit-details-marker { display: none; }
+body[data-page="admin"] .row-menu[open] > summary { border-color: var(--color-border-strong); }
+/* In the flow of the cell, not floating: the table scrolls sideways, and a
+   floating menu would be cut by its edge. */
+body[data-page="admin"] .row-menu .menu { margin-top: 6px; display: grid; gap: 2px; min-width: 200px; padding: 6px; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow-overlay); }
+body[data-page="admin"] .row-menu .menu button { justify-content: flex-start; border: 0; border-radius: 8px; background: transparent; min-height: 34px; width: 100%; }
+body[data-page="admin"] .row-menu .menu button:hover { background: #f0f0f0; }
+body[data-page="admin"] .row-menu .menu hr { width: 100%; border: 0; border-top: 1px solid var(--color-border); margin: 6px 0; }
+body[data-page="admin"] .row-menu .menu button.danger { color: var(--status-danger-text); }
+</style>
+<script src="/board/i18n.js" defer></script>
+<script src="/board/shell.js" defer></script>
+<script src="/board/admin/admin.js" defer></script>
+<script src="/board/session-banner.js" defer></script>
+</head>
+<body data-page="admin">
+<a class="skip-link" href="#main-content">{{Skip to content}}</a>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar" aria-label="{{Main navigation}}"></aside>
+  <div class="app-workspace">
+    <header class="app-topbar">
+      <button class="icon-button mobile-menu" data-menu-toggle type="button" aria-label="{{Open the navigation}}" aria-controls="app-sidebar" aria-expanded="false"><span data-icon="panel"></span></button>
+      <div class="breadcrumb"><span class="breadcrumb-panel" data-icon="panel" aria-hidden="true"></span><span class="breadcrumb-section">{{Administration space}}</span><span data-icon="chevron-right"></span><strong>{{Administration}}</strong></div>
+    </header>
+    <main class="app-content" id="main-content">
+<div class="page-heading"><div><p class="eyebrow">{{Administration space}}</p><h1>{{Administration}}</h1>
+<p class="page-description" id="common">{{Loading…}}</p></div></div>
+
+<section class="card">
+<h2>{{Invite}}</h2>
+<form id="invite" class="row">
+<input type="email" id="invite-email" placeholder="{{email@example.com}}" required aria-label="{{Email to invite}}">
+<button class="primary" type="submit">{{Create the invitation link}}</button>
+</form>
+<p class="muted">{{The tool sends no email: copy the link and pass it on yourself.}}</p>
+</section>
+
+<section class="card" id="link" hidden>
+<h2 id="link-title"></h2>
+<div class="row"><input id="link-url" readonly aria-label="{{Link to copy}}"><button type="button" id="link-copy">{{Copy}}</button></div>
+<p class="muted" id="link-expiry"></p>
+</section>
+
+<section class="card">
+<h2>{{Accounts}}</h2>
+<div class="scroll"><table>
+<thead><tr><th>{{Account}}</th><th>{{State}}</th><th>{{Admin}}</th><th>{{Telegram}}</th><th>{{column|Email}}</th><th>{{Last sign-in}}</th><th>{{LLM this month / cap}}</th><th>{{Budget}}</th><th>{{Actions}}</th></tr></thead>
+<tbody id="users"><tr><td colspan="9" class="empty">{{Loading…}}</td></tr></tbody>
+</table></div>
+<p class="muted">{{The budget is enforced: at 80 % the account is warned, at 100 % refining stops and the offers only it wanted are no longer annotated, until the 1st of the month. The cost of an annotation is shared between the accounts that want the offer. A top-up only counts for the current month. An exempt account is never stopped, but pays its share.}}</p>
+</section>
+
+<section class="card">
+<h2>{{Budget settings}}</h2>
+<form id="budget-settings" class="settings">
+<label>{{Monthly budget of new accounts (€)}}<input type="number" id="default-budget" min="0" max="100" step="0.5" required></label>
+<label>{{Global monthly cap, all accounts (€, empty: none)}}<input type="number" id="global-cap" min="0" max="1000" step="1"></label>
+<div><button class="primary" type="submit">{{Save}}</button></div>
+</form>
+<p class="muted">{{The global cap stops all annotation and refining, exempt accounts included, until the 1st or until it is raised.}}</p>
+</section>
+
+<section class="card">
+<h2>{{Usage per stage}}</h2>
+<div class="scroll"><table>
+<thead id="usage-head"></thead>
+<tbody id="usage"><tr><td class="empty">{{Loading…}}</td></tr></tbody>
+</table></div>
+</section>
+
+<section class="card">
+<h2>{{Search plan}}</h2>
+<p class="muted" id="plan-summary">{{Loading…}}</p>
+<div class="scroll"><table>
+<thead><tr><th>{{Source}}</th><th>{{Queries}}</th><th>{{Quota / cycle}}</th><th>{{Cycles to cover everything}}</th></tr></thead>
+<tbody id="plan-sources"></tbody>
+</table></div>
+<details>
+<summary>{{Queries, least profitable first}}</summary>
+<div class="scroll"><table>
+<thead><tr><th>{{Source}}</th><th>{{Term}}</th><th>{{Place}}</th><th>{{Accounts}}</th><th>{{Next cycle}}</th><th>{{Last run}}</th><th>{{Fetched}}</th><th>{{New}}</th><th>{{Through the gate}}</th></tr></thead>
+<tbody id="plan-queries"></tbody>
+</table></div>
+</details>
+</section>
+
+<section class="card" id="monitoring">
+<h2>{{Monitoring}}</h2>
+<p class="muted" id="monitor-summary">{{Loading…}}</p>
+<h3>{{Job boards}}</h3>
+<div class="scroll"><table>
+<thead><tr><th>{{Board}}</th><th>{{State}}</th><th>{{Last successful read}}</th><th>{{Offers at the last read}}</th><th>{{New (7 days)}}</th><th>{{Seen again (24 h)}}</th><th>{{Detail}}</th></tr></thead>
+<tbody id="monitor-boards"></tbody>
+</table></div>
+<h3>{{Career pages}}</h3>
+<div class="counts" id="monitor-counts"></div>
+<details>
+<summary>{{Every career page, the ones to look at first}}</summary>
+<div class="scroll"><table>
+<thead><tr><th>{{Source}}</th><th>{{State}}</th><th>{{Last successful read}}</th><th>{{Offers at the last read}}</th><th>{{New (7 days)}}</th><th>{{Seen again (24 h)}}</th><th>{{Detail}}</th></tr></thead>
+<tbody id="monitor-pages"></tbody>
+</table></div>
+</details>
+</section>
+
+<section class="card" id="detail" aria-live="polite" hidden></section>
+
+<section class="card">
+<h2>{{Log}}</h2>
+<div class="scroll"><table>
+<thead><tr><th>{{When}}</th><th>{{Admin}}</th><th>{{Action}}</th><th>{{Account}}</th><th>{{Detail}}</th></tr></thead>
+<tbody id="audit"></tbody>
+</table></div>
+</section>
+    </main>
+  </div>
+</div>
+<p id="flash" class="flash" role="status" hidden></p>
+</body>
+</html>

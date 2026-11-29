@@ -1,0 +1,88 @@
+# Profile template. Copy to config/profile.yaml and replace with the real
+# background. This file is embedded as is in the scoring prompt and in the
+# writing prompt: what is not in it does not exist for the model, and a
+# letter cannot invent anything beyond it.
+#
+# The keys (identite, situation, competences...) are the schema the code
+# reads: keep them as they are. The values can be written in any language.
+#
+# The repository is private, so config/profile.yaml is versioned there. It
+# stays excluded from the Docker image (.dockerignore) and reaches the VPS
+# through a mount.
+
+identite:
+  prenom: First name
+  nom: Last name
+  age: 25
+  ville: Barcelona
+  nationalite: French
+  langues:
+    francais: native
+    anglais: professional
+    espagnol: basic
+
+situation:
+  poste_actuel: Data Engineer
+  entreprise: Current company
+  depuis: 2025-01
+  fin_de_mission: 2027-01
+  preavis_mois: 3
+  annees_experience: 3
+  # This field decides seniority_fit, hence the penalty applied to the
+  # score. Write what is an acceptable stretch and what is below the level:
+  # the model uses it literally.
+  niveau: >
+    Intermediate. Three years of professional experience. A position
+    requiring five years or more is a stretch, not a disqualification. A
+    junior or entry-level position is below their level.
+  disponibilite: "3-month notice period to respect"
+
+recherche:
+  objectif: >
+    What would make a job change interesting — in one sentence, said
+    frankly. It is what the model rates on the growth axis.
+  zones: Europe
+  langue_de_travail_minimum: English
+
+competences:
+  data_engineering: [Python, SQL, dbt, orchestration]
+  software: [TypeScript, React]
+  cloud: [GCP, Docker]
+  ia: [LLM APIs, prompt engineering]
+
+experiences:
+  - entreprise: Current company
+    poste: Data Engineer
+    periode: 2025-01 → today
+    lieu: Barcelona
+    faits:
+      # Verifiable facts, not responsibilities. They are what the cover
+      # letter rephrases.
+      - "X pipeline processing Y per day"
+      - "Build time reduced by about Z %"
+  - entreprise: Previous company
+    poste: Work-study developer
+    periode: 2022-09 → 2024-12
+    lieu: Nantes
+    faits:
+      - "Data visualisation web application"
+
+formation:
+  - School, Master's in computer science, 2022-2025
+  - IUT, DUT in computer science, 2020-2022
+
+certifications:
+  - Optional certification
+
+# Feeds the scoring's passion axis: two or three interests that really
+# matter, not a list of hobbies. Write them as the sector codes of
+# config/taxonomy.yaml (`sectors`), which are French: an interest that matches
+# no sector is ignored.
+centres_interet:
+  - musique
+  - football
+
+liens:
+  site: https://example.github.io/
+  github: https://github.com/example
+  linkedin: https://linkedin.com/in/example

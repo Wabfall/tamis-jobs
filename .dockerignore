@@ -1,0 +1,34 @@
+# Secrets and personal data — these must never reach the image, because the
+# image is pushed to a container registry. The runtime gets them instead from
+# docker-compose: `env_file: .env` and a read-only mount of config/profile.yaml.
+.env
+.env.*
+config/profile.yaml
+
+# Version control history — bloats the image and carries everything ever
+# committed, including anything committed by mistake.
+.git
+.github
+.gitignore
+.gitattributes
+
+# Runtime state, recreated by the container on start
+data/
+logs/
+
+# Not needed at runtime: tests run in CI on the runner, not in the image
+tests/
+perso/perso_tests/
+pro/pro_tests/
+docs/
+pytest.ini
+.pytest_cache/
+.pytest-tmp/
+pytest-cache-files-*/
+
+# Python build artefacts
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/

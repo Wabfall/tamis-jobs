@@ -1,0 +1,31 @@
+{
+  "apiVersion": "1",
+  "jobs": [
+    {
+      "id": "b8f83116-0137-495e-a80e-6946a550e035",
+      "title": "Data Engineer",
+      "department": "Tech & Data",
+      "location": "Barcelona",
+      "employmentType": "FullTime",
+      "publishedAt": "2026-08-17T10:00:01.065+00:00",
+      "isRemote": false,
+      "jobUrl": "https://jobs.ashbyhq.com/qonto/b8f83116",
+      "descriptionPlain": "Build data pipelines with dbt and BigQuery.",
+      "address": {"postalAddress": {"addressRegion": "Barcelona", "addressCountry": "ES"}},
+      "compensation": {"compensationTierSummary": "€55,000 - €70,000"}
+    },
+    {
+      "id": "c9f83116-0137-495e-a80e-6946a550e036",
+      "title": "Analytics Engineer",
+      "department": "Data",
+      "location": "Remote - Europe",
+      "employmentType": "FullTime",
+      "publishedAt": "2026-08-15T10:00:01.065+00:00",
+      "isRemote": true,
+      "jobUrl": "https://jobs.ashbyhq.com/qonto/c9f83116",
+      "descriptionPlain": "Own the semantic layer.",
+      "address": null,
+      "compensation": {"compensationTierSummary": null}
+    }
+  ]
+}

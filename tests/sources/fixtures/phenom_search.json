@@ -1,0 +1,281 @@
+{
+ "ddoResults": {
+  "eagerLoadRefineSearch": {
+   "data": {
+    "jobs": [
+     {
+      "contractType": "Other",
+      "ml_skills": [
+       "linux administration",
+       "linux platform maintenance",
+       "system security",
+       "red hat",
+       "ansible",
+       "terraform",
+       "infrastructure as code",
+       "ci/cd",
+       "devops",
+       "gitlab",
+       "hardening",
+       "access control",
+       "incident troubleshooting",
+       "observability",
+       "elastic",
+       "english communication",
+       "servicenow",
+       "pci dss"
+      ],
+      "salary": "Monthly",
+      "type": "Full-time",
+      "descriptionTeaser": "We are expanding our team: As a Systems Engineer - Linux, you will drive reliable Linux infrastructure through automation and security, supporting both customer and internal services. Collaborate with cross-functional teams to ensure platform reliability and continuous improvement. Ideal for candidates with solid Linux experience and strong administration skills.",
+      "state": "UN SPECIFIED",
+      "siteType": "external",
+      "multi_category": [
+       "Network & Infrastructure",
+       "Cloud",
+       "IT & Engineering"
+      ],
+      "reqId": "TOB-7538729",
+      "city": "MADRID",
+      "latitude": "40.4165",
+      "orgReqId": "7538729",
+      "multi_location": [
+       "MADRID,SPAIN"
+      ],
+      "address": "MADRID,SPAIN",
+      "applyUrl": "https://jobs.digital.orange-business.com/jobs/7538729-systems-engineer-linux/applications/new",
+      "ml_job_parser": {
+       "descriptionTeaser": "We are expanding our team: As a Systems Engineer - Linux, you will drive reliable Linux infrastructure through automation and security, supporting both customer and internal services. Collaborate with cross-functional teams to ensure platform reliability and continuous improvement. Ideal for candidates with solid Linux experience and strong administration skills.",
+       "descriptionTeaser_first200": "Publication date : Apr 09, 2026, 2:05PM. Drive reliable Linux infrastructure through automation, security, and continuous improvement. The team, position & mission. The Core Services team is a cent...",
+       "descriptionTeaser_keyword": "Publication date : Apr 09, 2026, 2:05PM. Drive reliable Linux infrastructure through automation, security, and continuous improvement. The team, position & mission. The Core Services team is a central...",
+       "descriptionTeaser_ats": "Publication date : Apr 09, 2026, 2:05PMDrive reliable Linux infrastructure through automation, security, and continuous improvement.The team, position & mission:The Core Services team is a central par"
+      },
+      "externalApply": true,
+      "cityState": "MADRID",
+      "country": "SPAIN",
+      "workModel": "Hybrid",
+      "visibilityType": "External",
+      "longitude": "-3.70256",
+      "hiringType": "Full-time",
+      "jobId": "TOB-7538729",
+      "locale": "en_GB",
+      "title": "Systems Engineer - Linux",
+      "jobSeqNo": "OYVOCZGBTOB7538729EXTERNALENGB",
+      "postedDate": "2026-09-09T22:05:45.000+0000",
+      "dateCreated": "2026-04-09T16:26:02.668+0000",
+      "company": "Orange Business",
+      "cityStateCountry": "MADRID,SPAIN",
+      "jobVisibility": [
+       "external"
+      ],
+      "location": "MADRID,SPAIN",
+      "category": "IT & Engineering",
+      "mapQueryLocation": "MADRID,SPAIN",
+      "isMultiLocation": true,
+      "multi_location_array": [
+       {
+        "latlong": {
+         "lon": -3.70256,
+         "lat": 40.4165
+        },
+        "location": "MADRID,SPAIN"
+       }
+      ],
+      "isMultiCategory": true,
+      "multi_category_array": [
+       {
+        "category": "Network & Infrastructure"
+       },
+       {
+        "category": "Cloud"
+       },
+       {
+        "category": "IT & Engineering"
+       }
+      ],
+      "badge": ""
+     },
+     {
+      "contractType": "Other",
+      "ml_skills": [
+       "cybersecurity",
+       "business development",
+       "spanish (language)",
+       "english (language)",
+       "sales process management",
+       "consultative selling",
+       "public market sales",
+       "value proposition development",
+       "client relationship management",
+       "french (language)",
+       "audit support",
+       "incident response",
+       "email protection",
+       "micro-soc",
+       "project qualification",
+       "quote preparation",
+       "pre-sales collaboration",
+       "stakeholder engagement",
+       "team collaboration",
+       "interpersonal skills"
+      ],
+      "type": "Full-time",
+      "descriptionTeaser": "We are expanding our team: As a Business Developer in Spain, you will promote Orange Cyberdefense's security solutions and support sales processes for clients. Ideal candidates have experience in cybersecurity sales and strong interpersonal skills.",
+      "state": "UN SPECIFIED",
+      "siteType": "external",
+      "multi_category": [
+       "Customer Experience & Support",
+       "Business & Sales"
+      ],
+      "reqId": "TMT-7940414",
+      "city": "MADRID",
+      "latitude": "40.4165",
+      "orgReqId": "7940414",
+      "multi_location": [
+       "MADRID,SPAIN"
+      ],
+      "address": "MADRID,SPAIN",
+      "applyUrl": "https://jobs.orangecyberdefense.com/jobs/7940414-business-developer-m-f-based-in-spain/applications/new",
+      "ml_job_parser": {
+       "descriptionTeaser": "We are expanding our team: As a Business Developer in Spain, you will promote Orange Cyberdefense's security solutions and support sales processes for clients. Ideal candidates have experience in cybersecurity sales and strong interpersonal skills.",
+       "descriptionTeaser_keyword": "Who we are. Orange Cyberdefense is the Orange Group's strategic entity dedicated to digital security. We support companies of all sizes, critical organizations, administrations and local authorities i...",
+       "descriptionTeaser_ats": "Who we areOrange Cyberdefense is the Orange Group's strategic entity dedicated to digital security.We support companies of all sizes, critical organizations, administrations and local authorities in t",
+       "descriptionTeaser_first200": "Who we are. Orange Cyberdefense is the Orange Group's strategic entity dedicated to digital security. We support companies of all sizes, critical organizations, administrations and local authoritie..."
+      },
+      "externalApply": true,
+      "cityState": "MADRID",
+      "country": "SPAIN",
+      "workModel": "Hybrid",
+      "visibilityType": "External",
+      "longitude": "-3.70256",
+      "hiringType": "Full-time",
+      "jobId": "TMT-7940414",
+      "locale": "en_GB",
+      "title": "Business Developer (M/F) - based in Spain",
+      "jobSeqNo": "OYVOCZGBTMT7940414EXTERNALENGB",
+      "postedDate": "2026-09-09T22:02:36.000+0000",
+      "dateCreated": "2026-06-19T06:37:51.525+0000",
+      "company": "Orange Cyberdefense",
+      "cityStateCountry": "MADRID,SPAIN",
+      "jobVisibility": [
+       "external"
+      ],
+      "location": "MADRID,SPAIN",
+      "category": "Business & Sales",
+      "mapQueryLocation": "MADRID,SPAIN",
+      "isMultiLocation": true,
+      "multi_location_array": [
+       {
+        "latlong": {
+         "lon": -3.70256,
+         "lat": 40.4165
+        },
+        "location": "MADRID,SPAIN"
+       }
+      ],
+      "isMultiCategory": true,
+      "multi_category_array": [
+       {
+        "category": "Customer Experience & Support"
+       },
+       {
+        "category": "Business & Sales"
+       }
+      ],
+      "badge": ""
+     },
+     {
+      "contractType": "Regular",
+      "ml_skills": [
+       "solution development",
+       "project management",
+       "client engagement",
+       "strategic planning",
+       "stakeholder management",
+       "industry regulation compliance",
+       "digital transformation",
+       "saas",
+       "cloud solutions",
+       "data analytics",
+       "leadership",
+       "mentorship",
+       "cross-functional collaboration",
+       "operational efficiency improvement",
+       "revenue growth strategy",
+       "emerging technology assessment",
+       "multilingual communication"
+      ],
+      "type": "Full-time",
+      "descriptionTeaser": "Join our team as a Head of Airline and Transport Industry Solutions, leading the development and management of innovative solutions for the airline and transport sectors. Drive strategic planning, client engagement, and cross-functional collaboration. Ideal for experienced professionals with a strong background in airline or transportation industries.",
+      "state": "MADRID",
+      "siteType": "external",
+      "multi_category": [
+       "Network & Infrastructure"
+      ],
+      "reqId": "ICM-588393",
+      "city": "MADRID",
+      "latitude": "40.4165",
+      "orgReqId": "588393",
+      "multi_location": [
+       "MADRID,MADRID,SPAIN",
+       "MADRID,SPAIN"
+      ],
+      "address": "MADRID,MADRID,SPAIN",
+      "applyUrl": "https://careers-orange.icims.com/jobs/28169/it-and-service-architect---sr/job/login",
+      "ml_job_parser": {
+       "descriptionTeaser": "Join our team as a Head of Airline and Transport Industry Solutions, leading the development and management of innovative solutions for the airline and transport sectors. Drive strategic planning, client engagement, and cross-functional collaboration. Ideal for experienced professionals with a strong background in airline or transportation industries.",
+       "descriptionTeaser_first200": "Publication date : Jul 22, 2026, 12:00AM. Orange Business is here! About usJoin us at Orange Business! We are a network and digital integrator that understands the entire value chain of the digital...",
+       "descriptionTeaser_keyword": "Publication date : Jul 22, 2026, 12:00AM. Orange Business is here! About usJoin us at Orange Business! We are a network and digital integrator that understands the entire value chain of the digital wo...",
+       "descriptionTeaser_ats": "Publication date : Jul 22, 2026, 12:00AMOrange Business is here!About usJoin us at Orange Business!We are a network and digital integrator that understands the entire value chain of the digital world,"
+      },
+      "externalApply": true,
+      "cityState": "MADRID,MADRID",
+      "country": "SPAIN",
+      "workModel": "Not Specified",
+      "visibilityType": "External",
+      "longitude": "-3.70256",
+      "hiringType": "Full-time",
+      "jobId": "ICM-588393",
+      "locale": "en_GB",
+      "title": "IT and Service Architect - Sr",
+      "jobSeqNo": "OYVOCZGBICM588393EXTERNALENGB",
+      "postedDate": "2026-09-09T22:27:15.000+0000",
+      "dateCreated": "2026-08-06T11:55:01.718+0000",
+      "company": "Orange Business",
+      "cityStateCountry": "MADRID,MADRID,SPAIN",
+      "jobVisibility": [
+       "external"
+      ],
+      "location": "MADRID,MADRID,SPAIN",
+      "category": "Network & Infrastructure",
+      "mapQueryLocation": "MADRID,MADRID,SPAIN",
+      "isMultiLocation": true,
+      "multi_location_array": [
+       {
+        "latlong": {
+         "lon": -3.70256,
+         "lat": 40.4165
+        },
+        "location": "MADRID,MADRID,SPAIN"
+       },
+       {
+        "latlong": {
+         "lon": -3.70256,
+         "lat": 40.4165
+        },
+        "location": "MADRID,SPAIN"
+       }
+      ],
+      "isMultiCategory": true,
+      "multi_category_array": [
+       {
+        "category": "Network & Infrastructure"
+       }
+      ],
+      "badge": ""
+     }
+    ]
+   }
+  }
+ }
+}

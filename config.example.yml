@@ -1,0 +1,679 @@
+# An example configuration for the open-source core: copy it to config.yml
+# and adapt it. Every key is described in README.md (Tuning).
+#
+# What changes most from one person to another:
+# - search.region_bonus / city_bonus: points for the places you prefer;
+# - search.passion_axis: what "passion" means in the scoring prompt
+#   ({text: ..., sectors: [...]}); absent, the candidate's own interests;
+# - finance.baseline_city and current_net_monthly: what a job's disposable
+#   income is compared with;
+# - companies: the career boards read every cycle (Greenhouse, Ashby,
+#   Lever, SmartRecruiters, Teamtailor, Workday...);
+# - employers: how you rate employers that have no board here.
+# Secrets come from the environment (.env), never from this file.
+
+telegram:
+  token: ${TELEGRAM_TOKEN}
+  chat_id: ${TELEGRAM_CHAT_ID}
+search:
+  alert_threshold: 74
+  digest_threshold: 55
+  digest_size: 5
+  max_age_days: 45
+  multi_user_scoring: true
+  countries:
+  - FR
+  seniority_penalty:
+    under: 12
+    match: 0
+    over: 20
+  mission_terms:
+    min_tjm: 400
+    min_months: 8
+    low_tjm_penalty: 15
+    short_penalty: 15
+    unknown_tjm_penalty: 6
+    on_terms_bonus: 12
+  region_bonus:
+    grand_ouest: 0
+    province: 0
+    idf: 0
+    remote: 0
+  city_bonus: {}
+  title_penalty:
+    senior: 8
+  paris_tier_ladder:
+    S: 0
+    A: 8
+    B: 12
+    C: 15
+  role_penalty:
+    data_eng: 0
+    autre: 0
+    produit: 22
+    analyse: 22
+    science: 22
+    gouvernance: 22
+    ops: 22
+  years_required_penalty:
+    at_least_7: 6
+    at_least_9: 15
+  onsite_days_penalty:
+    3: 0
+    4: 0
+    5: 0
+  grand_ouest_ceiling: 100
+  work_mode_penalty:
+    onsite: 0
+    hybrid: 0
+    remote: 0
+  listing_max_days: 14
+  weights:
+    growth: 32
+    stack: 34
+    passion: 18
+    money: 12
+    housing: 4
+  tier_bonus:
+    S: 12
+    A: 6
+    B: 0
+    C: 0
+  top_size: 12
+  data_signals:
+  - data
+  - analytics
+  - machine learning
+  - mlops
+  - ' ml'
+  - etl
+  - elt
+  - pipeline
+  - warehouse
+  - lakehouse
+  - streaming
+  - big data
+  - dbt
+  - spark
+  - kafka
+  - bigquery
+  - snowflake
+  - databricks
+  - donnees
+  - données
+  - platform
+  - plateforme
+  - infrastructure
+  - ' ai '
+  - ' ia '
+  - ' bi '
+  - ' ai/'
+  - ' ai-'
+  - genai
+  - gen ai
+  - llm
+  - generative
+  - distributed systems
+  - observability
+  - compute
+  - database
+  - vector
+  role_signals:
+  - engineer
+  - engineering
+  - developer
+  - developpeur
+  - développeur
+  - ingenieur
+  - ingénieur
+  - architect
+  - scientist
+  - researcher
+  weak_role_signals:
+  - lead
+  - expert
+  titles_exclude:
+  - internship
+  - intern
+  - stage
+  - stagiaire
+  - alternance
+  - alternant
+  - alternante
+  - apprenticeship
+  - apprentice
+  - apprenti
+  - apprentie
+  - working student
+  - werkstudent
+  - praktikum
+  - praktikant
+  - graduate
+  - trainee
+  - entry level
+  - entry-level
+  - ios
+  - android
+  - mobile
+  - frontend
+  - front-end
+  - embedded
+  - firmware
+  - solutions engineer
+  - sales engineer
+  - support specialist
+  - it engineer
+  - detection engineer
+  - safety engineer
+  - automation engineer
+  - mechanical engineer
+  - martech engineer
+  - growth engineer
+  - head of
+  - director
+  - vp
+  - manager
+  company_blacklist: []
+  esn:
+  - capgemini
+  - accenture
+  - sopra steria
+  - sopra
+  - atos
+  - cgi
+  - alten
+  - altran
+  - devoteam
+  - talan
+  - wavestone
+  - onepoint
+  - keyrus
+  - viseo
+  - groupe sii
+  - akka
+  - akkodis
+  - expleo
+  - assystem
+  - segula
+  - inetum
+  - econocom
+  - umanis
+  - micropole
+  - hardis
+  - niji
+  - sqli
+  - smile
+  - ausy
+  - alteca
+  - aubay
+  - neurones
+  - ekino
+  - octo technology
+  - zenika
+  - sfeir
+  - ippon
+  - xebia
+  - jems
+  - exalt
+  - klanik
+  - amiltone
+  - consort
+  - exakis nelite
+  - davidson consulting
+  - cellenza
+  - adaming
+  - astek
+  - alter solutions
+  - nexton
+  - visian
+  - skiils
+  - cenova
+  - digistrat
+  - bial-x
+  - actinvision
+  - prerequis
+  - whize
+  - octogone
+  - kicklox
+  - harmattan ai
+  - mp data
+  - insitoo
+  - ekkiden
+  - proxiad
+  - savane consulting
+  - key consulting
+  - management square
+  - icsis
+  - dataworks
+  - odhcom
+  - hoxton partners
+  - deodis
+  - keoni consulting
+  - datapy
+  - storm group
+  - meritis
+  - abylsen
+  - scalian
+  - sogeti
+  - tessi
+  - extia
+  - converteo
+  - cyllene
+  - michael page
+  - hays
+  - robert walters
+  - page personnel
+  - expectra
+  - randstad
+  - adecco
+  - manpower
+  - lynx rh
+  - morgan philips
+  - approach people
+  - urban linker
+  - silkhom
+  - aquila rh
+  - free-work
+  - groupe talents handicap
+  - freelance republik
+  - lehibou
+llm:
+  scoring_model: qwen/qwen3-235b-a22b-2507
+  scoring_price_eur_per_mtok:
+    input: 0.09
+    output: 0.55
+  application_model: moonshotai/kimi-k2.5
+  price_per_mtok_in:
+    qwen/qwen3-235b-a22b-2507: 0.083
+    moonshotai/kimi-k2.5: 0.552
+  price_per_mtok_out:
+    qwen/qwen3-235b-a22b-2507: 0.506
+    moonshotai/kimi-k2.5: 2.76
+finance:
+  currency_to_eur:
+    EUR: 1.0
+    GBP: 1.17
+    USD: 0.92
+    CHF: 1.06
+    SEK: 0.087
+    DKK: 0.134
+    NOK: 0.086
+    PLN: 0.23
+    CZK: 0.04
+  freelance_billable_days: 200
+  freelance_charge_rate: 0.45
+  current_net_monthly: 2500
+  baseline_city: paris
+  remote_residence_city: null
+  cities:
+    barcelona:
+      rent: 1150
+      living: 700
+      tax_rate: 0.22
+      housing_difficulty: 5
+      housing_note: Agences qui mentent sur les prix et les surfaces, visites de groupe, cautions de 2
+        à 3 mois. Parmi les marchés les plus durs d'Europe pour un étranger.
+    madrid:
+      rent: 1150
+      living: 700
+      tax_rate: 0.22
+      housing_difficulty: 5
+      housing_note: 'Même dynamique qu''à Barcelone : pénurie, arnaques fréquentes visant les expatriés,
+        décision à prendre en quelques heures.'
+    valencia:
+      rent: 850
+      living: 620
+      tax_rate: 0.22
+      housing_difficulty: 4
+      housing_note: Moins cher, mais se tend vite sous la pression des nouveaux arrivants. Arnaques en
+        hausse.
+    lisbon:
+      rent: 1150
+      living: 650
+      tax_rate: 0.25
+      housing_difficulty: 5
+      housing_note: Prix décorrélés des salaires locaux, forte concurrence internationale, arnaques très
+        signalées.
+    porto:
+      rent: 900
+      living: 580
+      tax_rate: 0.25
+      housing_difficulty: 4
+      housing_note: Plus respirable que Lisbonne, mais la même tendance avec deux ou trois ans de décalage.
+    paris:
+      rent: 1300
+      living: 800
+      tax_rate: 0.23
+      housing_difficulty: 4
+      housing_note: 'Cher et compétitif, mais encadré : dossier avec garant exigé, bail et préavis protégés.
+        Dur, pas malhonnête.'
+    lyon:
+      rent: 800
+      living: 700
+      tax_rate: 0.23
+      housing_difficulty: 3
+      housing_note: Tendu sans être hostile, mêmes protections légales qu'à Paris.
+    nantes:
+      rent: 700
+      living: 650
+      tax_rate: 0.23
+      housing_difficulty: 2
+      housing_note: Marché accessible, délais raisonnables, peu de pratiques abusives.
+    bordeaux:
+      rent: 750
+      living: 680
+      tax_rate: 0.23
+      housing_difficulty: 3
+      housing_note: Marche tendu depuis l'arrivee de la LGV, dossiers nombreux, mais pratiques encadrees.
+    toulouse:
+      rent: 650
+      living: 650
+      tax_rate: 0.23
+      housing_difficulty: 2
+      housing_note: Offre abondante portee par l'aeronautique et l'etudiant, delais raisonnables.
+    lille:
+      rent: 650
+      living: 640
+      tax_rate: 0.23
+      housing_difficulty: 2
+      housing_note: Accessible, forte rotation etudiante en septembre.
+    marseille:
+      rent: 700
+      living: 650
+      tax_rate: 0.23
+      housing_difficulty: 3
+      housing_note: Prix moderes mais qualite tres inegale d'un quartier a l'autre.
+    strasbourg:
+      rent: 680
+      living: 650
+      tax_rate: 0.23
+      housing_difficulty: 2
+      housing_note: Marche calme, tendu seulement a la rentree universitaire.
+    montpellier:
+      rent: 680
+      living: 640
+      tax_rate: 0.23
+      housing_difficulty: 3
+      housing_note: Demande etudiante forte, offre correcte le reste de l'annee.
+    rennes:
+      rent: 650
+      living: 640
+      tax_rate: 0.23
+      housing_difficulty: 3
+      housing_note: Tendu pour sa taille, pousse par la LGV et l'universite.
+    nice:
+      rent: 800
+      living: 700
+      tax_rate: 0.23
+      housing_difficulty: 4
+      housing_note: 'Saisonnier : la location touristique asseche l''offre longue duree.'
+    grenoble:
+      rent: 620
+      living: 630
+      tax_rate: 0.23
+      housing_difficulty: 2
+      housing_note: Abordable, marche etudiant important.
+    aix-en-provence:
+      rent: 780
+      living: 680
+      tax_rate: 0.23
+      housing_difficulty: 3
+      housing_note: Nettement plus cher que Marseille a quelques kilometres.
+    caen:
+      rent: 550
+      living: 600
+      tax_rate: 0.23
+      housing_difficulty: 2
+      housing_note: Peu tendu.
+    le mans:
+      rent: 500
+      living: 580
+      tax_rate: 0.23
+      housing_difficulty: 1
+      housing_note: Marche detendu.
+    niort:
+      rent: 500
+      living: 580
+      tax_rate: 0.23
+      housing_difficulty: 1
+      housing_note: Marche detendu ; pole mutualiste, donc des postes data sans concurrence parisienne.
+    orleans:
+      rent: 580
+      living: 600
+      tax_rate: 0.23
+      housing_difficulty: 2
+      housing_note: Calme, a une heure de Paris.
+    annecy:
+      rent: 800
+      living: 700
+      tax_rate: 0.23
+      housing_difficulty: 4
+      housing_note: Cher pour sa taille, pression frontaliere suisse et touristique.
+    tours:
+      rent: 570
+      living: 590
+      tax_rate: 0.23
+      housing_difficulty: 2
+      housing_note: Accessible, un peu tendu à la rentrée universitaire.
+    clermont-ferrand:
+      rent: 520
+      living: 570
+      tax_rate: 0.23
+      housing_difficulty: 1
+      housing_note: Un des marchés les plus détendus de France métropolitaine.
+    milan:
+      rent: 1200
+      living: 750
+      tax_rate: 0.28
+      housing_difficulty: 4
+      housing_note: Cher pour l'Italie, agences peu transparentes, beaucoup de sous-location informelle.
+    berlin:
+      rent: 1200
+      living: 750
+      tax_rate: 0.33
+      housing_difficulty: 5
+      housing_note: Vacance quasi nulle, des dizaines de candidats par visite, arnaques en forte hausse.
+        Le loyer est encadré, encore faut-il obtenir le bail.
+    munich:
+      rent: 1500
+      living: 800
+      tax_rate: 0.33
+      housing_difficulty: 5
+      housing_note: Le marché le plus tendu d'Allemagne, cher et saturé.
+    amsterdam:
+      rent: 1800
+      living: 850
+      tax_rate: 0.28
+      housing_difficulty: 5
+      housing_note: Taux de vacance proche de zéro, des dizaines de candidatures en quelques heures, arnaques
+        ciblant spécifiquement les expatriés.
+    rotterdam:
+      rent: 1350
+      living: 780
+      tax_rate: 0.28
+      housing_difficulty: 4
+      housing_note: Un cran plus accessible qu'Amsterdam, mais la même pénurie structurelle néerlandaise.
+    brussels:
+      rent: 1100
+      living: 780
+      tax_rate: 0.35
+      housing_difficulty: 2
+      housing_note: 'Un des marchés les plus équilibrés d''Europe de l''Ouest : offre réelle, délais normaux,
+        bail protecteur.'
+    zurich:
+      rent: 2200
+      living: 1200
+      tax_rate: 0.16
+      housing_difficulty: 4
+      housing_note: Très cher et compétitif, dossiers exigeants, mais procédures transparentes et encadrées.
+    lausanne:
+      rent: 1900
+      living: 1100
+      tax_rate: 0.16
+      housing_difficulty: 4
+      housing_note: Marché très restreint et cher, dossiers exigeants, mais procédures encadrées et transparentes.
+    geneva:
+      rent: 2300
+      living: 1200
+      tax_rate: 0.16
+      housing_difficulty: 5
+      housing_note: 'L''un des marchés les plus tendus d''Europe : pénurie chronique, files d''attente,
+        prix extrêmes.'
+    vienna:
+      rent: 1000
+      living: 720
+      tax_rate: 0.32
+      housing_difficulty: 2
+      housing_note: 'Parc social important et régulation forte : l''une des grandes villes où se loger
+        reste simple.'
+    dublin:
+      rent: 2000
+      living: 900
+      tax_rate: 0.28
+      housing_difficulty: 5
+      housing_note: 'Crise du logement installée depuis des années : offre rare, prix extrêmes, colocation
+        quasi obligatoire.'
+    copenhagen:
+      rent: 1600
+      living: 950
+      tax_rate: 0.37
+      housing_difficulty: 4
+      housing_note: Offre limitée et listes d'attente, marché informel important.
+    stockholm:
+      rent: 1400
+      living: 850
+      tax_rate: 0.3
+      housing_difficulty: 4
+      housing_note: Le bail de première main passe par une file d'attente qui se compte en années ; en
+        pratique, sous-location à prix fort.
+    oslo:
+      rent: 1500
+      living: 950
+      tax_rate: 0.28
+      housing_difficulty: 3
+      housing_note: Cher mais fluide, pratiques correctes.
+    helsinki:
+      rent: 1100
+      living: 800
+      tax_rate: 0.3
+      housing_difficulty: 2
+      housing_note: Offre suffisante, procédures claires, peu d'abus signalés.
+    tallinn:
+      rent: 800
+      living: 600
+      tax_rate: 0.22
+      housing_difficulty: 2
+      housing_note: Marché petit mais accessible, prix contenus.
+    prague:
+      rent: 900
+      living: 620
+      tax_rate: 0.2
+      housing_difficulty: 3
+      housing_note: Se tend sérieusement, agences aux frais opaques.
+    warsaw:
+      rent: 900
+      living: 600
+      tax_rate: 0.2
+      housing_difficulty: 3
+      housing_note: Offre correcte mais prix en hausse rapide.
+    athens:
+      rent: 700
+      living: 550
+      tax_rate: 0.25
+      housing_difficulty: 3
+      housing_note: Prix bas, mais qualité très variable et arnaques signalées.
+    london:
+      rent: 2100
+      living: 1000
+      tax_rate: 0.28
+      housing_difficulty: 5
+      housing_note: Extrêmement cher, décision en quelques heures, frais d'agence et garanties lourdes.
+sources:
+  board_search_terms: 2
+  rss:
+    enabled: false
+    feeds: []
+  amazon:
+    enabled: true
+    countries:
+    - FRA
+  francetravail:
+    max_pages: 4
+    enabled: true
+    max_queries_per_cycle: 20
+  html_sites: []
+mail:
+  senders:
+  - hellowork.com
+  - apec.fr
+  sync_hours: 1
+  catchup_days: 3
+  batch_size: 50
+companies:
+  prestige:
+  - ats: ashby
+    board: mistral.ai
+    tier: S
+    names:
+    - Mistral AI
+  - ats: greenhouse
+    board: helsing
+    tier: A
+  - ats: greenhouse
+    board: waymo
+    tier: A
+  - ats: ashby
+    board: synthesia
+    tier: A
+  - ats: ashby
+    board: sentry
+    tier: A
+  - ats: greenhouse
+    board: stabilityai
+    tier: A
+  data:
+  - ats: workday
+    tenant: thales
+    dc: wd3
+    site: Careers
+    board: thales
+    tier: A
+    names:
+    - Thales
+  - ats: workday
+    tenant: ag
+    dc: wd3
+    site: Airbus
+    board: airbus
+    tier: A
+  - ats: ashby
+    board: nabla
+    tier: A
+  - ats: ashby
+    board: owkin
+    tier: A
+  - ats: smartrecruiters
+    board: SaintGobain
+    tier: B
+  - ats: greenhouse
+    board: databricks
+    tier: S
+employers:
+- name: Apple
+  tier: S
+- name: Google
+  tier: S
+  aliases:
+  - YouTube
+  - Google DeepMind
+- name: Meta
+  tier: S
+- name: Microsoft
+  tier: S
+- name: Amazon
+  tier: S
+  aliases:
+  - AWS
+  - Amazon Web Services
+- name: Hugging Face
+  tier: S

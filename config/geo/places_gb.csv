@@ -1,0 +1,38 @@
+id,kind,name,country,dept,region,lat,lon,population,aliases
+gb:country:gb,country,Royaume-Uni,GB,,,,,,gb|uk|united kingdom|great britain|england
+gb:region:london,region,London,GB,,gb:region:london,,,,greater london|londres
+gb:region:south-east,region,South East,GB,,gb:region:south-east,,,,south east england
+gb:region:south-west,region,South West,GB,,gb:region:south-west,,,,south west england
+gb:region:east-of-england,region,East of England,GB,,gb:region:east-of-england,,,,east anglia
+gb:region:east-midlands,region,East Midlands,GB,,gb:region:east-midlands,,,,
+gb:region:west-midlands,region,West Midlands,GB,,gb:region:west-midlands,,,,
+gb:region:yorkshire-and-the-humber,region,Yorkshire and the Humber,GB,,gb:region:yorkshire-and-the-humber,,,,yorkshire
+gb:region:north-west,region,North West,GB,,gb:region:north-west,,,,north west england
+gb:region:north-east,region,North East,GB,,gb:region:north-east,,,,north east england
+gb:region:scotland,region,Scotland,GB,,gb:region:scotland,,,,ecosse
+gb:region:wales,region,Wales,GB,,gb:region:wales,,,,pays de galles|cymru
+gb:region:northern-ireland,region,Northern Ireland,GB,,gb:region:northern-ireland,,,,irlande du nord
+gb:city:london,city,London,GB,,gb:region:london,51.5072,-0.1276,8900000,londres
+gb:city:birmingham,city,Birmingham,GB,,gb:region:west-midlands,52.4862,-1.8904,1140000,
+gb:city:leeds,city,Leeds,GB,,gb:region:yorkshire-and-the-humber,53.8008,-1.5491,810000,
+gb:city:glasgow,city,Glasgow,GB,,gb:region:scotland,55.8642,-4.2518,630000,
+gb:city:sheffield,city,Sheffield,GB,,gb:region:yorkshire-and-the-humber,53.3811,-1.4701,560000,
+gb:city:manchester,city,Manchester,GB,,gb:region:north-west,53.4808,-2.2426,550000,
+gb:city:edinburgh,city,Edinburgh,GB,,gb:region:scotland,55.9533,-3.1883,520000,edimbourg
+gb:city:liverpool,city,Liverpool,GB,,gb:region:north-west,53.4084,-2.9916,490000,
+gb:city:bristol,city,Bristol,GB,,gb:region:south-west,51.4545,-2.5879,470000,
+gb:city:cardiff,city,Cardiff,GB,,gb:region:wales,51.4816,-3.1791,370000,caerdydd
+gb:city:leicester,city,Leicester,GB,,gb:region:east-midlands,52.6369,-1.1398,370000,
+gb:city:belfast,city,Belfast,GB,,gb:region:northern-ireland,54.5973,-5.9301,345000,
+gb:city:nottingham,city,Nottingham,GB,,gb:region:east-midlands,52.9548,-1.1581,330000,
+gb:city:newcastle-upon-tyne,city,Newcastle upon Tyne,GB,,gb:region:north-east,54.9783,-1.6178,300000,newcastle
+gb:city:plymouth,city,Plymouth,GB,,gb:region:south-west,50.3755,-4.1427,265000,
+gb:city:southampton,city,Southampton,GB,,gb:region:south-east,50.9097,-1.4044,250000,
+gb:city:brighton,city,Brighton,GB,,gb:region:south-east,50.8225,-0.1372,230000,brighton and hove
+gb:city:milton-keynes,city,Milton Keynes,GB,,gb:region:south-east,52.0406,-0.7594,230000,
+gb:city:aberdeen,city,Aberdeen,GB,,gb:region:scotland,57.1497,-2.0943,200000,
+gb:city:reading,city,Reading,GB,,gb:region:south-east,51.4543,-0.9781,175000,
+gb:city:oxford,city,Oxford,GB,,gb:region:south-east,51.7520,-1.2577,162000,
+gb:city:cambridge,city,Cambridge,GB,,gb:region:east-of-england,52.2053,0.1218,145000,
+gb:city:norwich,city,Norwich,GB,,gb:region:east-of-england,52.6309,1.2974,145000,
+gb:city:inverness,city,Inverness,GB,,gb:region:scotland,57.4778,-4.2247,47000,

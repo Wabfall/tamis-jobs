@@ -1,0 +1,291 @@
+"""My account: password, Gmail, export and deletion, without the admin.
+
+Each of these went through the administrator: a forgotten password, an export
+asked for by email, a deletion. They are the account owner's to do.
+"""
+import asyncio
+import io
+import json
+import logging
+import shutil
+import zipfile
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from aiohttp import web
+
+from src.auth.guards import current_user
+from src.auth.passwords import MIN_PASSWORD_LENGTH
+from src.auth.sessions import (SessionStore,
+                               clear_session_cookie, set_session_cookie)
+from src.auth.tokens import OneTimeTokens
+from src.i18n.web import page as i18n_page
+from src.i18n.web import tr
+from src.mail import accounts as gmail_accounts
+from src.users import OWNER_USER_ID, UserRepository
+
+logger = logging.getLogger(__name__)
+
+STATIC = Path(__file__).parent / "static"
+GMAIL_APP = web.AppKey("gmail_app", object)
+PUBLIC_ORIGIN = web.AppKey("public_origin", str)
+
+# The word to type before deleting: a click is not enough for what cannot be
+# undone.
+DELETE_WORD = {"fr": "SUPPRIMER", "en": "DELETE"}
+
+# Never exported: secrets, and other people's traces.
+_NOT_EXPORTED = {"sessions", "one_time_tokens", "user_gmail", "admin_audit",
+                 "schema_migrations"}
+
+
+def _db(request):
+    from src.desk.api import DB
+    return request.app[DB]
+
+
+def _letters(request) -> str:
+    from src.desk.application_api import _letters
+    return _letters(request)
+
+
+async def _body(request) -> dict:
+    from src.desk.api import _json_body
+    return await _json_body(request)
+
+
+def _origin(request) -> str:
+    """The board's public origin, for the OAuth redirect (a GET carries no
+    Origin header, and behind Caddy `request.scheme` is http)."""
+    configured = request.app.get(PUBLIC_ORIGIN)
+    if configured:
+        return configured.rstrip("/")
+    return f"https://{request.host}"
+
+
+# --- the page ------------------------------------------------------------------
+
+async def page(request):
+    return i18n_page(request, STATIC / "account.html")
+
+
+async def script(request):
+    return web.FileResponse(STATIC / "account.js", headers={
+        "Content-Type": "application/javascript; charset=utf-8"})
+
+
+async def account_handler(request):
+    user = current_user(request)
+    app = request.app.get(GMAIL_APP)
+    gmail = None
+    if app is not None:
+        gmail = gmail_accounts.GmailAccounts(_db(request), app).get(user.id)
+    return web.json_response({
+        "email": user.email, "display_name": user.display_name,
+        "telegram_linked": bool(user.telegram_chat_id),
+        "is_owner": user.id == OWNER_USER_ID,
+        "gmail": {"available": app is not None, "connection": gmail},
+    })
+
+
+# --- password ------------------------------------------------------------------
+
+async def password_handler(request):
+    """Changes the password; every other session of the account closes."""
+    user = current_user(request)
+    body = await _body(request)
+    current, new, again = (str(body.get(k, "")) for k in
+                           ("current", "password", "password2"))
+    users = UserRepository(_db(request))
+    if await asyncio.to_thread(users.verify, user.email, current) is None:
+        return web.json_response(
+            {"error": tr("The current password is wrong.")}, status=403)
+    if len(new) < MIN_PASSWORD_LENGTH:
+        return web.json_response(
+            {"error": tr("Password too short: at least 12 characters.")}, status=400)
+    if new != again:
+        return web.json_response(
+            {"error": tr("The two passwords differ.")}, status=400)
+    await asyncio.to_thread(users.set_password, user.id, new)
+    sessions = SessionStore(_db(request))
+    sessions.revoke_all(user.id)
+    response = web.json_response({"ok": True})
+    set_session_cookie(response, sessions.create(user.id))
+    logger.info("account %s changed its password", user.id)
+    return response
+
+
+# --- export --------------------------------------------------------------------
+
+def _user_tables(conn) -> list[str]:
+    tables = [r[0] for r in conn.execute(
+        "SELECT name FROM sqlite_master WHERE type = 'table' "
+        "AND name NOT LIKE 'sqlite_%'")]
+    return [t for t in tables if t not in _NOT_EXPORTED and "user_id" in
+            {c[1] for c in conn.execute(f"PRAGMA table_info({t})")}]
+
+
+def build_export(db, user, letters_dir: str) -> bytes:
+    """A zip: one JSON per table, rows of this account only, and its files."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive, db._conn() as conn:
+        def rows(sql, args):
+            return [dict(r) for r in conn.execute(sql, args).fetchall()]
+
+        def put(name, data):
+            archive.writestr(name, json.dumps(data, ensure_ascii=False,
+                                              indent=1, default=str))
+
+        put("account.json", {k: v for k, v in rows(
+            "SELECT * FROM users WHERE id = ?", (user.id,))[0].items()
+            if k != "password_hash"})
+        for table in sorted(_user_tables(conn)):
+            put(f"{table}.json", rows(f"SELECT * FROM {table} WHERE user_id = ?",
+                                      (user.id,)))
+        ids = [r["id"] for r in rows(
+            "SELECT id FROM outreach_accounts WHERE user_id = ?", (user.id,))]
+        marks = ",".join("?" * len(ids)) or "NULL"
+        put("outreach_contacts.json", rows(
+            f"SELECT * FROM outreach_contacts WHERE account_id IN ({marks})", ids))
+        put("outreach_actions.json", rows(
+            f"SELECT * FROM outreach_actions WHERE account_id IN ({marks})", ids))
+        put("offers_added_by_hand.json", rows(
+            "SELECT * FROM jobs WHERE added_by = ?", (user.id,)))
+        put("settings_and_cursors.json", rows(
+            "SELECT key, value FROM state WHERE key LIKE ?", (f"user:{user.id}:%",)))
+        gmail = rows("SELECT address, connected_at FROM user_gmail WHERE user_id = ?",
+                     (user.id,))
+        put("gmail.json", gmail[0] if gmail else None)
+        folder = Path(letters_dir) / str(user.id)
+        if folder.is_dir():
+            for path in sorted(folder.glob("*.md")):
+                archive.write(path, f"files/{path.name}")
+    return out.getvalue()
+
+
+async def export_handler(request):
+    user = current_user(request)
+    data = await asyncio.to_thread(build_export, _db(request), user,
+                                   _letters(request))
+    day = datetime.now(timezone.utc).date().isoformat()
+    logger.info("account %s exported its data", user.id)
+    return web.Response(body=data, headers={
+        "Content-Type": "application/zip",
+        "Content-Disposition": f'attachment; filename="job-hunter-{day}.zip"',
+        "Cache-Control": "no-store"})
+
+
+# --- deletion ------------------------------------------------------------------
+
+def _last_admin(db, user) -> bool:
+    if not user.is_admin:
+        return False
+    others = [u for u in UserRepository(db).list_active()
+              if u.is_admin and u.id != user.id]
+    return not others
+
+
+def erase(db, user_id: int, letters_dir: str) -> None:
+    """Everything of the account that the cascade does not reach."""
+    with db._conn() as conn:
+        conn.execute("DELETE FROM jobs WHERE added_by = ?", (user_id,))
+        conn.execute("DELETE FROM state WHERE key LIKE ?", (f"user:{user_id}:%",))
+        conn.execute("DELETE FROM application_events WHERE user_id = ?", (user_id,))
+    shutil.rmtree(Path(letters_dir) / str(user_id), ignore_errors=True)
+    UserRepository(db).delete(user_id)
+
+
+async def delete_handler(request):
+    user = current_user(request)
+    body = await _body(request)
+    db = _db(request)
+    if user.id == OWNER_USER_ID:
+        return web.json_response(
+            {"error": tr("Account no. 1 cannot be deleted.")}, status=409)
+    if _last_admin(db, user):
+        return web.json_response(
+            {"error": tr("You are the last administrator: name another one first.")},
+            status=409)
+    word = str(body.get("confirm", "")).strip().upper()
+    if word not in DELETE_WORD.values():
+        return web.json_response(
+            {"error": tr("Type the confirmation word to delete.")}, status=400)
+    users = UserRepository(db)
+    if await asyncio.to_thread(users.verify, user.email,
+                               str(body.get("password", ""))) is None:
+        return web.json_response(
+            {"error": tr("The current password is wrong.")}, status=403)
+    app = request.app.get(GMAIL_APP)
+    if app is not None:
+        await gmail_accounts.revoke(
+            gmail_accounts.GmailAccounts(db, app).delete(user.id))
+    await asyncio.to_thread(erase, db, user.id, _letters(request))
+    logger.warning("account %s deleted itself", user.id)
+    response = web.json_response({"ok": True})
+    clear_session_cookie(response)
+    return response
+
+
+# --- Gmail ---------------------------------------------------------------------
+
+GMAIL_STATE_TTL = timedelta(minutes=15)
+
+
+async def gmail_connect(request):
+    app = request.app.get(GMAIL_APP)
+    if app is None:
+        raise web.HTTPFound("/board/account?gmail=unavailable")
+    user = current_user(request)
+    state = OneTimeTokens(_db(request)).issue("gmail", user_id=user.id,
+                                              ttl=GMAIL_STATE_TTL)
+    raise web.HTTPFound(app.consent_url(
+        _origin(request) + gmail_accounts.CALLBACK_PATH, state))
+
+
+async def gmail_callback(request):
+    """Google's return. The state must be this account's, used once."""
+    app = request.app.get(GMAIL_APP)
+    user = current_user(request)
+    if app is None:
+        raise web.HTTPFound("/board/account?gmail=unavailable")
+    row = OneTimeTokens(_db(request)).consume(request.query.get("state", ""), "gmail")
+    if row is None or row["user_id"] != user.id:
+        raise web.HTTPFound("/board/account?gmail=expired")
+    if "code" not in request.query:
+        raise web.HTTPFound("/board/account?gmail=refused")
+    try:
+        token, address = await gmail_accounts.exchange_code(
+            app, request.query["code"], _origin(request) + gmail_accounts.CALLBACK_PATH)
+    except Exception as e:
+        logger.warning("Gmail connection failed for account %s: %s", user.id, e)
+        raise web.HTTPFound("/board/account?gmail=failed")
+    gmail_accounts.GmailAccounts(_db(request), app).save(user.id, address, token)
+    logger.info("account %s connected its mailbox", user.id)
+    raise web.HTTPFound("/board/account?gmail=connected")
+
+
+async def gmail_disconnect(request):
+    app = request.app.get(GMAIL_APP)
+    if app is None:
+        raise web.HTTPNotFound()
+    user = current_user(request)
+    await gmail_accounts.revoke(
+        gmail_accounts.GmailAccounts(_db(request), app).delete(user.id))
+    return web.json_response({"ok": True})
+
+
+def add_routes(app: web.Application, *, gmail_app=None,
+               public_origin: str | None = None) -> None:
+    if gmail_app is not None:
+        app[GMAIL_APP] = gmail_app
+    if public_origin:
+        app[PUBLIC_ORIGIN] = public_origin
+    app.router.add_get("/board/account", page)
+    app.router.add_get("/board/account.js", script)
+    app.router.add_get("/board/api/account", account_handler)
+    app.router.add_post("/board/api/account/password", password_handler)
+    app.router.add_get("/board/api/account/export", export_handler)
+    app.router.add_post("/board/api/account/delete", delete_handler)
+    app.router.add_get("/board/account/gmail/connect", gmail_connect)
+    app.router.add_get(gmail_accounts.CALLBACK_PATH, gmail_callback)
+    app.router.add_post("/board/api/account/gmail/disconnect", gmail_disconnect)

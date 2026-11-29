@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{Opportunities}} — {{My board}}</title>
+<link rel="manifest" href="/board/manifest.webmanifest"><link rel="icon" href="/board/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/board/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Job hunter">
+<link rel="stylesheet" href="/board/design-system.css">
+<link rel="stylesheet" href="/board/opportunities.css">
+<script src="/board/i18n.js" defer></script>
+<script src="/board/shell.js" defer></script>
+<script src="/board/opportunities.js" defer></script>
+<script src="/board/session-banner.js" defer></script>
+</head>
+<body data-page="opportunities">
+<a class="skip-link" href="#main-content">{{Skip to content}}</a>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar" aria-label="{{Main navigation}}"></aside>
+  <div class="app-workspace">
+    <header class="app-topbar">
+      <button class="icon-button mobile-menu" data-menu-toggle type="button" aria-label="{{Open the navigation}}" aria-controls="app-sidebar" aria-expanded="false"><span data-icon="panel"></span></button>
+      <div class="breadcrumb"><span class="breadcrumb-panel" data-icon="panel" aria-hidden="true"></span><span class="breadcrumb-section">{{My space}}</span><span data-icon="chevron-right"></span><strong>{{Opportunities}}</strong></div>
+      <div class="topbar-meta"><span class="workspace-badge">{{Prepare what comes next}}</span></div>
+    </header>
+    <main class="app-content" id="main-content">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">{{OPPORTUNITIES}}</p>
+          <h1>{{Choose a team. Prepare the meeting.}}</h1>
+          <p class="page-description">{{Your favourites, the facts gathered during conversations and the proofs that make your application concrete.}}</p>
+        </div>
+      </div>
+      <div class="opportunity-resources">
+        <details class="card opportunity-disclosure">
+          <summary><span class="opportunity-resource-icon" data-icon="user"></span><span>{{My positioning and my proofs}}<small>{{Find the experiences to share}}</small></span></summary>
+          <div class="opportunity-resource-content"><div id="profile"></div><div id="library"></div></div>
+        </details>
+        <details class="card opportunity-disclosure" id="review-panel">
+          <summary><span class="opportunity-resource-icon" data-icon="chart"></span><span>{{Review of the steps taken and skills to prepare}}<small>{{Step back from the conversations}}</small></span></summary>
+          <div class="opportunity-resource-content" id="review"></div>
+        </details>
+      </div>
+      <div class="layout opportunity-layout">
+        <aside class="opportunity-directory card" aria-label="{{List of opportunities}}">
+          <div class="opportunity-directory-head">
+            <p class="eyebrow">{{MY SELECTION}}</p>
+            <h2>{{The leads to explore}}</h2>
+            <label for="search">{{Find an opportunity}}<input type="search" id="search" placeholder="{{Company, job or city}}"></label>
+            <p class="muted" id="count" role="status"></p>
+          </div>
+          <div id="targets">{{Loading…}}</div>
+        </aside>
+        <section id="detail" aria-label="{{Opportunity details}}" aria-live="polite"><div class="card opportunity-welcome"><span class="opportunity-welcome-icon" data-icon="sparkles"></span><h2>{{A next step to prepare}}</h2><p class="empty">{{Pick a favourite offer or a prospecting target to qualify it.}}</p></div></section>
+      </div>
+    </main>
+  </div>
+</div>
+<p id="flash" class="flash" role="status" hidden></p>
+</body>
+</html>

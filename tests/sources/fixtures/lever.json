@@ -1,0 +1,12 @@
+[
+  {
+    "id": "ac978161-6f46-4f6b-ad9e-a258e642751c",
+    "text": "Data Engineer",
+    "hostedUrl": "https://jobs.lever.co/example/ac978161",
+    "categories": {"commitment": "Full-time", "location": "London, United Kingdom", "team": "Data"},
+    "country": "GB",
+    "createdAt": 1755000000000,
+    "descriptionPlain": "Work on our data platform with Python and Spark.",
+    "workplaceType": "hybrid"
+  }
+]

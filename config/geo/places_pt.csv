@@ -1,0 +1,22 @@
+id,kind,name,country,dept,region,lat,lon,population,aliases
+pt:country:pt,country,Portugal,PT,,,,,,pt|portugal
+pt:region:norte,region,Norte,PT,,pt:region:norte,,,,nord du portugal|northern portugal
+pt:region:centro,region,Centro,PT,,pt:region:centro,,,,centre du portugal
+pt:region:area-metropolitana-de-lisboa,region,Área Metropolitana de Lisboa,PT,,pt:region:area-metropolitana-de-lisboa,,,,lisbon metropolitan area|grande lisboa|region de lisbonne
+pt:region:alentejo,region,Alentejo,PT,,pt:region:alentejo,,,,
+pt:region:algarve,region,Algarve,PT,,pt:region:algarve,,,,
+pt:region:acores,region,Açores,PT,,pt:region:acores,,,,acores|azores
+pt:region:madeira,region,Madeira,PT,,pt:region:madeira,,,,madere
+pt:city:lisboa,city,Lisboa,PT,,pt:region:area-metropolitana-de-lisboa,38.7223,-9.1393,545000,lisbonne|lisbon|oeiras|sintra|amadora
+pt:city:porto,city,Porto,PT,,pt:region:norte,41.1579,-8.6291,232000,oporto|vila nova de gaia|gaia|matosinhos|maia
+pt:city:braga,city,Braga,PT,,pt:region:norte,41.5454,-8.4265,193000,
+pt:city:guimaraes,city,Guimarães,PT,,pt:region:norte,41.4425,-8.2918,156000,
+pt:city:coimbra,city,Coimbra,PT,,pt:region:centro,40.2033,-8.4103,140000,
+pt:city:leiria,city,Leiria,PT,,pt:region:centro,39.7436,-8.8071,128000,
+pt:city:setubal,city,Setúbal,PT,,pt:region:area-metropolitana-de-lisboa,38.5244,-8.8882,123000,
+pt:city:funchal,city,Funchal,PT,,pt:region:madeira,32.6669,-16.9241,105000,
+pt:city:viseu,city,Viseu,PT,,pt:region:centro,40.6566,-7.9125,99000,
+pt:city:aveiro,city,Aveiro,PT,,pt:region:centro,40.6405,-8.6538,80000,
+pt:city:ponta-delgada,city,Ponta Delgada,PT,,pt:region:acores,37.7412,-25.6756,68000,
+pt:city:faro,city,Faro,PT,,pt:region:algarve,37.0194,-7.9322,65000,
+pt:city:evora,city,Évora,PT,,pt:region:alentejo,38.5714,-7.9135,57000,

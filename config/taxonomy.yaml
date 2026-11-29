@@ -1,0 +1,398 @@
+# What the tool knows how to search for: domains, job families, jobs,
+# sectors and countries. A single file, from which derive the validation of
+# expectations, the annotation prompt (stage 1), the page's choices and, in
+# batch 5, the queries sent to the sources.
+#
+# Adding a domain (health, finance...): a `domains.<code>` block with
+# `enabled: true`. Adding a family: a block under `families`. Nothing to
+# touch in the code.
+#
+# Family codes TRAVEL: the model writes them in `jobs.role_family`,
+# expectations store them, scales name them. So a code is never renamed;
+# codes are added. The seven original families (data_eng, ops, gouvernance,
+# analyse, science, produit, autre) keep their code.
+#
+# `legacy`: for a family added after 2026-10-09, the original family it
+# breaks away from. A scale that does not name it yet applies the penalty of
+# its original family — a backend job, annotated "autre" until then, keeps
+# the treatment of "autre". That is what lets the taxonomy grow without
+# moving a single score.
+#
+# Labels are English; their translations live in `src/i18n/<lang>.json`.
+# `annotate` describes the family to the model, in the annotation prompt.
+#
+# Jobs:
+#   search: terms sent to the sources (batch 5), in the language of the job
+#           boards. Few of them: each one costs queries.
+#   match:  title patterns, compared without accents or case. Free.
+
+domains:
+  tech:
+    label: Tech
+    enabled: true
+    families:
+      data_eng:
+        label: Data engineering
+        annotate: >-
+          building and running pipelines, warehouses, data modelling, data
+          contracts, data architecture included.
+        jobs:
+          - id: data_engineer
+            label: Data engineer
+            search: [data engineer, ingénieur data]
+            match: [data engineer, ingenieur data, ingenieure data, data ingenieur, ingenieur donnees, ingenieur de donnees, ingenieure de donnees, ingenieur big data, big data engineer, data developer, developpeur data, dev data, data ia engineer, data ai engineer, big data, spark, databricks, dbt, snowflake, bigquery, etl, elt, lakehouse, data warehouse, datawarehouse, ingenieur developpement data, expert data]
+          - id: analytics_engineer
+            label: Analytics engineer
+            search: [analytics engineer]
+            match: [analytics engineer, data analyst engineer]
+          - id: data_platform_engineer
+            label: Data platform engineer
+            search: [data platform]
+            match: [data platform, plateforme data, data infrastructure, plateformes data]
+          - id: data_architect
+            label: Data architect
+            search: [architecte data, data architect]
+            match: [architecte data, data architect, architecte donnees, architecte solutions data, architecte solution data]
+          - id: data_lead
+            label: Data lead / tech lead
+            search: [lead data]
+            match: [lead data, data lead, tech lead data, lead data engineer]
+          - id: streaming_engineer
+            label: Streaming / real-time engineer
+            search: [kafka engineer]
+            match: [streaming, kafka, real time data, temps reel]
+      analyse:
+        label: Data analysis, BI
+        annotate: >-
+          data analyst, business intelligence, Power BI, dataviz, reporting.
+          Analysing data, not building it.
+        jobs:
+          - id: data_analyst
+            label: Data analyst
+            search: [data analyst]
+            match: [data analyst, analyste data, analyste de donnees]
+          - id: bi_engineer
+            label: BI developer / engineer
+            search: [business intelligence]
+            match: [business intelligence, bi engineer, bi developer, developpeur bi, consultant bi, power bi]
+      science:
+        label: Data science
+        annotate: >-
+          data scientist, research scientist, statistics, NLP, computer
+          vision. Modelling, not industrialising.
+        jobs:
+          - id: data_scientist
+            label: Data scientist
+            search: [data scientist]
+            match: [data scientist, scientifique des donnees]
+          - id: research_scientist
+            label: Research scientist
+            search: [research scientist]
+            match: [research scientist, chercheur, applied scientist]
+      ml_eng:
+        label: ML engineering, MLOps
+        legacy: science
+        annotate: >-
+          machine learning engineer, MLOps: industrialising, deploying and
+          monitoring models in production.
+        jobs:
+          - id: ml_engineer
+            label: Machine learning engineer
+            search: [machine learning engineer]
+            match: [machine learning engineer, ml engineer, ingenieur machine learning, ingenieur ml]
+          - id: mlops_engineer
+            label: MLOps engineer
+            search: [mlops]
+            match: [mlops, ml ops, ml platform]
+          - id: computer_vision_engineer
+            label: Computer vision engineer
+            search: [computer vision engineer]
+            match: [computer vision, vision par ordinateur]
+      ia_llm:
+        label: Generative AI, LLM
+        legacy: autre
+        annotate: >-
+          AI engineer, LLM engineer: building products on language models
+          (RAG, agents, evaluation, prompts), without training them.
+        jobs:
+          - id: ai_engineer
+            label: AI engineer
+            search: [ai engineer, ingénieur IA]
+            match: [ai engineer, ia engineer, ai software engineer, ingenieur ia, developpeur ia, applied ai, genai, gen ai, generative ai, ia generative, python ia, ia rag, agents ia, agent ia]
+          - id: llm_engineer
+            label: LLM engineer
+            search: [llm engineer]
+            match: [llm, nlp engineer, prompt engineer]
+      gouvernance:
+        label: Governance, data quality
+        annotate: >-
+          data governance, data steward, data quality, data modeler, MDM,
+          compliance.
+        jobs:
+          - id: data_steward
+            label: Data steward / governance
+            search: [data governance]
+            match: [data steward, data governance, gouvernance des donnees, data quality, qualite des donnees, mdm]
+      backend:
+        label: Backend development
+        legacy: autre
+        annotate: >-
+          server-side development: APIs, services, application databases,
+          Java, Python, Go, Node, .NET, PHP.
+        jobs:
+          - id: backend_developer
+            label: Backend developer
+            search: [backend developer, développeur backend]
+            match: [backend, back end, back-end, developpeur back]
+          - id: java_developer
+            label: Java developer
+            search: [développeur java]
+            match: [java, kotlin, spring]
+          - id: python_developer
+            label: Python developer
+            search: [développeur python]
+            match: [python developer, developpeur python, python engineer]
+          - id: go_developer
+            label: Go developer
+            search: [golang developer]
+            match: [golang, go developer, developpeur go]
+          - id: node_developer
+            label: Node.js developer
+            search: [node.js developer]
+            match: [node.js, nodejs, node js]
+          - id: dotnet_developer
+            label: .NET developer
+            search: [développeur .net]
+            match: [.net, c#, dotnet]
+          - id: php_developer
+            label: PHP developer
+            search: [développeur php]
+            match: [php, symfony, laravel]
+          - id: software_engineer
+            label: Software engineer (generalist)
+            search: [software engineer, ingénieur logiciel]
+            match: [software engineer, software developer, ingenieur logiciel, developpeur logiciel, ingenieur developpement]
+      frontend:
+        label: Frontend development
+        legacy: autre
+        annotate: >-
+          web interfaces: React, Vue, Angular, TypeScript, integration,
+          accessibility.
+        jobs:
+          - id: frontend_developer
+            label: Frontend developer
+            search: [frontend developer, développeur front]
+            match: [frontend, front end, front-end, developpeur front, react, vue.js, angular]
+      fullstack:
+        label: Fullstack development
+        legacy: autre
+        annotate: >-
+          end-to-end web development, front and back in comparable shares.
+        jobs:
+          - id: fullstack_developer
+            label: Fullstack developer
+            search: [fullstack developer, développeur full stack]
+            match: [fullstack, full stack, full-stack]
+      mobile:
+        label: Mobile development
+        legacy: autre
+        annotate: >-
+          iOS and Android applications: Swift, Kotlin, React Native, Flutter.
+        jobs:
+          - id: ios_developer
+            label: iOS developer
+            search: [ios developer]
+            match: [ios, swift]
+          - id: android_developer
+            label: Android developer
+            search: [android developer]
+            match: [android]
+          - id: mobile_developer
+            label: Cross-platform mobile developer
+            search: [développeur mobile]
+            match: [mobile, flutter, react native]
+      ops:
+        label: DevOps, SRE, cloud, platform
+        annotate: >-
+          DevOps, SRE, cloud, Kubernetes platform, infrastructure, LLMOps. The
+          job serves the machine more than the data or the product.
+        jobs:
+          - id: devops_engineer
+            label: DevOps engineer
+            search: [devops engineer, ingénieur devops]
+            match: [devops, dev ops, ingenieur devops]
+          - id: sre
+            label: Site reliability engineer (SRE)
+            search: [site reliability engineer]
+            match: [site reliability, sre]
+          - id: cloud_engineer
+            label: Cloud engineer
+            search: [cloud engineer, ingénieur cloud]
+            match: [cloud engineer, ingenieur cloud, aws engineer, gcp engineer, azure engineer, cloud architect, architecte cloud]
+          - id: platform_engineer
+            label: Platform / infrastructure engineer
+            search: [platform engineer]
+            match: [platform engineer, infrastructure engineer, ingenieur infrastructure, ingenieur plateforme, kubernetes]
+      securite:
+        label: Security
+        legacy: autre
+        annotate: >-
+          cybersecurity: application, cloud and network security, SOC,
+          pentest, security governance.
+        jobs:
+          - id: security_engineer
+            label: Security / cybersecurity engineer
+            search: [security engineer, ingénieur cybersécurité]
+            match: [security engineer, cybersecurity, cybersecurite, securite, appsec, devsecops]
+          - id: pentester
+            label: Pentester / SOC
+            search: [pentester]
+            match: [pentest, pentester, soc analyst, analyste soc]
+      qa_test:
+        label: QA, test
+        legacy: autre
+        annotate: >-
+          software quality: automated tests, QA, acceptance testing.
+        jobs:
+          - id: qa_engineer
+            label: QA / test automation engineer
+            search: [qa engineer, ingénieur test]
+            match: [qa engineer, quality assurance, test automation, ingenieur test, testeur, sdet]
+      embarque:
+        label: Embedded, systems
+        legacy: autre
+        annotate: >-
+          embedded software, firmware, real time, systems, C and C++ close to
+          the hardware.
+        jobs:
+          - id: embedded_engineer
+            label: Embedded software engineer
+            search: [embedded software engineer, ingénieur embarqué]
+            match: [embedded, embarque, firmware]
+          - id: cpp_developer
+            label: C / C++ developer
+            search: [développeur c++]
+            match: [c++, cpp]
+      architecture:
+        label: Software architecture, tech lead
+        legacy: autre
+        annotate: >-
+          software or solution architect, tech lead, staff/principal engineer:
+          designing and arbitrating more than delivering alone. A data
+          architect belongs to "data_eng".
+        jobs:
+          - id: software_architect
+            label: Software / solution architect
+            search: [architecte logiciel, solution architect]
+            match: [software architect, architecte logiciel, solution architect, architecte solution]
+          - id: tech_lead
+            label: Tech lead
+            search: [tech lead]
+            match: [tech lead, lead developer, lead dev, staff engineer, principal engineer]
+      produit:
+        label: Product
+        annotate: >-
+          product owner, product manager, project manager, business analyst.
+        jobs:
+          - id: product_manager
+            label: Product manager / owner
+            search: [product manager, product owner]
+            match: [product manager, product owner, chef de produit]
+          - id: project_manager
+            label: Technical project manager
+            search: [chef de projet technique]
+            match: [chef de projet, project manager, scrum master]
+          - id: business_analyst
+            label: Business analyst
+            search: [business analyst]
+            match: [business analyst]
+      design:
+        label: Product design, UX/UI
+        legacy: produit
+        annotate: >-
+          product designer, UX/UI designer, user research.
+        jobs:
+          - id: product_designer
+            label: Product / UX designer
+            search: [product designer, ux designer]
+            match: [product designer, ux designer, ui designer, ux/ui, ux researcher]
+      automatisation:
+        label: Business automation, RPA
+        legacy: autre
+        annotate: >-
+          automating business processes for operations, finance or sales
+          teams: RPA (UiPath, Power Automate, Blue Prism), low-code and no-code
+          workflows (n8n, Make, Zapier, Workato, Power Platform), connecting
+          SaaS tools; RevOps and sales or marketing operations that build CRM
+          workflows (HubSpot, Salesforce). Not test automation ("qa_test"), not industrial
+          automation (PLC, robotics).
+        jobs:
+          - id: business_automation
+            label: Business / process automation specialist
+            search: [business automation, automatización de procesos]
+            match: [business automation, process automation, automation specialist, automations, ai automation, automation analyst, automation consultant, automation developer, automation lead, automation manager, intelligent automation, hyperautomation, workflow automation, automatizacion de procesos, especialista en automatizacion, automatisation des processus]
+          - id: rpa_developer
+            label: RPA developer
+            search: [rpa developer]
+            match: [rpa, robotic process automation, uipath, blue prism, automation anywhere, power automate]
+          - id: lowcode_developer
+            label: Low-code / no-code developer
+            search: [low code developer]
+            match: [low code, lowcode, no code, nocode, n8n, zapier, workato, power platform, power apps, powerapps, appian, outsystems, mendix, pega]
+          - id: revops_automation
+            label: RevOps / sales operations automation
+            search: [revenue operations]
+            match: [revenue operations, revops, rev ops, sales operations, sales ops, gtm operations, gtm engineer, gtm systems, crm automation, marketing automation, hubspot, operations automation]
+      autre:
+        label: Other
+        annotate: none of the above.
+        jobs: []
+
+# The business sectors of the employer, or of a mission's end client. The
+# model picks from this list (stage 1); everyone's passions are expressed in
+# it. A passion outside the list would never be recognised.
+sectors:
+  sport: Sport
+  football: Football
+  musique: Music
+  jeu_video: Video games
+  media: Media, broadcasting
+  mode_luxe: Fashion, luxury
+  sante: Health
+  energie: Energy
+  ecologie: Ecology, climate
+  defense: Defence, aeronautics, space
+  finance: Finance, insurance
+  tech: Software publisher, tech
+  education: Education
+  transport: Transport, mobility
+  commerce: Retail, e-commerce
+  telecom: Telecoms
+  industrie: Industry
+  public: Public sector
+  autre: Other
+
+# The countries a person can target. `collect` says whether collection
+# already covers them: a selectable but uncollected country is kept in the
+# expectations and marked "soon" on the page.
+#
+# Outside France, collection is LinkedIn, Indeed and Welcome to the Jungle
+# (the "tier S" of docs/sources-europe.md); France Travail and Free-Work stay
+# French. A country only costs queries for the accounts that target it.
+countries:
+  FR: {label: France, collect: true}
+  ES: {label: Spain, collect: true}
+  IT: {label: Italy, collect: true}
+  GB: {label: United Kingdom, collect: true}
+  DE: {label: Germany, collect: true}
+  NL: {label: Netherlands, collect: true}
+  BE: {label: Belgium, collect: true}
+  PT: {label: Portugal, collect: true}
+
+# The levels a person can target.
+levels:
+  internship: Internship / apprenticeship
+  junior: Junior (0-2 years)
+  confirme: Mid-level (2-5 years)
+  senior: Senior (5+ years)
+  lead: Lead / staff

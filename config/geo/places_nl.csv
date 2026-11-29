@@ -1,0 +1,36 @@
+id,kind,name,country,dept,region,lat,lon,population,aliases
+nl:country:nl,country,Pays-Bas,NL,,,,,,nl|nederland|netherlands|the netherlands|holland
+nl:region:drenthe,region,Drenthe,NL,,nl:region:drenthe,,,,
+nl:region:flevoland,region,Flevoland,NL,,nl:region:flevoland,,,,
+nl:region:fryslan,region,Fryslân,NL,,nl:region:fryslan,,,,friesland|frise
+nl:region:gelderland,region,Gelderland,NL,,nl:region:gelderland,,,,gueldre
+nl:region:groningen,region,Groningen,NL,,nl:region:groningen,,,,groningue
+nl:region:limburg,region,Limburg,NL,,nl:region:limburg,,,,limbourg
+nl:region:noord-brabant,region,Noord-Brabant,NL,,nl:region:noord-brabant,,,,north brabant|brabant-septentrional
+nl:region:noord-holland,region,Noord-Holland,NL,,nl:region:noord-holland,,,,north holland|hollande-septentrionale
+nl:region:overijssel,region,Overijssel,NL,,nl:region:overijssel,,,,
+nl:region:utrecht,region,Utrecht,NL,,nl:region:utrecht,,,,
+nl:region:zeeland,region,Zeeland,NL,,nl:region:zeeland,,,,zelande
+nl:region:zuid-holland,region,Zuid-Holland,NL,,nl:region:zuid-holland,,,,south holland|hollande-meridionale
+nl:city:amsterdam,city,Amsterdam,NL,,nl:region:noord-holland,52.3676,4.9041,920000,
+nl:city:rotterdam,city,Rotterdam,NL,,nl:region:zuid-holland,51.9244,4.4777,660000,
+nl:city:den-haag,city,Den Haag,NL,,nl:region:zuid-holland,52.0705,4.3007,560000,the hague|la haye|'s-gravenhage
+nl:city:utrecht,city,Utrecht,NL,,nl:region:utrecht,52.0907,5.1214,370000,
+nl:city:eindhoven,city,Eindhoven,NL,,nl:region:noord-brabant,51.4416,5.4697,240000,
+nl:city:groningen,city,Groningen,NL,,nl:region:groningen,53.2194,6.5665,240000,groningue
+nl:city:tilburg,city,Tilburg,NL,,nl:region:noord-brabant,51.5555,5.0913,225000,
+nl:city:almere,city,Almere,NL,,nl:region:flevoland,52.3508,5.2647,220000,
+nl:city:breda,city,Breda,NL,,nl:region:noord-brabant,51.5719,4.7683,185000,
+nl:city:nijmegen,city,Nijmegen,NL,,nl:region:gelderland,51.8126,5.8372,180000,nimegue
+nl:city:arnhem,city,Arnhem,NL,,nl:region:gelderland,51.9851,5.8987,165000,
+nl:city:haarlem,city,Haarlem,NL,,nl:region:noord-holland,52.3874,4.6462,165000,
+nl:city:enschede,city,Enschede,NL,,nl:region:overijssel,52.2215,6.8937,160000,
+nl:city:s-hertogenbosch,city,'s-Hertogenbosch,NL,,nl:region:noord-brabant,51.6978,5.3037,160000,den bosch|bois-le-duc
+nl:city:amersfoort,city,Amersfoort,NL,,nl:region:utrecht,52.1561,5.3878,160000,
+nl:city:zwolle,city,Zwolle,NL,,nl:region:overijssel,52.5168,6.0830,130000,
+nl:city:leiden,city,Leiden,NL,,nl:region:zuid-holland,52.1601,4.4970,125000,leyde
+nl:city:leeuwarden,city,Leeuwarden,NL,,nl:region:fryslan,53.2012,5.7999,125000,
+nl:city:maastricht,city,Maastricht,NL,,nl:region:limburg,50.8514,5.6910,120000,maestricht
+nl:city:delft,city,Delft,NL,,nl:region:zuid-holland,52.0116,4.3571,105000,
+nl:city:assen,city,Assen,NL,,nl:region:drenthe,52.9925,6.5649,69000,
+nl:city:middelburg,city,Middelburg,NL,,nl:region:zeeland,51.4988,3.6136,49000,

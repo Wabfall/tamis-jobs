@@ -1,0 +1,24 @@
+{
+  "jobs": [
+    {
+      "id": 6141481004,
+      "title": "Senior Data Engineer",
+      "absolute_url": "https://job-boards.greenhouse.io/algolia/jobs/6141481004",
+      "location": {"name": "Paris, France"},
+      "company_name": "Algolia",
+      "first_published": "2026-08-18T09:26:35-04:00",
+      "updated_at": "2026-08-21T05:34:19-04:00",
+      "content": "&lt;p&gt;We are looking for a Data Engineer.&lt;/p&gt;&lt;p&gt;Stack: Python, dbt, BigQuery.&lt;/p&gt;"
+    },
+    {
+      "id": 6141481005,
+      "title": "Account Manager",
+      "absolute_url": "https://job-boards.greenhouse.io/algolia/jobs/6141481005",
+      "location": {"name": "Remote"},
+      "company_name": "Algolia",
+      "first_published": "2026-08-19T09:26:35-04:00",
+      "updated_at": "2026-08-19T09:26:35-04:00",
+      "content": "&lt;p&gt;Sell things.&lt;/p&gt;"
+    }
+  ]
+}

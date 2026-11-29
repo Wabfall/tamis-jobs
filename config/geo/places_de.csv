@@ -1,0 +1,48 @@
+id,kind,name,country,dept,region,lat,lon,population,aliases
+de:country:de,country,Allemagne,DE,,,,,,de|deutschland|germany
+de:region:baden-wurttemberg,region,Baden-Württemberg,DE,,de:region:baden-wurttemberg,,,,bade-wurtemberg|baden-wurttemberg
+de:region:bayern,region,Bayern,DE,,de:region:bayern,,,,baviere|bavaria
+de:region:berlin,region,Berlin,DE,,de:region:berlin,,,,
+de:region:brandenburg,region,Brandenburg,DE,,de:region:brandenburg,,,,brandebourg
+de:region:bremen,region,Bremen,DE,,de:region:bremen,,,,breme
+de:region:hamburg,region,Hamburg,DE,,de:region:hamburg,,,,hambourg
+de:region:hessen,region,Hessen,DE,,de:region:hessen,,,,hesse
+de:region:mecklenburg-vorpommern,region,Mecklenburg-Vorpommern,DE,,de:region:mecklenburg-vorpommern,,,,mecklembourg-pomeranie|mecklenburg-western pomerania
+de:region:niedersachsen,region,Niedersachsen,DE,,de:region:niedersachsen,,,,basse-saxe|lower saxony
+de:region:nordrhein-westfalen,region,Nordrhein-Westfalen,DE,,de:region:nordrhein-westfalen,,,,rhenanie-du-nord-westphalie|north rhine-westphalia|nrw
+de:region:rheinland-pfalz,region,Rheinland-Pfalz,DE,,de:region:rheinland-pfalz,,,,rhenanie-palatinat|rhineland-palatinate
+de:region:saarland,region,Saarland,DE,,de:region:saarland,,,,sarre
+de:region:sachsen,region,Sachsen,DE,,de:region:sachsen,,,,saxe|saxony
+de:region:sachsen-anhalt,region,Sachsen-Anhalt,DE,,de:region:sachsen-anhalt,,,,saxe-anhalt|saxony-anhalt
+de:region:schleswig-holstein,region,Schleswig-Holstein,DE,,de:region:schleswig-holstein,,,,
+de:region:thuringen,region,Thüringen,DE,,de:region:thuringen,,,,thuringe|thuringia|thuringen
+de:city:berlin,city,Berlin,DE,,de:region:berlin,52.5200,13.4050,3760000,
+de:city:hamburg,city,Hamburg,DE,,de:region:hamburg,53.5511,9.9937,1850000,hambourg
+de:city:munchen,city,München,DE,,de:region:bayern,48.1351,11.5820,1510000,munich|muenchen
+de:city:koln,city,Köln,DE,,de:region:nordrhein-westfalen,50.9375,6.9603,1080000,cologne|koeln
+de:city:frankfurt-am-main,city,Frankfurt am Main,DE,,de:region:hessen,50.1109,8.6821,770000,frankfurt|francfort
+de:city:stuttgart,city,Stuttgart,DE,,de:region:baden-wurttemberg,48.7758,9.1829,630000,
+de:city:dusseldorf,city,Düsseldorf,DE,,de:region:nordrhein-westfalen,51.2277,6.7735,620000,duesseldorf
+de:city:leipzig,city,Leipzig,DE,,de:region:sachsen,51.3397,12.3731,620000,
+de:city:dortmund,city,Dortmund,DE,,de:region:nordrhein-westfalen,51.5136,7.4653,590000,
+de:city:essen,city,Essen,DE,,de:region:nordrhein-westfalen,51.4556,7.0116,580000,
+de:city:bremen,city,Bremen,DE,,de:region:bremen,53.0793,8.8017,570000,breme
+de:city:dresden,city,Dresden,DE,,de:region:sachsen,51.0504,13.7373,560000,dresde
+de:city:hannover,city,Hannover,DE,,de:region:niedersachsen,52.3759,9.7320,545000,hanovre|hanover
+de:city:nurnberg,city,Nürnberg,DE,,de:region:bayern,49.4521,11.0767,520000,nuremberg|nuernberg
+de:city:bonn,city,Bonn,DE,,de:region:nordrhein-westfalen,50.7374,7.0982,335000,
+de:city:munster,city,Münster,DE,,de:region:nordrhein-westfalen,51.9607,7.6261,320000,muenster
+de:city:mannheim,city,Mannheim,DE,,de:region:baden-wurttemberg,49.4875,8.4660,315000,
+de:city:karlsruhe,city,Karlsruhe,DE,,de:region:baden-wurttemberg,49.0069,8.4037,310000,
+de:city:augsburg,city,Augsburg,DE,,de:region:bayern,48.3705,10.8978,300000,augsbourg
+de:city:aachen,city,Aachen,DE,,de:region:nordrhein-westfalen,50.7753,6.0839,250000,aix-la-chapelle
+de:city:kiel,city,Kiel,DE,,de:region:schleswig-holstein,54.3233,10.1228,250000,
+de:city:magdeburg,city,Magdeburg,DE,,de:region:sachsen-anhalt,52.1205,11.6276,240000,magdebourg
+de:city:freiburg-im-breisgau,city,Freiburg im Breisgau,DE,,de:region:baden-wurttemberg,47.9990,7.8421,235000,freiburg|fribourg-en-brisgau
+de:city:mainz,city,Mainz,DE,,de:region:rheinland-pfalz,49.9929,8.2473,220000,mayence
+de:city:erfurt,city,Erfurt,DE,,de:region:thuringen,50.9848,11.0299,215000,
+de:city:rostock,city,Rostock,DE,,de:region:mecklenburg-vorpommern,54.0924,12.0991,210000,
+de:city:potsdam,city,Potsdam,DE,,de:region:brandenburg,52.3906,13.0645,185000,
+de:city:saarbrucken,city,Saarbrücken,DE,,de:region:saarland,49.2402,6.9969,180000,saarbruecken|sarrebruck
+de:city:heidelberg,city,Heidelberg,DE,,de:region:baden-wurttemberg,49.3988,8.6724,160000,
+de:city:regensburg,city,Regensburg,DE,,de:region:bayern,49.0134,12.1016,155000,ratisbonne

@@ -1,0 +1,20 @@
+id,kind,name,country,dept,region,lat,lon,population,aliases
+be:country:be,country,Belgique,BE,,,,,,be|belgium|belgie|belgien
+be:region:bruxelles-capitale,region,Bruxelles-Capitale,BE,,be:region:bruxelles-capitale,,,,brussels region|brussels-capital|brussels capital region|region de bruxelles-capitale|brussels hoofdstedelijk gewest
+be:region:vlaanderen,region,Vlaanderen,BE,,be:region:vlaanderen,,,,flandre|flanders|flemish region|vlaams gewest
+be:region:wallonie,region,Wallonie,BE,,be:region:wallonie,,,,wallonia|walloon region|wallonie-bruxelles
+be:city:bruxelles,city,Bruxelles,BE,,be:region:bruxelles-capitale,50.8503,4.3517,1220000,brussels|brussel
+be:city:antwerpen,city,Antwerpen,BE,,be:region:vlaanderen,51.2194,4.4025,530000,anvers|antwerp
+be:city:gent,city,Gent,BE,,be:region:vlaanderen,51.0543,3.7174,265000,gand|ghent
+be:city:charleroi,city,Charleroi,BE,,be:region:wallonie,50.4108,4.4446,202000,
+be:city:liege,city,Liège,BE,,be:region:wallonie,50.6326,5.5797,197000,luik|luettich
+be:city:brugge,city,Brugge,BE,,be:region:vlaanderen,51.2093,3.2247,119000,bruges
+be:city:namur,city,Namur,BE,,be:region:wallonie,50.4674,4.8720,113000,namen
+be:city:leuven,city,Leuven,BE,,be:region:vlaanderen,50.8798,4.7005,102000,louvain
+be:city:mons,city,Mons,BE,,be:region:wallonie,50.4542,3.9567,96000,
+be:city:aalst,city,Aalst,BE,,be:region:vlaanderen,50.9378,4.0403,89000,alost
+be:city:mechelen,city,Mechelen,BE,,be:region:vlaanderen,51.0259,4.4776,87000,malines
+be:city:hasselt,city,Hasselt,BE,,be:region:vlaanderen,50.9307,5.3325,80000,
+be:city:kortrijk,city,Kortrijk,BE,,be:region:vlaanderen,50.8280,3.2649,79000,courtrai
+be:city:wavre,city,Wavre,BE,,be:region:wallonie,50.7172,4.6014,35000,waver
+be:city:ottignies-louvain-la-neuve,city,Ottignies-Louvain-la-Neuve,BE,,be:region:wallonie,50.6680,4.6118,32000,louvain-la-neuve

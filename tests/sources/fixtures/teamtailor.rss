@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:tt="https://teamtailor.com/locations">
+  <channel>
+    <title>Deezer</title>
+    <description>Current job openings</description>
+    <link>https://deezer.teamtailor.com/jobs</link>
+    <item>
+      <title>Senior Data Platform Engineer - Data Operations Team (m/f/d)</title>
+      <description>&lt;p&gt;Ingest hundreds of millions of streaming events with &lt;b&gt;Airflow&lt;/b&gt; and BigQuery.&lt;/p&gt;</description>
+      <pubDate>Fri, 24 Apr 2026 17:20:32 +0200</pubDate>
+      <link>https://deezer.teamtailor.com/jobs/7637065-senior-data-platform-engineer-data-operations-team-m-f-d</link>
+      <remoteStatus>none</remoteStatus>
+      <guid>5276c331-edae-4686-92f2-57216e05f0fd</guid>
+      <tt:locations>
+        <tt:location>
+          <tt:name>Deezer Paris</tt:name>
+          <tt:address>24 Rue de Calais</tt:address>
+          <tt:zip>75009</tt:zip>
+          <tt:city>Paris</tt:city>
+          <tt:country>France</tt:country>
+        </tt:location>
+      </tt:locations>
+      <tt:department>Product &amp; Tech</tt:department>
+      <tt:role/>
+    </item>
+<item>
+      <title>ML Engineer Internship - Music Search&amp;Recommendation</title>
+      <description>&lt;p&gt;Ingest hundreds of millions of streaming events with &lt;b&gt;Airflow&lt;/b&gt; and BigQuery.&lt;/p&gt;</description>
+      <pubDate>Tue, 24 Nov 2026 17:51:09 +0100</pubDate>
+      <link>https://deezer.teamtailor.com/jobs/8790689-ml-engineer-internship-music-search-recommendation</link>
+      <remoteStatus>onsite</remoteStatus>
+      <guid>68921326-aabe-488b-9488-3b49d5b23fd1</guid>
+      <tt:locations>
+        <tt:location>
+          <tt:name>Deezer Paris</tt:name>
+          <tt:address>24 Rue de Calais</tt:address>
+          <tt:zip>75009</tt:zip>
+          <tt:city>Paris</tt:city>
+          <tt:country>France</tt:country>
+        </tt:location>
+      </tt:locations>
+      <tt:department>Innovation</tt:department>
+      <tt:role/>
+    </item>
+  </channel>
+</rss>

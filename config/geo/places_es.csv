@@ -1,0 +1,45 @@
+id,kind,name,country,dept,region,lat,lon,population,aliases
+es:country:es,country,Espagne,ES,,,,,,es|espana|spain|españa
+es:region:andalucia,region,Andalucía,ES,,es:region:andalucia,,,,andalousie|andalusia
+es:region:aragon,region,Aragón,ES,,es:region:aragon,,,,aragon
+es:region:asturias,region,Asturias,ES,,es:region:asturias,,,,asturies
+es:region:illes-balears,region,Illes Balears,ES,,es:region:illes-balears,,,,baleares|baleares|iles baleares|balearic islands
+es:region:canarias,region,Canarias,ES,,es:region:canarias,,,,canaries|canary islands
+es:region:cantabria,region,Cantabria,ES,,es:region:cantabria,,,,cantabrie
+es:region:castilla-y-leon,region,Castilla y León,ES,,es:region:castilla-y-leon,,,,castille-et-leon
+es:region:castilla-la-mancha,region,Castilla-La Mancha,ES,,es:region:castilla-la-mancha,,,,castille-la-manche
+es:region:cataluna,region,Cataluña,ES,,es:region:cataluna,,,,catalunya|catalogne|catalonia
+es:region:comunitat-valenciana,region,Comunitat Valenciana,ES,,es:region:comunitat-valenciana,,,,comunidad valenciana|communaute valencienne
+es:region:extremadura,region,Extremadura,ES,,es:region:extremadura,,,,estremadure
+es:region:galicia,region,Galicia,ES,,es:region:galicia,,,,galice
+es:region:comunidad-de-madrid,region,Comunidad de Madrid,ES,,es:region:comunidad-de-madrid,,,,communaute de madrid
+es:region:region-de-murcia,region,Región de Murcia,ES,,es:region:region-de-murcia,,,,murcie
+es:region:navarra,region,Navarra,ES,,es:region:navarra,,,,navarre
+es:region:pais-vasco,region,País Vasco,ES,,es:region:pais-vasco,,,,euskadi|basque country
+es:region:la-rioja,region,La Rioja,ES,,es:region:la-rioja,,,,rioja
+es:city:madrid,city,Madrid,ES,,es:region:comunidad-de-madrid,40.4168,-3.7038,3300000,
+es:city:barcelona,city,Barcelona,ES,,es:region:cataluna,41.3874,2.1686,1640000,barcelone
+es:city:valencia,city,Valencia,ES,,es:region:comunitat-valenciana,39.4699,-0.3763,800000,
+es:city:sevilla,city,Sevilla,ES,,es:region:andalucia,37.3891,-5.9845,685000,seville|séville
+es:city:zaragoza,city,Zaragoza,ES,,es:region:aragon,41.6488,-0.8891,675000,saragosse
+es:city:malaga,city,Málaga,ES,,es:region:andalucia,36.7213,-4.4214,580000,malaga
+es:city:murcia,city,Murcia,ES,,es:region:region-de-murcia,37.9922,-1.1307,460000,murcie
+es:city:palma,city,Palma,ES,,es:region:illes-balears,39.5696,2.6502,420000,palma de mallorca
+es:city:las-palmas-de-gran-canaria,city,Las Palmas de Gran Canaria,ES,,es:region:canarias,28.1235,-15.4363,380000,las palmas
+es:city:bilbao,city,Bilbao,ES,,es:region:pais-vasco,43.2630,-2.9350,345000,bilbo
+es:city:alicante,city,Alicante,ES,,es:region:comunitat-valenciana,38.3452,-0.4810,340000,alacant
+es:city:cordoba,city,Córdoba,ES,,es:region:andalucia,37.8882,-4.7794,320000,cordoue
+es:city:valladolid,city,Valladolid,ES,,es:region:castilla-y-leon,41.6523,-4.7245,300000,
+es:city:vigo,city,Vigo,ES,,es:region:galicia,42.2406,-8.7207,295000,
+es:city:gijon,city,Gijón,ES,,es:region:asturias,43.5322,-5.6611,270000,gijon
+es:city:a-coruna,city,A Coruña,ES,,es:region:galicia,43.3623,-8.4115,245000,la corogne|la coruna
+es:city:granada,city,Granada,ES,,es:region:andalucia,37.1773,-3.5986,230000,grenade
+es:city:vitoria-gasteiz,city,Vitoria-Gasteiz,ES,,es:region:pais-vasco,42.8467,-2.6716,255000,vitoria
+es:city:san-sebastian,city,San Sebastián,ES,,es:region:pais-vasco,43.3183,-1.9812,188000,donostia|saint-sebastien
+es:city:pamplona,city,Pamplona,ES,,es:region:navarra,42.8125,-1.6458,203000,pampelune|iruna
+es:city:santander,city,Santander,ES,,es:region:cantabria,43.4623,-3.8100,172000,
+es:city:oviedo,city,Oviedo,ES,,es:region:asturias,43.3614,-5.8593,220000,
+es:city:salamanca,city,Salamanca,ES,,es:region:castilla-y-leon,40.9701,-5.6635,144000,salamanque
+es:city:girona,city,Girona,ES,,es:region:cataluna,41.9794,2.8214,103000,gerone
+es:city:tarragona,city,Tarragona,ES,,es:region:cataluna,41.1189,1.2445,136000,tarragone
+es:city:cadiz,city,Cádiz,ES,,es:region:andalucia,36.5271,-6.2886,113000,cadix

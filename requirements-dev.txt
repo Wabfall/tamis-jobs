@@ -1,0 +1,9 @@
+# Test tools only, installed after requirements.lock (CI does both): the
+# lock is installed with --require-hashes, which these lines would break if
+# they were in the same file.
+pytest>=8.2.2
+pytest-asyncio>=0.23.7
+pytest-mock>=3.14.0
+# Lint and typing, settings in pyproject.toml (CI job `lint`).
+ruff==0.17.4
+mypy==2.4.1

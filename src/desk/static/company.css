@@ -1,0 +1,33 @@
+/* The company page (UX phase 3): one employer, everything the account knows. */
+body[data-page="company"] .company-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+body[data-page="company"] .company-card { min-width: 0; padding: 22px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+body[data-page="company"] .company-card.wide { grid-column: 1 / -1; }
+body[data-page="company"] .company-card h2 { margin: 0 0 12px; font-size: 18px; font-weight: 500; }
+body[data-page="company"] .company-card h3 { margin: 14px 0 6px; font-size: 15px; font-weight: 500; }
+body[data-page="company"] .company-card p { margin: 6px 0; line-height: 1.55; }
+body[data-page="company"] .muted { color: var(--color-muted); font-size: 14px; }
+body[data-page="company"] .table-scroll { overflow-x: auto; }
+body[data-page="company"] table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+body[data-page="company"] th, body[data-page="company"] td { padding: 10px 8px; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+body[data-page="company"] thead th { color: var(--color-muted); font-weight: 500; }
+body[data-page="company"] td.num, body[data-page="company"] th.num { text-align: right; white-space: nowrap; }
+body[data-page="company"] tr.closed td { color: var(--color-muted); }
+body[data-page="company"] a { color: inherit; text-underline-offset: 3px; }
+body[data-page="company"] .tag { display: inline-flex; padding: 2px 8px; border-radius: 999px; background: var(--status-neutral-bg); color: var(--status-neutral-text); font-size: 12px; white-space: nowrap; }
+body[data-page="company"] .tag.open { background: var(--status-success-bg); color: var(--status-success-text); }
+body[data-page="company"] .tag.status { background: var(--status-info-bg); color: var(--status-info-text); }
+body[data-page="company"] .list { list-style: none; margin: 0; padding: 0; }
+body[data-page="company"] .list > li { padding: 12px 0; border-top: 1px solid var(--color-border); }
+body[data-page="company"] .list > li:first-child { border-top: 0; padding-top: 0; }
+body[data-page="company"] .note-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+body[data-page="company"] .note-rating { font-weight: 500; font-variant-numeric: tabular-nums; }
+body[data-page="company"] blockquote { margin: 6px 0 0; padding-left: 12px; border-left: 2px solid var(--color-border-strong); color: #454545; }
+body[data-page="company"] .history { margin: 6px 0 0; padding-left: 18px; color: #555; font-size: 13px; }
+body[data-page="company"] .empty { color: var(--color-muted); }
+@media (max-width: 900px) {
+  body[data-page="company"] .company-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  body[data-page="company"] .company-card { padding: 18px; }
+  body[data-page="company"] .hide-narrow { display: none; }
+}

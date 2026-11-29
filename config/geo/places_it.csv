@@ -1,0 +1,46 @@
+id,kind,name,country,dept,region,lat,lon,population,aliases
+it:country:it,country,Italie,IT,,,,,,it|italia|italy
+it:region:abruzzo,region,Abruzzo,IT,,it:region:abruzzo,,,,abruzzes
+it:region:basilicata,region,Basilicata,IT,,it:region:basilicata,,,,basilicate
+it:region:calabria,region,Calabria,IT,,it:region:calabria,,,,calabre
+it:region:campania,region,Campania,IT,,it:region:campania,,,,campanie
+it:region:emilia-romagna,region,Emilia-Romagna,IT,,it:region:emilia-romagna,,,,emilie-romagne
+it:region:friuli-venezia-giulia,region,Friuli-Venezia Giulia,IT,,it:region:friuli-venezia-giulia,,,,frioul-venetie julienne
+it:region:lazio,region,Lazio,IT,,it:region:lazio,,,,latium
+it:region:liguria,region,Liguria,IT,,it:region:liguria,,,,ligurie
+it:region:lombardia,region,Lombardia,IT,,it:region:lombardia,,,,lombardie|lombardy
+it:region:marche,region,Marche,IT,,it:region:marche,,,,marches
+it:region:molise,region,Molise,IT,,it:region:molise,,,,
+it:region:piemonte,region,Piemonte,IT,,it:region:piemonte,,,,piemont|piedmont
+it:region:puglia,region,Puglia,IT,,it:region:puglia,,,,pouilles|apulia
+it:region:sardegna,region,Sardegna,IT,,it:region:sardegna,,,,sardaigne|sardinia
+it:region:sicilia,region,Sicilia,IT,,it:region:sicilia,,,,sicile|sicily
+it:region:toscana,region,Toscana,IT,,it:region:toscana,,,,toscane|tuscany
+it:region:trentino-alto-adige,region,Trentino-Alto Adige,IT,,it:region:trentino-alto-adige,,,,trentin-haut-adige
+it:region:umbria,region,Umbria,IT,,it:region:umbria,,,,ombrie
+it:region:valle-d-aosta,region,Valle d'Aosta,IT,,it:region:valle-d-aosta,,,,vallee d'aoste|aosta valley
+it:region:veneto,region,Veneto,IT,,it:region:veneto,,,,venetie
+it:city:roma,city,Roma,IT,,it:region:lazio,41.9028,12.4964,2750000,rome
+it:city:milano,city,Milano,IT,,it:region:lombardia,45.4642,9.1900,1370000,milan
+it:city:napoli,city,Napoli,IT,,it:region:campania,40.8518,14.2681,910000,naples
+it:city:torino,city,Torino,IT,,it:region:piemonte,45.0703,7.6869,845000,turin
+it:city:palermo,city,Palermo,IT,,it:region:sicilia,38.1157,13.3615,630000,palerme
+it:city:genova,city,Genova,IT,,it:region:liguria,44.4056,8.9463,560000,genes|genoa
+it:city:bologna,city,Bologna,IT,,it:region:emilia-romagna,44.4949,11.3426,390000,bologne
+it:city:firenze,city,Firenze,IT,,it:region:toscana,43.7696,11.2558,360000,florence
+it:city:bari,city,Bari,IT,,it:region:puglia,41.1171,16.8719,315000,
+it:city:catania,city,Catania,IT,,it:region:sicilia,37.5079,15.0830,300000,catane
+it:city:venezia,city,Venezia,IT,,it:region:veneto,45.4408,12.3155,250000,venise|venice
+it:city:verona,city,Verona,IT,,it:region:veneto,45.4384,10.9916,255000,verone
+it:city:padova,city,Padova,IT,,it:region:veneto,45.4064,11.8768,207000,padoue|padua
+it:city:trieste,city,Trieste,IT,,it:region:friuli-venezia-giulia,45.6495,13.7768,200000,
+it:city:brescia,city,Brescia,IT,,it:region:lombardia,45.5416,10.2118,197000,
+it:city:bergamo,city,Bergamo,IT,,it:region:lombardia,45.6983,9.6773,120000,bergame
+it:city:modena,city,Modena,IT,,it:region:emilia-romagna,44.6471,10.9252,185000,modene
+it:city:parma,city,Parma,IT,,it:region:emilia-romagna,44.8015,10.3279,196000,parme
+it:city:pisa,city,Pisa,IT,,it:region:toscana,43.7228,10.4017,90000,pise
+it:city:trento,city,Trento,IT,,it:region:trentino-alto-adige,46.0748,11.1217,118000,trente
+it:city:cagliari,city,Cagliari,IT,,it:region:sardegna,39.2238,9.1217,150000,
+it:city:perugia,city,Perugia,IT,,it:region:umbria,43.1107,12.3908,162000,perouse
+it:city:ancona,city,Ancona,IT,,it:region:marche,43.6158,13.5189,99000,ancone
+it:city:pescara,city,Pescara,IT,,it:region:abruzzo,42.4618,14.2161,119000,

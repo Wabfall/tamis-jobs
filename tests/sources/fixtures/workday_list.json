@@ -1,0 +1,1434 @@
+{
+ "total": 745,
+ "jobPostings": [
+  {
+   "title": "Summer Internship - Digital/AI Transformation",
+   "externalPath": "/job/Herndon-Area-VA/Summer-Internship---Digital-AI-Transformation_JR10437881",
+   "locationsText": "Herndon Area, VA",
+   "postedOn": "Posted Today",
+   "bulletFields": [
+    "JR10437881"
+   ]
+  },
+  {
+   "title": "Harness/Electrical/Electronics ME Spacecraft AIT",
+   "externalPath": "/job/Getafe-Area/Harness-Electrical-Electronics-ME-Spacecraft-AIT_JR10438708",
+   "locationsText": "Getafe Area",
+   "postedOn": "Posted Today",
+   "bulletFields": [
+    "JR10438708"
+   ]
+  },
+  {
+   "title": "Trainee Cadena de Suministro (Compras Técnicas)",
+   "externalPath": "/job/Mexico-City-Area/Trainee-Cadena-de-Suministro--Compras-Tcnicas-_JR10438160",
+   "locationsText": "Mexico City Area",
+   "postedOn": "Posted Today",
+   "bulletFields": [
+    "JR10438160"
+   ]
+  }
+ ],
+ "facets": [
+  {
+   "facetParameter": "startDate",
+   "descriptor": "Posting Date",
+   "values": [
+    {
+     "descriptor": "1 Day",
+     "id": "29d7affdc34a10001f8fca311c1900f7",
+     "count": 45
+    },
+    {
+     "descriptor": "1 Week",
+     "id": "29d7affdc34a10001f8fca3a631900f8",
+     "count": 135
+    },
+    {
+     "descriptor": "2-4 Weeks",
+     "id": "29d7affdc34a10001f8fca432d1900f9",
+     "count": 214
+    },
+    {
+     "descriptor": "5-8 Weeks",
+     "id": "29d7affdc34a10001f8fca4bdfa900fa",
+     "count": 173
+    },
+    {
+     "descriptor": "9-12 Weeks",
+     "id": "29d7affdc34a10001f8fca54962100fb",
+     "count": 69
+    },
+    {
+     "descriptor": "12+ Weeks",
+     "id": "29d7affdc34a10001f8fca5d314100fc",
+     "count": 92
+    }
+   ]
+  },
+  {
+   "facetParameter": "jobFamilyGroup",
+   "descriptor": "Job Category",
+   "values": [
+    {
+     "descriptor": "Engineering <FU-EN>",
+     "id": "f5811cef9cb5018463377f3f550a1bf2",
+     "count": 236
+    },
+    {
+     "descriptor": "Digital <FU-IM>",
+     "id": "f5811cef9cb5015323ad7f3f550a1df2",
+     "count": 127
+    },
+    {
+     "descriptor": "Customer Services and Support <FU-CS>",
+     "id": "f5811cef9cb501204ba8803f550a23f2",
+     "count": 89
+    },
+    {
+     "descriptor": "Management <FU-FA>",
+     "id": "f5811cef9cb50102a000803f550a1ff2",
+     "count": 61
+    },
+    {
+     "descriptor": "Manuf., Assembly, Integr. & Test <FU-MA>",
+     "id": "f5811cef9cb5010551c57e3f550a19f2",
+     "count": 50
+    },
+    {
+     "descriptor": "P&PM and Configuration Mgmt <FU-PP>",
+     "id": "f5811cef9cb501e5d34e803f550a21f2",
+     "count": 40
+    },
+    {
+     "descriptor": "Quality <FU-QU>",
+     "id": "f5811cef9cb50109de76813f550a27f2",
+     "count": 30
+    },
+    {
+     "descriptor": "Supply Management <FU-SM>",
+     "id": "f5811cef9cb501b88b02813f550a25f2",
+     "count": 27
+    },
+    {
+     "descriptor": "Corporate Governance <FU-CG>",
+     "id": "f5811cef9cb501d44e8f7d3f550a13f2",
+     "count": 18
+    },
+    {
+     "descriptor": "Human Resources <FU-HR>",
+     "id": "f5811cef9cb50129aec07c3f550a11f2",
+     "count": 12
+    },
+    {
+     "descriptor": "Business Improvement <FU-BI>",
+     "id": "da36f3244b431000b193182f71f70000",
+     "count": 12
+    },
+    {
+     "descriptor": "Marketing, Sales & Commercial Contracts <FU-MC>",
+     "id": "f5811cef9cb5012a71527e3f550a17f2",
+     "count": 8
+    },
+    {
+     "descriptor": "Finance <FU-FI>",
+     "id": "f5811cef9cb5015f16047e3f550a15f2",
+     "count": 8
+    },
+    {
+     "descriptor": "Health & Safety <FU-HS>",
+     "id": "f1d680b72a631001a64812ae9b510000",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "facetParameter": "jobFamily",
+   "descriptor": "Job Family",
+   "values": [
+    {
+     "descriptor": "Digital <JF-IM-DI>",
+     "id": "f5811cef9cb501602cf214e9540adaec",
+     "count": 127
+    },
+    {
+     "descriptor": "Customer Eng.&Technical Support&Services <JF-CS-PS>",
+     "id": "f5811cef9cb501b8d3af13e9540ad0ec",
+     "count": 47
+    },
+    {
+     "descriptor": "Support to Management <JF-FA-ES>",
+     "id": "f5811cef9cb50126afe528e9540a48ed",
+     "count": 40
+    },
+    {
+     "descriptor": "Programme & Project Management <JF-PP-PM>",
+     "id": "f5811cef9cb501a0e0c525e9540a30ed",
+     "count": 33
+    },
+    {
+     "descriptor": "Software Engineering <JF-EN-EK>",
+     "id": "f5811cef9cb5018f6f641ee9540a16ed",
+     "count": 32
+    },
+    {
+     "descriptor": "Testing <JF-EN-ET>",
+     "id": "f5811cef9cb50154f3b02ae9540a52ed",
+     "count": 28
+    },
+    {
+     "descriptor": "Structure Design & Integration <JF-EN-EO>",
+     "id": "f5811cef9cb501640dcd27e9540a40ed",
+     "count": 26
+    },
+    {
+     "descriptor": "Manufacturing Engineering <JF-MA-ME>",
+     "id": "f5811cef9cb5019c573925e9540a2ced",
+     "count": 26
+    },
+    {
+     "descriptor": "Computing&Comm and Info& Data Processing <JF-EN-EB>",
+     "id": "f5811cef9cb501caed5212e9540ac4ec",
+     "count": 24
+    },
+    {
+     "descriptor": "Qualification & Operability <JF-EN-EJ>",
+     "id": "f5811cef9cb501d1819127e9540a3eed",
+     "count": 20
+    },
+    {
+     "descriptor": "Quality Assurance <JF-QU-QA>",
+     "id": "f5811cef9cb5019a2fe613e9540ad2ec",
+     "count": 18
+    },
+    {
+     "descriptor": "Material Support & services <JF-CS-MS>",
+     "id": "f5811cef9cb501e37bfd18e9540af8ec",
+     "count": 18
+    },
+    {
+     "descriptor": "Leadership <JF-FA-EM>",
+     "id": "f5811cef9cb50147e10916e9540ae2ec",
+     "count": 18
+    },
+    {
+     "descriptor": "Flight & Space Physics <JF-EN-EE>",
+     "id": "f5811cef9cb501b289ee1de9540a12ed",
+     "count": 17
+    },
+    {
+     "descriptor": "Sub-system development <JF-EN-EQ>",
+     "id": "f5811cef9cb501b57dc616e9540ae8ec",
+     "count": 16
+    },
+    {
+     "descriptor": "Sourcing, Buying and Ordering <JF-SM-SP>",
+     "id": "f5811cef9cb5012bde3314e9540ad4ec",
+     "count": 14
+    },
+    {
+     "descriptor": "Chief Engineering & Architecture <JF-EN-EA>",
+     "id": "f5811cef9cb50168a9a828e9540a46ed",
+     "count": 14
+    },
+    {
+     "descriptor": "Vehicle Mission & Control <JF-EN-EU>",
+     "id": "f5811cef9cb501586f6617e9540aeaec",
+     "count": 12
+    },
+    {
+     "descriptor": "Improvement & Performance Management <JF-BI-IP>",
+     "id": "da36f3244b431000b19f1f600a350000",
+     "count": 12
+    },
+    {
+     "descriptor": "HR Expertise <JF-HR-CC>",
+     "id": "f5811cef9cb501e9064213e9540accec",
+     "count": 12
+    },
+    {
+     "descriptor": "Elec.Electron.&Electromag,Optics&Optron. <JF-EN-ED>",
+     "id": "f5811cef9cb50110ae0b18e9540af0ec",
+     "count": 12
+    },
+    {
+     "descriptor": "Technical Data & Publications <JF-CS-TD>",
+     "id": "f5811cef9cb5013db07826e9540a36ed",
+     "count": 11
+    },
+    {
+     "descriptor": "Supplier Management <JF-SM-SR>",
+     "id": "f5811cef9cb501dbd22229e9540a4aed",
+     "count": 9
+    },
+    {
+     "descriptor": "Structure & Dynamic Systems Analysis <JF-EN-EN>",
+     "id": "f5811cef9cb501035f702ae9540a50ed",
+     "count": 8
+    },
+    {
+     "descriptor": "Sales, Marketing & Commercial Contracts <JF-MC-VE>",
+     "id": "f5811cef9cb501d5fd8e18e9540af4ec",
+     "count": 8
+    },
+    {
+     "descriptor": "Cyber Security <JF-CG-ST>",
+     "id": "f5811cef9cb5016f4d2a2ae9540a4eed",
+     "count": 8
+    },
+    {
+     "descriptor": "Quality Inspection <JF-QU-QC>",
+     "id": "f5811cef9cb501d616d029e9540a4ced",
+     "count": 7
+    },
+    {
+     "descriptor": "Customer Account  and Service Management <JF-CS-CA>",
+     "id": "f5811cef9cb5013d8b6a28e9540a44ed",
+     "count": 7
+    },
+    {
+     "descriptor": "Configuration Management <JF-PP-CM>",
+     "id": "f5811cef9cb5012e6b1d20e9540a22ed",
+     "count": 7
+    },
+    {
+     "descriptor": "System Installation <JF-EN-ER>",
+     "id": "f5811cef9cb501eca20928e9540a42ed",
+     "count": 6
+    },
+    {
+     "descriptor": "Stdized Platform, Module & Version Eng. <JF-EN-EL>",
+     "id": "f5811cef9cb501e1b07816e9540ae6ec",
+     "count": 5
+    },
+    {
+     "descriptor": "Quality Management System <JF-QU-QP>",
+     "id": "f5811cef9cb501d65d7e24e9540a26ed",
+     "count": 5
+    },
+    {
+     "descriptor": "Materials & Processes <JF-EN-EG>",
+     "id": "f5811cef9cb501f9c82b1ee9540a14ed",
+     "count": 5
+    },
+    {
+     "descriptor": "Fluid & Hydromechanics, Thermal <JF-EN-EF>",
+     "id": "f5811cef9cb501eef88812e9540ac6ec",
+     "count": 5
+    },
+    {
+     "descriptor": "Flight line <JF-MA-FL>",
+     "id": "f5811cef9cb501c2b31927e9540a3aed",
+     "count": 5
+    },
+    {
+     "descriptor": "Logistics <JF-SM-LO>",
+     "id": "f5811cef9cb501cc52bc24e9540a28ed",
+     "count": 4
+    },
+    {
+     "descriptor": "Customer Flight/Mission & Ops Support <JF-CS-OS>",
+     "id": "f5811cef9cb50160f43424e9540a24ed",
+     "count": 4
+    },
+    {
+     "descriptor": "Costing <JF-FI-FC>",
+     "id": "f5811cef9cb5015687e31fe9540a20ed",
+     "count": 4
+    },
+    {
+     "descriptor": "Controlling <JF-FI-FO>",
+     "id": "f5811cef9cb5016186d71ee9540a1aed",
+     "count": 4
+    },
+    {
+     "descriptor": "Aviation Safety <JF-CG-SY>",
+     "id": "f5811cef9cb5019ab47813e9540aceec",
+     "count": 4
+    },
+    {
+     "descriptor": "Production means/Maintenance <JF-MA-MN>",
+     "id": "f5811cef9cb5014eca9d1ee9540a18ed",
+     "count": 4
+    },
+    {
+     "descriptor": "Painter <JF-MA-PA>",
+     "id": "f5811cef9cb501e8c03e26e9540a34ed",
+     "count": 3
+    },
+    {
+     "descriptor": "Facility Management and Real Estate <JF-CG-SM>",
+     "id": "f5811cef9cb501e1819d17e9540aecec",
+     "count": 3
+    },
+    {
+     "descriptor": "Administration / Documentation <JF-FA-SA>",
+     "id": "f5811cef9cb5013a1f8014e9540ad6ec",
+     "count": 3
+    },
+    {
+     "descriptor": "Training support & services <JF-CS-TS>",
+     "id": "f5811cef9cb50164fe3f11e9540ac0ec",
+     "count": 2
+    },
+    {
+     "descriptor": "Test operations <JF-MA-TO>",
+     "id": "f5811cef9cb50117d73419e9540afaec",
+     "count": 2
+    },
+    {
+     "descriptor": "Systems Installation <JF-MA-SI>",
+     "id": "f5811cef9cb501180a0326e9540a32ed",
+     "count": 2
+    },
+    {
+     "descriptor": "Research and Technology <JF-EN-EV>",
+     "id": "916d9705499c100146d6a49e5aa80000",
+     "count": 2
+    },
+    {
+     "descriptor": "Health & Safety <JF-HS-HS>",
+     "id": "98b258a281cf1001a6455d11934e0000",
+     "count": 2
+    },
+    {
+     "descriptor": "Ethics & Compliance <JF-CG-EC>",
+     "id": "f5811cef9cb50128e29d1ae9540a04ed",
+     "count": 2
+    },
+    {
+     "descriptor": "Engineering Services Sub-contracting <JF-EN-EP>",
+     "id": "f5811cef9cb501c6bfbb1ce9540a10ed",
+     "count": 2
+    },
+    {
+     "descriptor": "Dynamic component assembly <JF-MA-DC>",
+     "id": "f5811cef9cb50107cb7115e9540adeec",
+     "count": 2
+    },
+    {
+     "descriptor": "Assembly & Integration <JF-MA-AI>",
+     "id": "f5811cef9cb501208cb814e9540ad8ec",
+     "count": 2
+    },
+    {
+     "descriptor": "General Security <JF-CG-GS>",
+     "id": "fcea438f28e801018868492a09bb0000",
+     "count": 1
+    },
+    {
+     "descriptor": "Electronical manufacturing <JF-MA-ML>",
+     "id": "f5811cef9cb501906d5627e9540a3ced",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "facetParameter": "hiringCompany",
+   "descriptor": "Company",
+   "values": [
+    {
+     "descriptor": "1127 Airbus India Private Limited",
+     "id": "f5811cef9cb501f6e6a91d144e0a9362",
+     "count": 142
+    },
+    {
+     "descriptor": "2164 Airbus Defence and Space SAU",
+     "id": "f5811cef9cb501869ae759134e0a225f",
+     "count": 76
+    },
+    {
+     "descriptor": "1568 Airbus Americas, Inc.",
+     "id": "f5811cef9cb5014a8c8e19144e0a7f62",
+     "count": 67
+    },
+    {
+     "descriptor": "3631 Airbus Operations Limited",
+     "id": "f5811cef9cb5012a6652a2124e0ab05b",
+     "count": 41
+    },
+    {
+     "descriptor": "922E Airbus Defence and Space GmbH",
+     "id": "f5811cef9cb501060f750c134e0aa55d",
+     "count": 40
+    },
+    {
+     "descriptor": "4231 Airbus Helicopters, Inc.",
+     "id": "f5811cef9cb501b1a3448d124e0a425b",
+     "count": 27
+    },
+    {
+     "descriptor": "5325 Airbus Portugal SA",
+     "id": "8bdfb52c6b2901ac7782a5d9ba00f310",
+     "count": 25
+    },
+    {
+     "descriptor": "2626 Airbus Canada Limited Partnership",
+     "id": "f5811cef9cb50167b52e12134e0ac35d",
+     "count": 25
+    },
+    {
+     "descriptor": "2855 AIRBUS Defence and Space Limited",
+     "id": "f5811cef9cb5011710494e134e0ae55e",
+     "count": 21
+    },
+    {
+     "descriptor": "1457 Airbus Helicopters España, SA",
+     "id": "f5811cef9cb501a4128139144e0a1f63",
+     "count": 17
+    },
+    {
+     "descriptor": "5405 Airbus Operations GmbH",
+     "id": "f5811cef9cb501df5b76a0124e0aa65b",
+     "count": 16
+    },
+    {
+     "descriptor": "1466 Airbus Helicopters SAS",
+     "id": "f5811cef9cb5010a2adb29144e0acf62",
+     "count": 16
+    },
+    {
+     "descriptor": "3507 Airbus Operations SAS",
+     "id": "f5811cef9cb5018c943ea4124e0aba5b",
+     "count": 15
+    },
+    {
+     "descriptor": "1571 Airbus Americas Customer Services, Inc.",
+     "id": "f5811cef9cb5017d19be17144e0a7562",
+     "count": 14
+    },
+    {
+     "descriptor": "1402 Satair USA, Inc.",
+     "id": "f5811cef9cb50198f2c1b2134e0aa960",
+     "count": 11
+    },
+    {
+     "descriptor": "4369 Airbus Defence and Space Romania SRL",
+     "id": "f5811cef9cb501d030d457134e0a185f",
+     "count": 10
+    },
+    {
+     "descriptor": "3510 AIRBUS SAS",
+     "id": "f5811cef9cb501cc38c8ac124e0ae35b",
+     "count": 10
+    },
+    {
+     "descriptor": "5581 Airbus Aerosystems Kinston, Inc",
+     "id": "0906b3077972100149c36fd847170000",
+     "count": 9
+    },
+    {
+     "descriptor": "4379 Airbus (Beijing) Engineering Centre Company Limited",
+     "id": "f5811cef9cb501eb9e04dd134e0a6761",
+     "count": 9
+    },
+    {
+     "descriptor": "2916 Airbus Operations SL",
+     "id": "f5811cef9cb501cc3142a6124e0ac45b",
+     "count": 9
+    },
+    {
+     "descriptor": "2788 Airbus Defence and Space SAS",
+     "id": "f5811cef9cb5012009b35b134e0a2d5f",
+     "count": 9
+    },
+    {
+     "descriptor": "5580 Prestwick Aerosystems Limited",
+     "id": "6fc589dab0191000f2b655d4e1210000",
+     "count": 7
+    },
+    {
+     "descriptor": "1403 Satair Pte Ltd",
+     "id": "f5811cef9cb50153ada6ae134e0a9560",
+     "count": 7
+    },
+    {
+     "descriptor": "5404 AIRBUS HELICOPTERS DEUTSCHLAND GmbH",
+     "id": "f5811cef9cb5016c7aa337144e0a1563",
+     "count": 6
+    },
+    {
+     "descriptor": "4185 Airbus Helicopters Malaysia SDN. BHD.",
+     "id": "f5811cef9cb501b5445441144e0a4863",
+     "count": 6
+    },
+    {
+     "descriptor": "2601 Airbus Secure Land Communications GmbH",
+     "id": "f5811cef9cb501eb9a6edd124e0ac95c",
+     "count": 6
+    },
+    {
+     "descriptor": "5552 Aerovel Corporation",
+     "id": "a14e290a11ce1001433c6f01ed730000",
+     "count": 5
+    },
+    {
+     "descriptor": "5268 Airbus UpNext S.L.",
+     "id": "2e4e3ee692f60100bec891bcd8ee0000",
+     "count": 5
+    },
+    {
+     "descriptor": "4292 Airbus Aerostructures GmbH",
+     "id": "425e3da53d7d0100b0dd7e1882e30000",
+     "count": 5
+    },
+    {
+     "descriptor": "1761 Airbus Flight Operations Services Limited",
+     "id": "f5811cef9cb501716b5194134e0a1360",
+     "count": 5
+    },
+    {
+     "descriptor": "1518 AIRBUS HELICOPTERS MEXICO, S.A. de C.V.",
+     "id": "f5811cef9cb501bc15dd4c144e0a6663",
+     "count": 5
+    },
+    {
+     "descriptor": "4305 Airbus Protect GmbH",
+     "id": "f5811cef9cb501eb3bf4e0124e0add5c",
+     "count": 4
+    },
+    {
+     "descriptor": "3349 Airbus Protect",
+     "id": "f5811cef9cb5013b35f9bb124e0a335c",
+     "count": 4
+    },
+    {
+     "descriptor": "1386 Satair A/S",
+     "id": "f5811cef9cb5011ec7a5ac134e0a8b60",
+     "count": 4
+    },
+    {
+     "descriptor": "1322 Helicopteros do Brasil S/A - Helibras",
+     "id": "f5811cef9cb501992ca757144e0aa263",
+     "count": 4
+    },
+    {
+     "descriptor": "1257 Airbus (China) Enterprise Management and Services Co.Limited",
+     "id": "f5811cef9cb501ffeb88df134e0a7161",
+     "count": 4
+    },
+    {
+     "descriptor": "1250 Airbus Aerostructures S.R.L.",
+     "id": "f5811cef9cb50117abd3b4134e0ab360",
+     "count": 4
+    },
+    {
+     "descriptor": "1716 Airbus Customer Services Sdn Bhd",
+     "id": "f5811cef9cb50169f8dd06134e0a875d",
+     "count": 3
+    },
+    {
+     "descriptor": "1709 Airbus Helicopters Polska Sp. z o.o.",
+     "id": "f5811cef9cb501a812401a134e0aeb5d",
+     "count": 3
+    },
+    {
+     "descriptor": "1326 Airbus Helicopters Canada Ltd",
+     "id": "f5811cef9cb501098fcb2d144e0ae362",
+     "count": 3
+    },
+    {
+     "descriptor": "1150 AIRBUS GEOTECH, S.A",
+     "id": "f5811cef9cb5012b66077a134e0a915f",
+     "count": 3
+    },
+    {
+     "descriptor": "7155 Computadoras, Redes e Ingeniería, SA",
+     "id": "f5811cef9cb501fe3f72f7124e0a375d",
+     "count": 2
+    },
+    {
+     "descriptor": "5572 Airbus India Training Centre Private Limited",
+     "id": "0ea3dc43a5c610010093645b7fbf0000",
+     "count": 2
+    },
+    {
+     "descriptor": "3914 Airbus Helicopters Japan Co. Ltd",
+     "id": "f5811cef9cb5016e5cae3d144e0a3463",
+     "count": 2
+    },
+    {
+     "descriptor": "3763 Tesat-Spacecom GmbH & Co. KG",
+     "id": "f5811cef9cb501d5c077d3134e0a3561",
+     "count": 2
+    },
+    {
+     "descriptor": "2780 Avions de Transport Regional (ATR) GIE",
+     "id": "f5811cef9cb501a6bae2d3124e0a975c",
+     "count": 2
+    },
+    {
+     "descriptor": "2011 Airbus Helicopters UK Ltd",
+     "id": "f5811cef9cb50107447189124e0a2e5b",
+     "count": 2
+    },
+    {
+     "descriptor": "1861 NAVBLUE, Inc.",
+     "id": "f5811cef9cb501a3aa0845134e0ab35e",
+     "count": 2
+    },
+    {
+     "descriptor": "1707 Airbus Helicopters Italia Srl",
+     "id": "3d23a10d8fd101dde8369768c70279b6",
+     "count": 2
+    },
+    {
+     "descriptor": "1556 Airbus Helicopters Southeast Asia Pte Ltd",
+     "id": "f5811cef9cb5011065bb1f134e0a095e",
+     "count": 2
+    },
+    {
+     "descriptor": "1271 Airbus Helicopters Arabia for Aircraft Maintenance",
+     "id": "f5811cef9cb501d144f513144e0a6162",
+     "count": 2
+    },
+    {
+     "descriptor": "1264 AIRBUS DS SLC SAS",
+     "id": "f5811cef9cb50159391d84134e0ac35f",
+     "count": 2
+    },
+    {
+     "descriptor": "1228 Airbus Singapore Private Limited",
+     "id": "f5811cef9cb501e80901b1124e0af75b",
+     "count": 2
+    },
+    {
+     "descriptor": "1180 SURREY SATELLITE TECHNOLOGY LIMITED",
+     "id": "f5811cef9cb501a7af18ce134e0a1761",
+     "count": 2
+    },
+    {
+     "descriptor": "5579 Airbus Belfast Limited",
+     "id": "a9129a94bd55100145281fc80a220000",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "facetParameter": "workerSubType",
+   "descriptor": "Job Type",
+   "values": [
+    {
+     "descriptor": "Regular",
+     "id": "f5811cef9cb501a69768a71d470a6d15",
+     "count": 621
+    },
+    {
+     "descriptor": "Trainee / Student (Fixed Term)",
+     "id": "f5811cef9cb50193723ed01d470a6e15",
+     "count": 77
+    },
+    {
+     "descriptor": "Temporary",
+     "id": "f5811cef9cb5012aaf57ecb1470a8318",
+     "count": 38
+    },
+    {
+     "descriptor": "Apprentice (Fixed Term)",
+     "id": "f5811cef9cb501e1db34d41d470a6f15",
+     "count": 8
+    },
+    {
+     "descriptor": "VIE",
+     "id": "f5811cef9cb5016cb7041bb2470a8418",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "facetParameter": "FullPartTime",
+   "descriptor": "Full/Part Time",
+   "values": [
+    {
+     "descriptor": "Full time",
+     "id": "70a157281071017ad8c0ee4170448100",
+     "count": 731
+    },
+    {
+     "descriptor": "Part time",
+     "id": "70a157281071017ed7a8ee4170448000",
+     "count": 14
+    }
+   ]
+  },
+  {
+   "facetParameter": "Reload_Classification",
+   "descriptor": "Classe Emploi (France)",
+   "values": [
+    {
+     "descriptor": "Classe G13",
+     "id": "6bb5b5d75d2b1000b1a75aeb118c0000",
+     "count": 21
+    },
+    {
+     "descriptor": "Classe G14",
+     "id": "83cc31a5c7911000b1a7a8b4e2180000",
+     "count": 14
+    },
+    {
+     "descriptor": "Classe F12",
+     "id": "83cc31a5c7911000b1a79917c50c0000",
+     "count": 10
+    },
+    {
+     "descriptor": "Classe F11",
+     "id": "6bb5b5d75d2b1000b1a74be6cc9c0000",
+     "count": 3
+    },
+    {
+     "descriptor": "Classe D08",
+     "id": "6bb5b5d75d2b1000b1a739e0e8820000",
+     "count": 3
+    },
+    {
+     "descriptor": "Classe H15",
+     "id": "6bb5b5d75d2b1000b1a76822d3c40000",
+     "count": 2
+    },
+    {
+     "descriptor": "Classe E09",
+     "id": "b74448189fac1000b1a6bd8eef090000",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "facetParameter": "locationMainGroup",
+   "values": [
+    {
+     "facetParameter": "locationCountry",
+     "descriptor": "Country",
+     "values": [
+      {
+       "descriptor": "Brazil",
+       "id": "1a29bb1357b240ab99a2fa755cc87c0e",
+       "count": 4
+      },
+      {
+       "descriptor": "Canada",
+       "id": "a30a87ed25634629aa6c3958aa2b91ea",
+       "count": 30
+      },
+      {
+       "descriptor": "Chile",
+       "id": "53fe09ef12b9408682a1d2439823f2e0",
+       "count": 1
+      },
+      {
+       "descriptor": "China",
+       "id": "6cb77610a8a543aea2d6bc10457e35d4",
+       "count": 15
+      },
+      {
+       "descriptor": "Denmark",
+       "id": "49ab063f422741e2aef271de00efeac8",
+       "count": 4
+      },
+      {
+       "descriptor": "France",
+       "id": "54c5b6971ffb4bf0b116fe7651ec789a",
+       "count": 58
+      },
+      {
+       "descriptor": "Germany",
+       "id": "dcc5b7608d8644b3a93716604e78e995",
+       "count": 78
+      },
+      {
+       "descriptor": "Hong Kong",
+       "id": "d4afdeb461d446e4babd204bd102dba8",
+       "count": 2
+      },
+      {
+       "descriptor": "India",
+       "id": "c4f78be1a8f14da0ab49ce1162348a5e",
+       "count": 120
+      },
+      {
+       "descriptor": "Italy",
+       "id": "8cd04a563fd94da7b06857a79faaf815",
+       "count": 2
+      },
+      {
+       "descriptor": "Japan",
+       "id": "8b705da2becf43cfaccc091da0988ab2",
+       "count": 2
+      },
+      {
+       "descriptor": "Malaysia",
+       "id": "972dc4ba8d454bc0b893ff84b1529077",
+       "count": 8
+      },
+      {
+       "descriptor": "Mexico",
+       "id": "e2adff9272454660ac4fdb56fc70bb51",
+       "count": 7
+      },
+      {
+       "descriptor": "Morocco",
+       "id": "7aaca3f6fc774f16802a4df4718a5b53",
+       "count": 1
+      },
+      {
+       "descriptor": "Poland",
+       "id": "131d5ac7e3ee4d7b962bdc96e498e412",
+       "count": 3
+      },
+      {
+       "descriptor": "Portugal",
+       "id": "2e8c5034deb045d49315417c347472ca",
+       "count": 25
+      },
+      {
+       "descriptor": "Romania",
+       "id": "f2e609fe92974a55a05fc1cdc2852122",
+       "count": 12
+      },
+      {
+       "descriptor": "Saudi Arabia",
+       "id": "50423b5190ad49bb89e94cd58dfaad69",
+       "count": 3
+      },
+      {
+       "descriptor": "Singapore",
+       "id": "80938777cac5440fab50d729f9634969",
+       "count": 11
+      },
+      {
+       "descriptor": "Spain",
+       "id": "bd34c524a6a04ae6915f5d96fa086199",
+       "count": 111
+      },
+      {
+       "descriptor": "Sweden",
+       "id": "6a800a4736884df5826858d435650f45",
+       "count": 1
+      },
+      {
+       "descriptor": "Taiwan",
+       "id": "a4e08b475d6a4176853c9d1cb9854e02",
+       "count": 1
+      },
+      {
+       "descriptor": "Thailand",
+       "id": "873d0f604e3b458c990cb4d83a5c0f14",
+       "count": 5
+      },
+      {
+       "descriptor": "United Kingdom",
+       "id": "29247e57dbaf46fb855b224e03170bc7",
+       "count": 74
+      },
+      {
+       "descriptor": "United States of America",
+       "id": "bc33aa3152ec42d4995f4791a106ed09",
+       "count": 134
+      }
+     ]
+    },
+    {
+     "facetParameter": "locations",
+     "descriptor": "Locations",
+     "values": [
+      {
+       "descriptor": "Albacete",
+       "id": "f5811cef9cb501878cea99694c0a5d46",
+       "count": 17
+      },
+      {
+       "descriptor": "Atlanta, GA (Airbus Americas Inc.)",
+       "id": "f5811cef9cb50147be770f6a4c0af247",
+       "count": 1
+      },
+      {
+       "descriptor": "Atlanta Area, GA",
+       "id": "f5811cef9cb501ad5e9d0f694c0a9644",
+       "count": 2
+      },
+      {
+       "descriptor": "Augsburg Area",
+       "id": "f5811cef9cb501d432ccf76a4c0afe4a",
+       "count": 3
+      },
+      {
+       "descriptor": "Aurora, CO",
+       "id": "f5811cef9cb501ef45df596a4c0af148",
+       "count": 1
+      },
+      {
+       "descriptor": "Backnang",
+       "id": "f5811cef9cb501008f6f2e6a4c0a6548",
+       "count": 2
+      },
+      {
+       "descriptor": "Bangalore Area",
+       "id": "f5811cef9cb501f0b948d1684c0abf43",
+       "count": 110
+      },
+      {
+       "descriptor": "Bangkok Area",
+       "id": "5917789d891501a1b901f84eae00d599",
+       "count": 5
+      },
+      {
+       "descriptor": "Barcelona",
+       "id": "f5811cef9cb501754e19b6684c0a5b43",
+       "count": 3
+      },
+      {
+       "descriptor": "Beijing Area",
+       "id": "f5811cef9cb501370690d2684c0ac443",
+       "count": 9
+      },
+      {
+       "descriptor": "Belfast",
+       "id": "cc150e06c3a6100142d3387e29290000",
+       "count": 2
+      },
+      {
+       "descriptor": "Belfast [External]",
+       "id": "f167257363a81001523a056e8d380000",
+       "count": 1
+      },
+      {
+       "descriptor": "Berlin",
+       "id": "f5811cef9cb5011808fbec6a4c0ad14a",
+       "count": 4
+      },
+      {
+       "descriptor": "Bingen, WA",
+       "id": "aa57128956561001429dbd0158f10000",
+       "count": 6
+      },
+      {
+       "descriptor": "Boca Raton, FL",
+       "id": "b9ae79a5ce381001ec707646025b0000",
+       "count": 1
+      },
+      {
+       "descriptor": "Brasov (30 Hermann)",
+       "id": "2a06fd53de7c1000aadb356afec90000",
+       "count": 2
+      },
+      {
+       "descriptor": "Bremen",
+       "id": "f5811cef9cb501b96d8328694c0ad744",
+       "count": 2
+      },
+      {
+       "descriptor": "Bremen Area",
+       "id": "f5811cef9cb501489129da684c0ad843",
+       "count": 5
+      },
+      {
+       "descriptor": "Bristol Area",
+       "id": "f5811cef9cb50149c9a9df684c0add43",
+       "count": 21
+      },
+      {
+       "descriptor": "Brize Norton",
+       "id": "f5811cef9cb501642f132e694c0aeb44",
+       "count": 3
+      },
+      {
+       "descriptor": "Broughton",
+       "id": "f5811cef9cb5018eff602f694c0af044",
+       "count": 6
+      },
+      {
+       "descriptor": "Bucharest",
+       "id": "f5811cef9cb50195d12532694c0afa44",
+       "count": 10
+      },
+      {
+       "descriptor": "Cadiz Area",
+       "id": "f5811cef9cb501e956f6e4684c0af143",
+       "count": 1
+      },
+      {
+       "descriptor": "Chengdu",
+       "id": "0ce95fc5c7cf1001ec62cec918d60000",
+       "count": 1
+      },
+      {
+       "descriptor": "Chippenham Area",
+       "id": "f5811cef9cb501f1010cee6a4c0ad64a",
+       "count": 3
+      },
+      {
+       "descriptor": "Coimbra",
+       "id": "a6df755ad02c10013f2f7203a65b0000",
+       "count": 9
+      },
+      {
+       "descriptor": "Columbus, MS",
+       "id": "f5811cef9cb5019b00774e694c0a5945",
+       "count": 13
+      },
+      {
+       "descriptor": "CPO - Copenhagen Office",
+       "id": "35ea96a1444e1000a1aa30d8a52b0000",
+       "count": 4
+      },
+      {
+       "descriptor": "Dettingen an der Erms",
+       "id": "ab26c34a6a180194e9bc2f2ff70067a4",
+       "count": 1
+      },
+      {
+       "descriptor": "Donauwörth",
+       "id": "f5811cef9cb501bcba58c3684c0a8d43",
+       "count": 7
+      },
+      {
+       "descriptor": "Donauwörth (Airbus Protect)",
+       "id": "f786aa96657a1001e06190b71dde0000",
+       "count": 1
+      },
+      {
+       "descriptor": "Dulles, VA",
+       "id": "d720db3407a6016b55c0fed0db01bbc3",
+       "count": 5
+      },
+      {
+       "descriptor": "Filton",
+       "id": "f5811cef9cb501dd9d6d63694c0aa445",
+       "count": 10
+      },
+      {
+       "descriptor": "Fort Erie",
+       "id": "f5811cef9cb501fe1fa167694c0ab345",
+       "count": 2
+      },
+      {
+       "descriptor": "Getafe",
+       "id": "f5811cef9cb501e03505ad694c0aa346",
+       "count": 5
+      },
+      {
+       "descriptor": "Getafe Area",
+       "id": "f5811cef9cb50161e265ef684c0a1944",
+       "count": 78
+      },
+      {
+       "descriptor": "Glendale, AZ",
+       "id": "6f08d9028b141000f65d1060f5520000",
+       "count": 1
+      },
+      {
+       "descriptor": "Grand Prairie, TX",
+       "id": "f5811cef9cb501293a88b5694c0ab246",
+       "count": 20
+      },
+      {
+       "descriptor": "Guildford Area",
+       "id": "f5811cef9cb501c2699af0684c0a1e44",
+       "count": 4
+      },
+      {
+       "descriptor": "Gurugram",
+       "id": "79a95643a3f91000ff60828806880000",
+       "count": 2
+      },
+      {
+       "descriptor": "Hamburg Area",
+       "id": "f5811cef9cb501dc098bf16a4c0ae54a",
+       "count": 15
+      },
+      {
+       "descriptor": "Hamburg - Finkenwerder",
+       "id": "f5811cef9cb501407081ba694c0ac646",
+       "count": 2
+      },
+      {
+       "descriptor": "Herndon, VA",
+       "id": "f5811cef9cb501388165c4694c0ae946",
+       "count": 1
+      },
+      {
+       "descriptor": "Herndon Area, VA",
+       "id": "1e66d083c55f012513ed63e655571c46",
+       "count": 19
+      },
+      {
+       "descriptor": "Hong Kong Area",
+       "id": "f5811cef9cb5015a1e25f3684c0a2844",
+       "count": 2
+      },
+      {
+       "descriptor": "Immenstaad am Bodensee",
+       "id": "f5811cef9cb501f87f21aa694c0a9946",
+       "count": 11
+      },
+      {
+       "descriptor": "Itajubá",
+       "id": "f5811cef9cb501d280d0106a4c0af747",
+       "count": 4
+      },
+      {
+       "descriptor": "Kaohsiung",
+       "id": "f5811cef9cb50140f6bc88694c0a1c46",
+       "count": 1
+      },
+      {
+       "descriptor": "Khamis Mushait",
+       "id": "f5811cef9cb501a2fdf68d694c0a3046",
+       "count": 1
+      },
+      {
+       "descriptor": "Kinston, NC",
+       "id": "b59813e5e5b0100148fc50c238db0000",
+       "count": 16
+      },
+      {
+       "descriptor": "Kobe",
+       "id": "f5811cef9cb5010cf3b6806a4c0a6e49",
+       "count": 2
+      },
+      {
+       "descriptor": "Krakow",
+       "id": "b207efcafef910311c90d411bb300000",
+       "count": 2
+      },
+      {
+       "descriptor": "Krakow Area",
+       "id": "0b6e197021711001445e334f99f30000",
+       "count": 1
+      },
+      {
+       "descriptor": "Lisbon (Airbus Portugal)",
+       "id": "0e364b6ccd1a01bf80f721cbb900be14",
+       "count": 23
+      },
+      {
+       "descriptor": "Madrid Area",
+       "id": "f5811cef9cb5013fbc4400694c0a5a44",
+       "count": 3
+      },
+      {
+       "descriptor": "Manching",
+       "id": "f5811cef9cb501505ee2ac6a4c0aff49",
+       "count": 15
+      },
+      {
+       "descriptor": "Marignane",
+       "id": "f5811cef9cb501de472dae6a4c0a044a",
+       "count": 1
+      },
+      {
+       "descriptor": "Marseille Area",
+       "id": "f5811cef9cb50126818a01694c0a5f44",
+       "count": 16
+      },
+      {
+       "descriptor": "Mexico City Area",
+       "id": "f5811cef9cb5010845f703694c0a6944",
+       "count": 5
+      },
+      {
+       "descriptor": "Miami Area, FL",
+       "id": "f5811cef9cb50131372d05694c0a6e44",
+       "count": 2
+      },
+      {
+       "descriptor": "Mirabel",
+       "id": "f5811cef9cb501dd287efc694c0aac47",
+       "count": 1
+      },
+      {
+       "descriptor": "Mobile Area, AL",
+       "id": "f5811cef9cb501a76f7c06694c0a7344",
+       "count": 49
+      },
+      {
+       "descriptor": "Montreal Area",
+       "id": "f5811cef9cb501f2371308694c0a7844",
+       "count": 25
+      },
+      {
+       "descriptor": "München Area",
+       "id": "f5811cef9cb501a49eac0a694c0a8244",
+       "count": 7
+      },
+      {
+       "descriptor": "Newcastle upon Tyne",
+       "id": "f5811cef9cb501b9089a726a4c0a4649",
+       "count": 2
+      },
+      {
+       "descriptor": "New Delhi",
+       "id": "f5811cef9cb50183a08b706a4c0a4149",
+       "count": 7
+      },
+      {
+       "descriptor": "Newport",
+       "id": "f5811cef9cb501e17b3d746a4c0a4b49",
+       "count": 1
+      },
+      {
+       "descriptor": "Oxford",
+       "id": "f5811cef9cb5016457a98a6a4c0a7d49",
+       "count": 2
+      },
+      {
+       "descriptor": "Paris Area",
+       "id": "f5811cef9cb50156ca250d694c0a8c44",
+       "count": 6
+      },
+      {
+       "descriptor": "Portsmouth",
+       "id": "f5811cef9cb5013ae4edd7694c0a3447",
+       "count": 7
+      },
+      {
+       "descriptor": "Prestwick",
+       "id": "81d9f798f5961000f269bcde9bae0000",
+       "count": 7
+      },
+      {
+       "descriptor": "Putrajaya",
+       "id": "71285716b7611001ea71c5d23f770000",
+       "count": 1
+      },
+      {
+       "descriptor": "Rabat",
+       "id": "a198a9e5177801d27d53d03251014708",
+       "count": 1
+      },
+      {
+       "descriptor": "Rennes",
+       "id": "f5811cef9cb501c76dfafe694c0ab647",
+       "count": 1
+      },
+      {
+       "descriptor": "Riyadh",
+       "id": "f5811cef9cb5018c3f0e6a6a4c0a2849",
+       "count": 2
+      },
+      {
+       "descriptor": "Santiago",
+       "id": "f5811cef9cb501cb5dfbe06a4c0a9f4a",
+       "count": 1
+      },
+      {
+       "descriptor": "Santiago De Querétaro_Area",
+       "id": "f5811cef9cb5011428ba79694c0ae545",
+       "count": 1
+      },
+      {
+       "descriptor": "Santiago de Querétaro (AH)",
+       "id": "f5811cef9cb50145bf4ae36a4c0aa94a",
+       "count": 1
+      },
+      {
+       "descriptor": "Sepang",
+       "id": "f5811cef9cb501c7ad08426a4c0a9748",
+       "count": 1
+      },
+      {
+       "descriptor": "Sevilla Area",
+       "id": "f5811cef9cb501fd30578a684c0ae342",
+       "count": 5
+      },
+      {
+       "descriptor": "Sevilla - Tablada",
+       "id": "f5811cef9cb5015ad0683e6b4c0aee4b",
+       "count": 1
+      },
+      {
+       "descriptor": "Singapore Area",
+       "id": "f5811cef9cb501c1d06199684c0aed42",
+       "count": 11
+      },
+      {
+       "descriptor": "Stevenage",
+       "id": "f5811cef9cb501f4d830056b4c0a304b",
+       "count": 8
+      },
+      {
+       "descriptor": "Stockholm Area",
+       "id": "a9986c22552c01581d1aa4fa0601086d",
+       "count": 1
+      },
+      {
+       "descriptor": "Stuttgart Area",
+       "id": "f5811cef9cb50118ca5ff56a4c0af44a",
+       "count": 3
+      },
+      {
+       "descriptor": "Subang",
+       "id": "f5811cef9cb5015c1619b2684c0a4c43",
+       "count": 6
+      },
+      {
+       "descriptor": "Sulzbach",
+       "id": "f5811cef9cb501e5b9910b6b4c0a494b",
+       "count": 2
+      },
+      {
+       "descriptor": "Sunnyvale",
+       "id": "f5811cef9cb501f68f39fb694c0aa747",
+       "count": 1
+      },
+      {
+       "descriptor": "Suzhou",
+       "id": "5ec1ceed2f1f1001dd7b3e71c7240000",
+       "count": 1
+      },
+      {
+       "descriptor": "Taipei",
+       "id": "56e07e11dc1901018f3b679006490000",
+       "count": 1
+      },
+      {
+       "descriptor": "Tianjin Area",
+       "id": "f5811cef9cb501bf0fe69b684c0af742",
+       "count": 4
+      },
+      {
+       "descriptor": "Tokyo",
+       "id": "f5811cef9cb501c3cd69236b4c0a8a4b",
+       "count": 2
+      },
+      {
+       "descriptor": "Toulouse Area",
+       "id": "f5811cef9cb501ede9109d684c0afc42",
+       "count": 36
+      },
+      {
+       "descriptor": "Trento",
+       "id": "3d23a10d8fd101336807b798ca0219d1",
+       "count": 2
+      },
+      {
+       "descriptor": "Ulm",
+       "id": "f5811cef9cb5014ae49dbd6a4c0a404a",
+       "count": 4
+      },
+      {
+       "descriptor": "Ulm Area",
+       "id": "f5811cef9cb501b327399e684c0a0143",
+       "count": 8
+      },
+      {
+       "descriptor": "Vadodara",
+       "id": "4b4dd91da0ea1001e2db956613b60000",
+       "count": 1
+      },
+      {
+       "descriptor": "Waterloo",
+       "id": "f5811cef9cb5019dcea31b6a4c0a1f48",
+       "count": 2
+      },
+      {
+       "descriptor": "Wichita, KS",
+       "id": "f5811cef9cb501c216e11f6a4c0a2e48",
+       "count": 14
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "userAuthenticated": false
+}

@@ -1,0 +1,158 @@
+{
+ "jobSearchResult": [
+  {
+   "response": {
+    "jobLocationShort": [
+     "France-Puteaux "
+    ],
+    "jobContract": [
+     "Stage"
+    ],
+    "supportedLocales": [
+     "fr_FR"
+    ],
+    "custJobFamily": [
+     "Legal & Contract Management"
+    ],
+    "custWorkMode": [
+     "Sur site"
+    ],
+    "sfstd_marketingBrand_obj": [
+     "Worldline"
+    ],
+    "filter6": [
+     "Stage"
+    ],
+    "jobLocationShortWithCoordinates": [
+     {
+      "value": "France-Puteaux ",
+      "key": "48.889512,2.23656"
+     }
+    ],
+    "custJobSubFamily": [
+     "Legal & Contract Management Expertise"
+    ],
+    "brandUrl": "default",
+    "custJobArea": [
+     "Business Enablement"
+    ],
+    "unifiedUrlTitle": "Not-Applicable-Not-Applicable",
+    "currency": [
+     "EUR"
+    ],
+    "unifiedStandardStart": "31/07/2026",
+    "unifiedStandardTitle": "Not Applicable - Not Applicable",
+    "id": "304671",
+    "urlTitle": "Not-Applicable-Not-Applicable"
+   }
+  },
+  {
+   "response": {
+    "jobLocationShort": [
+     "France-Blois ",
+     "France-Noyelles Les Seclin ",
+     "France-Rennes ",
+     "France-Tours "
+    ],
+    "jobContract": [
+     "Permanent"
+    ],
+    "supportedLocales": [
+     "fr_FR"
+    ],
+    "custJobFamily": [
+     "Security"
+    ],
+    "custWorkMode": [
+     "Hybride"
+    ],
+    "sfstd_marketingBrand_obj": [
+     "MeTS"
+    ],
+    "filter6": [
+     "Expérimenté"
+    ],
+    "jobLocationShortWithCoordinates": [
+     {
+      "value": "France-Blois ",
+      "key": "47.608896,1.334056"
+     },
+     {
+      "value": "France-Noyelles Les Seclin ",
+      "key": "50.566742,3.04096"
+     },
+     {
+      "value": "France-Rennes ",
+      "key": "48.11519,-1.712278"
+     },
+     {
+      "value": "France-Tours ",
+      "key": "47.366588,0.679957"
+     }
+    ],
+    "custJobSubFamily": [
+     "Information Security"
+    ],
+    "brandUrl": "MeTS",
+    "custJobArea": [
+     "Business Enablement"
+    ],
+    "unifiedUrlTitle": "Information-Security-Officer-fh",
+    "currency": [
+     "EUR"
+    ],
+    "unifiedStandardStart": "24/06/2026",
+    "unifiedStandardTitle": "Information Security Officer f/h",
+    "id": "304367",
+    "urlTitle": "Information-Security-Officer-fh"
+   }
+  },
+  {
+   "response": {
+    "jobLocationShort": [
+     "France-Noyelles Les Seclin "
+    ],
+    "jobContract": [
+     "Permanent"
+    ],
+    "supportedLocales": [
+     "fr_FR"
+    ],
+    "custJobFamily": [
+     "Software Development"
+    ],
+    "custWorkMode": [
+     "Hybride"
+    ],
+    "sfstd_marketingBrand_obj": [
+     "MeTS"
+    ],
+    "filter6": [
+     "Niveau d’entrée (1-3 ans d’expérience)"
+    ],
+    "jobLocationShortWithCoordinates": [
+     {
+      "value": "France-Noyelles Les Seclin ",
+      "key": "50.566742,3.04096"
+     }
+    ],
+    "custJobSubFamily": [
+     "Software Development"
+    ],
+    "brandUrl": "MeTS",
+    "custJobArea": [
+     "Technology"
+    ],
+    "unifiedUrlTitle": "Ing%C3%A9nieur-DevOps-%28FH%29",
+    "currency": [
+     "EUR"
+    ],
+    "unifiedStandardStart": "21/08/2026",
+    "unifiedStandardTitle": "Ingénieur DevOps (F/H)",
+    "id": "305154",
+    "urlTitle": "Ing%C3%A9nieur-DevOps-%28FH%29"
+   }
+  }
+ ],
+ "totalJobs": 19
+}

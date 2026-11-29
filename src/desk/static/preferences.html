@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="fr">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <meta content="#f7f7f7" name="theme-color"/>
+  <title>{{My expectations}} — {{My board}}</title>
+<link rel="manifest" href="/board/manifest.webmanifest"><link rel="icon" href="/board/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/board/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Job hunter">
+  <link href="/board/design-system.css" rel="stylesheet"/>
+  <link href="/board/preferences.css" rel="stylesheet"/>
+  <script src="/board/i18n.js" defer></script>
+  <script src="/board/shell.js" defer></script>
+  <script src="/board/preferences.js" defer></script>
+  <!-- Telegram (batch 5): start. Self-contained Telegram linking block. -->
+  <script src="/board/preferences/telegram-link.js" defer></script>
+  <!-- Telegram (batch 5): end -->
+  <script src="/board/session-banner.js" defer></script>
+ </head>
+ <body data-page="preferences">
+  <a class="skip-link" href="#main-content">{{Skip to content}}</a>
+  <div class="app-shell">
+   <aside aria-label="{{Main navigation}}" class="app-sidebar" id="app-sidebar"></aside>
+   <div class="app-workspace">
+    <header class="app-topbar">
+     <button aria-controls="app-sidebar" aria-expanded="false" aria-label="{{Open the navigation}}" class="icon-button mobile-menu" data-menu-toggle="" type="button">
+      <span data-icon="panel"></span>
+     </button>
+     <div class="breadcrumb">
+      <span aria-hidden="true" class="breadcrumb-panel" data-icon="panel"></span>
+      <span class="breadcrumb-section">{{Preparation}}</span>
+      <span data-icon="chevron-right"></span>
+      <strong>{{My expectations}}</strong>
+     </div>
+     <div class="topbar-meta">
+      <span class="read-at" id="status" role="status"></span>
+      <span class="workspace-badge">{{My profile}}</span>
+     </div>
+    </header>
+    <main class="app-content" id="main-content">
+     <div class="page-heading">
+      <div>
+       <p class="eyebrow">{{MY EXPECTATIONS}}</p>
+       <h1>{{Good leads start with what you want.}}</h1>
+       <p class="page-description">{{Set the roles, places and conditions that matter to you.}}</p>
+      </div>
+      <div class="page-actions">
+       <button class="primary" data-save="" disabled="" form="prefs-form" type="submit">
+        {{Save}}
+        <span data-icon="check"></span>
+       </button>
+      </div>
+     </div>
+     <section aria-busy="true" aria-label="{{Preview on the offers already collected}}" class="metrics-grid preferences-metrics" id="preferences-metrics">
+      <article class="metric-card">
+       <div class="metric-label">
+        <span data-icon="briefcase"></span>
+        {{Matching offers}}
+       </div>
+       <div class="metric-body">
+        <div class="metric-value" id="metric-kept">
+         —
+        </div>
+        <div class="metric-description">
+         {{out of the stock already collected}}
+        </div>
+       </div>
+      </article>
+      <article class="metric-card">
+       <div class="metric-label">
+        <span data-icon="mail"></span>
+        {{In your digest}}
+       </div>
+       <div class="metric-body">
+        <div class="metric-value" id="metric-digest">
+         —
+        </div>
+        <div class="metric-description" id="metric-digest-hint">
+         {{above the chosen threshold}}
+        </div>
+       </div>
+      </article>
+      <article class="metric-card">
+       <div class="metric-label">
+        <span data-icon="sparkles"></span>
+        {{To report at once}}
+       </div>
+       <div class="metric-body">
+        <div class="metric-value" id="metric-alert">
+         —
+        </div>
+        <div class="metric-description" id="metric-alert-hint">
+         {{above the alert threshold}}
+        </div>
+       </div>
+      </article>
+     </section>
+     <section aria-labelledby="essentials-title" class="card essentials" hidden="" id="essentials">
+      <div class="essentials-head">
+       <h2 id="essentials-title">{{The essentials in three questions}}</h2>
+       <p class="muted">{{Answer these three and save: your board is scored for you. The rest can wait.}}</p>
+       <p class="cv-shortcut" data-feature="cv_import"><button class="text-action" data-cv-open="" type="button">{{Start from my CV}}</button> <span class="muted">{{PDF or LinkedIn: it suggests your job and fills your profile.}}</span></p>
+      </div>
+      <ol class="essentials-steps">
+       <li>
+        <label class="essentials-q" for="ess-job">{{Which job are you looking for?}}</label>
+        <div class="combo">
+         <input aria-autocomplete="list" aria-controls="ess-job-results" aria-expanded="false" autocomplete="off" id="ess-job" placeholder="{{Data engineer, backend, product manager…}}" role="combobox" type="search"/>
+         <ul class="listbox" hidden="" id="ess-job-results" role="listbox"></ul>
+        </div>
+        <div class="essentials-chips" id="ess-jobs"></div>
+       </li>
+       <li>
+        <label class="essentials-q" for="ess-place">{{In which city or region?}}</label>
+        <div class="combo">
+         <input aria-autocomplete="list" aria-controls="ess-place-results" aria-expanded="false" autocomplete="off" id="ess-place" placeholder="{{City, department, region or country…}}" role="combobox" type="search"/>
+         <ul class="listbox" hidden="" id="ess-place-results" role="listbox"></ul>
+        </div>
+        <div class="essentials-chips" id="ess-places"></div>
+       </li>
+       <li>
+        <span class="essentials-q" id="ess-contract-label">{{Which contract?}}</span>
+        <div aria-labelledby="ess-contract-label" class="picks" role="group">
+         <label class="pick"><input data-ess-contract="" type="checkbox" value="cdi"/><span>{{Permanent}}</span></label>
+         <label class="pick"><input data-ess-contract="" type="checkbox" value="freelance"/><span>{{Freelance}}</span></label>
+        </div>
+       </li>
+      </ol>
+      <div class="essentials-actions">
+       <button class="primary" id="ess-save" type="button">{{Save and see my offers}}</button>
+       <button id="ess-more" type="button">{{Fine-tune everything}}</button>
+      </div>
+      <p class="muted essentials-status" id="ess-status" role="status"></p>
+     </section>
+     <nav aria-label="{{Expectation sections}}" class="preferences-tabs" role="tablist">
+      <button aria-controls="section-jobs" aria-selected="true" data-step="jobs" id="tab-jobs" role="tab" tabindex="0" type="button">{{Jobs & stack}}</button>
+      <button aria-controls="section-profile" aria-selected="false" data-step="profile" id="tab-profile" role="tab" tabindex="-1" type="button">{{My profile}}</button>
+      <button aria-controls="section-places" aria-selected="false" data-step="places" id="tab-places" role="tab" tabindex="-1" type="button">{{Places & mobility}}</button>
+      <button aria-controls="section-terms" aria-selected="false" data-step="terms" id="tab-terms" role="tab" tabindex="-1" type="button">{{Contracts & conditions}}</button>
+      <button aria-controls="section-passions" aria-selected="false" data-step="passions" id="tab-passions" role="tab" tabindex="-1" type="button">{{Sectors & companies}}</button>
+      <button aria-controls="section-notify" aria-selected="false" data-step="notify" id="tab-notify" role="tab" tabindex="-1" type="button">{{Alerts}}</button>
+     </nav>
+     <div class="prefs-layout">
+      <form class="prefs-form" id="prefs-form" novalidate="">
+       <fieldset disabled="" id="preferences-fields">
+        <section aria-labelledby="tab-jobs" class="step" data-step-panel="jobs" id="section-jobs" role="tabpanel">
+         <div class="card form-card">
+          <div class="section-title">
+           <span aria-hidden="true" data-icon="briefcase"></span>
+           <h2 id="h-jobs">{{The roles you want to explore}}</h2>
+          </div>
+          <p class="hint">{{Choose one or more jobs. Open a chip to refine its family and keywords.}}</p>
+          <div class="combo">
+           <input aria-autocomplete="list" aria-controls="job-results" aria-expanded="false" aria-label="{{Search for a job}}" autocomplete="off" id="job-search" placeholder="{{Data engineer, backend, product manager…}}" role="combobox" type="search"/>
+           <ul class="listbox" hidden="" id="job-results" role="listbox"></ul>
+          </div>
+          <div class="chips-list" data-field="jobs" data-kind="jobs" id="jobs" tabindex="-1"></div>
+          <p class="muted empty-note" id="jobs-empty">{{No job chosen yet.}}</p>
+          <div aria-label="{{Job suggestions}}" class="suggestions" id="job-suggestions"></div>
+          <div class="custom-jobs">
+           <div class="chips-list" data-field="custom_jobs" data-kind="custom_jobs" id="custom-jobs" tabindex="-1"></div>
+           <button id="custom-open" type="button">{{+ Add a custom job}}</button>
+           <div class="custom-form" hidden="" id="custom-form">
+            <div class="field">
+             <label for="custom-label">{{Title}}</label>
+             <input id="custom-label" placeholder="{{Data platform}}"/>
+            </div>
+            <div class="field">
+             <label for="custom-keywords" id="custom-keywords-label">{{Keywords}}</label>
+             <div class="token-editor" data-editor="custom-keywords" data-kind="tokens" data-token-field="_custom_keywords" tabindex="-1">
+              <div class="token-values" id="custom-keywords-values"></div>
+              <div class="combo">
+               <input aria-autocomplete="list" aria-controls="custom-keywords-results" aria-expanded="false" aria-label="{{Keywords}}" autocomplete="off" id="custom-keywords" placeholder="{{Add a keyword…}}" role="combobox" type="search"/>
+               <ul class="listbox" hidden="" id="custom-keywords-results" role="listbox"></ul>
+              </div>
+              <div aria-label="{{Suggestions: Keywords}}" class="suggestions" id="custom-keywords-suggestions"></div>
+             </div>
+            </div>
+            <div class="field">
+             <label for="custom-family-search">{{Family}}</label>
+             <input id="custom-family" type="hidden"/>
+             <div class="combo">
+              <input aria-autocomplete="list" aria-controls="custom-family-search-results" aria-expanded="false" aria-label="{{Family of the custom job}}" autocomplete="off" id="custom-family-search" placeholder="{{Search for a family…}}" role="combobox" type="search"/>
+              <ul class="listbox" hidden="" id="custom-family-search-results" role="listbox"></ul>
+             </div>
+            </div>
+            <p aria-live="polite" class="hint custom-preview" id="custom-preview"></p>
+            <div class="row-actions">
+             <button class="primary" id="custom-add" type="button">{{Add the job}}</button>
+             <button id="custom-cancel" type="button">{{Cancel}}</button>
+            </div>
+           </div>
+          </div>
+          <div class="grid">
+           <div class="field">
+            <span class="label" id="lab-levels">{{Target levels}}</span>
+            <div aria-labelledby="lab-levels" class="picks" data-field="levels" data-kind="picks" data-options="levels" role="group"></div>
+            <button class="text-action" id="levels-clear" type="button">{{No preference}}</button>
+           </div>
+           <div class="field">
+            <label for="years">{{Years of experience}}</label>
+            <div class="unit-input">
+             <input data-field="years_experience" data-kind="int-zero" id="years" max="50" min="0" step="1" type="number"/>
+             <span>{{years}}</span>
+            </div>
+           </div>
+          </div>
+          <div class="field level-exclusions">
+           <span class="label" id="lab-excluded-levels">{{Excluded levels}}</span>
+           <p class="hint">{{These levels are set aside. You can select several; unknown levels stay possible.}}</p>
+           <div aria-labelledby="lab-excluded-levels" class="picks exclusion-picks" data-field="excluded_levels" data-kind="picks" data-options="levels" role="group"></div>
+           <button class="text-action" hidden="" id="simplify-exclusions" type="button">{{Replace level keywords with level exclusions}}</button>
+           <p class="hint" hidden="" id="simplify-hint">{{This replaces recognised keywords with the whole level. Other words are kept.}}</p>
+          </div>
+          <details class="sub" id="families-panel">
+           <summary>{{Refine job families}}</summary>
+           <div class="disclosure-body">
+            <p class="hint">{{Wanted: no penalty. Open to: with the configured penalty. Excluded: the offers are set aside. Adding a job makes its family wanted.}}</p>
+            <input aria-label="{{Filter the families}}" id="family-search" placeholder="{{Search for a family…}}" type="search"/>
+            <div class="families" id="families" tabindex="-1"></div>
+            <p class="hint" hidden="" id="family-conflict" role="status"></p>
+
+           </div>
+          </details>
+          <details class="sub" id="keyword-exceptions">
+           <summary>{{Other title exclusions}} <span class="badge" id="keyword-count"></span></summary>
+           <div class="disclosure-body">
+            <div class="field">
+             <label for="title-exclude" id="title-exclude-label">{{Words that set an offer aside by its title}}</label>
+             <div class="token-editor" data-editor="title-exclude" data-field="title_exclude" data-kind="tokens" tabindex="-1">
+              <div class="token-values" id="title-exclude-values"></div>
+              <div class="combo">
+               <input aria-autocomplete="list" aria-controls="title-exclude-results" aria-expanded="false" aria-label="{{Words that set an offer aside by its title}}" autocomplete="off" id="title-exclude" placeholder="{{Add a word to avoid…}}" role="combobox" type="search"/>
+               <ul class="listbox" hidden="" id="title-exclude-results" role="listbox"></ul>
+              </div>
+              <div aria-label="{{Suggestions: Words that set an offer aside by its title}}" class="suggestions" id="title-exclude-suggestions"></div>
+             </div>
+            </div>
+           </div>
+          </details>
+          <details class="sub">
+           <summary>{{Fine-tune role ranking}}</summary>
+           <div class="advanced-content">
+            <div class="grid">
+             <div class="field">
+              <label for="off-family">{{Penalty for a tolerated family}}</label>
+              <input data-field="off_family_penalty" data-kind="int" id="off-family" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="y7">{{Penalty: 7 to 8 years required}}</label>
+              <input data-field="years_required_penalty" data-key="at_least_7" data-kind="points" id="y7" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="y9">{{Penalty: 9 years or more required}}</label>
+              <input data-field="years_required_penalty" data-key="at_least_9" data-kind="points" id="y9" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="s-under">{{Penalty: job above your level}}</label>
+              <input data-field="seniority_penalty" data-key="under" data-kind="points" id="s-under" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="s-match">{{Penalty: job at your level}}</label>
+              <input data-field="seniority_penalty" data-key="match" data-kind="points" id="s-match" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="s-over">{{Penalty: job below your level}}</label>
+              <input data-field="seniority_penalty" data-key="over" data-kind="points" id="s-over" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="t-senior">{{Penalty: “Senior” title}}</label>
+              <input data-field="title_penalty" data-key="senior" data-kind="points" id="t-senior" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="level-penalty">{{Penalty: level you are not aiming for}}</label>
+              <input data-field="level_penalty" data-kind="int" id="level-penalty" max="100" min="0" step="1" type="number"/>
+             </div>
+            </div>
+           </div>
+          </details>
+         </div>
+         <div class="card form-card">
+          <div class="section-title">
+           <span aria-hidden="true" data-icon="grid"></span>
+           <h2>{{Your tech stack}}</h2>
+          </div>
+          <p class="hint">{{Add technologies one by one, with your current level or the level you want to reach.}}</p>
+          <div class="field">
+           <label for="stack-category">{{Explore the catalogue}}</label>
+           <select id="stack-category">
+            <option value="">{{All technologies}}</option>
+           </select>
+          </div>
+          <div class="stack-columns">
+           <div class="field">
+            <label for="stack-known" id="stack-known-label">{{I master}}</label>
+            <div class="token-editor" data-editor="stack-known" data-field="stack_known" data-kind="tokens" tabindex="-1">
+             <div class="skill-list" data-field="stack_known_levels" data-kind="skill-levels" id="stack-known-values"></div>
+             <div class="combo">
+              <input aria-autocomplete="list" aria-controls="stack-known-results" aria-expanded="false" aria-label="{{I master}}" autocomplete="off" id="stack-known" placeholder="{{Add a technology…}}" role="combobox" type="search"/>
+              <ul class="listbox" hidden="" id="stack-known-results" role="listbox"></ul>
+             </div>
+             <div aria-label="{{Suggestions: I master}}" class="suggestions" id="stack-known-suggestions"></div>
+            </div>
+           </div>
+           <div class="field">
+            <label for="stack-wanted" id="stack-wanted-label">{{I want to practise}}</label>
+            <div class="token-editor" data-editor="stack-wanted" data-field="stack_wanted" data-kind="tokens" tabindex="-1">
+             <div class="skill-list" data-field="stack_wanted_levels" data-kind="skill-levels" id="stack-wanted-values"></div>
+             <div class="combo">
+              <input aria-autocomplete="list" aria-controls="stack-wanted-results" aria-expanded="false" aria-label="{{I want to practise}}" autocomplete="off" id="stack-wanted" placeholder="{{Add a technology…}}" role="combobox" type="search"/>
+              <ul class="listbox" hidden="" id="stack-wanted-results" role="listbox"></ul>
+             </div>
+             <div aria-label="{{Suggestions: I want to practise}}" class="suggestions" id="stack-wanted-suggestions"></div>
+            </div>
+           </div>
+          </div>
+          <p class="hint">{{Search for a language, a framework or a tool. The suggestions follow your jobs; you can also add a technology of your own.}}</p>
+         </div>
+
+        </section>
+
+        <section aria-labelledby="tab-profile" class="step" data-step-panel="profile" hidden="" id="section-profile" role="tabpanel">
+         <div data-field="profile_details" data-kind="profile" id="profile-details" tabindex="-1">
+          <div class="card form-card cv-card">
+           <div>
+            <h2>{{Import my CV}}</h2>
+            <p class="hint">{{A PDF, your LinkedIn profile or its text: you choose what fills the form, nothing is saved before you do.}}</p>
+           </div>
+           <button data-cv-open="" data-feature="cv_import" type="button">{{Import a CV}}</button>
+          </div>
+          <div class="card form-card">
+           <p class="eyebrow">{{1 · Your background}}</p>
+           <h2>{{Introduce yourself}}</h2>
+           <p class="hint">{{A few concrete details help assess offers and prepare your applications. Fill in what is useful, at your own pace.}}</p>
+           <div class="field"><label for="profile-headline">{{Your current role or professional headline}}</label><input data-profile-key="headline" id="profile-headline" maxlength="300" placeholder="{{Data engineer · reliable data platforms}}"/></div>
+           <div class="field"><label for="profile-positioning">{{How you present yourself to a recruiter · optional}}</label><textarea data-profile-key="positioning" id="profile-positioning" rows="3" placeholder="{{What you bring, in two or three sentences: it opens your interview sheet.}}"></textarea></div>
+           <div class="field"><label for="profile-education">{{Education and certifications}}</label><textarea data-profile-key="education" id="profile-education" rows="2" placeholder="{{Degree, certification or self-taught background…}}"></textarea></div>
+          </div>
+          <div class="card form-card">
+           <p class="eyebrow">{{2 · Your experience}}</p>
+           <h2>{{Show what you have built}}</h2>
+           <p class="hint">{{Add a job, a mission or a personal project. Describe your contribution and its result.}}</p>
+           <div class="experience-list" id="profile-experiences"></div>
+           <p class="hint" id="experiences-empty">{{Start with one experience that represents your work.}}</p>
+           <button id="experience-add" type="button">{{+ Add an experience}}</button>
+          </div>
+          <div class="card form-card">
+           <p class="eyebrow">{{3 · Your next step}}</p>
+           <h2>{{What would you like to do next?}}</h2>
+           <div class="field"><label for="profile-goals">{{What you want to build or learn}}</label><textarea data-profile-key="goals" id="profile-goals" rows="3" placeholder="{{Own a data platform, work on streaming, contribute to a product…}}"></textarea></div>
+           <div class="field"><label for="profile-team">{{The team and environment you are looking for}}</label><textarea data-profile-key="team" id="profile-team" rows="2" placeholder="{{Mentoring, autonomy, team size, ways of working…}}"></textarea></div>
+           <div class="field"><label for="profile-mobility">{{Mobility · optional}}</label><input data-profile-key="mobility" id="profile-mobility" maxlength="300" placeholder="{{Ready to move to Lyon or Nantes, open to remote…}}"/></div>
+           <div class="field"><label for="profile-availability">{{Availability · optional}}</label><input data-profile-key="availability" id="profile-availability" maxlength="300" placeholder="{{Available now, three months' notice…}}"/></div>
+          </div>
+         </div>
+         <div class="card form-card">
+          <h2>{{Your work context}}</h2>
+          <div class="field">
+           <label for="net-now">{{Your current monthly net pay · to compare the disposable income}}</label>
+           <div class="unit-input">
+            <input data-field="current_net_monthly" data-kind="int" id="net-now" max="100000" min="0" step="50" type="number"/>
+            <span>{{€/month}}</span>
+           </div>
+          </div>
+          <div class="field">
+           <label for="languages" id="languages-label">{{Working languages}}</label>
+           <div class="token-editor" data-editor="languages" data-field="languages" data-kind="tokens" tabindex="-1">
+            <div class="token-values" id="languages-values"></div>
+            <div class="combo">
+             <input aria-autocomplete="list" aria-controls="languages-results" aria-expanded="false" aria-label="{{Working languages}}" autocomplete="off" id="languages" placeholder="{{Search for a language…}}" role="combobox" type="search"/>
+             <ul class="listbox" hidden="" id="languages-results" role="listbox"></ul>
+            </div>
+            <div aria-label="{{Suggestions: Working languages}}" class="suggestions" id="languages-suggestions"></div>
+           </div>
+          </div>
+         </div>
+         <details class="card advanced" id="profile-extra">
+          <summary>{{Previous profile and extra details}}</summary>
+          <div class="disclosure-body field">
+           <label for="profile-text">{{Additional background}}</label>
+           <textarea class="profile" data-field="profile_text" data-kind="text" id="profile-text" placeholder="{{Portfolio, achievements or anything else you want to add…}}"></textarea>
+           <p class="hint">{{Your previous profile is preserved. These details complement the guided form.}}</p>
+          </div>
+         </details>
+        </section>
+        <section aria-labelledby="tab-places" class="step" data-step-panel="places" hidden="" id="section-places" role="tabpanel">
+         <div class="card form-card">
+          <div class="section-title">
+           <span aria-hidden="true" data-icon="target"></span>
+           <h2 id="h-places">{{Choose your search areas}}</h2>
+          </div>
+          <p class="hint">{{Add a city, a department, a region or a country.}}</p>
+          <div class="field">
+           <span class="label" id="lab-countries">{{Target countries}}</span>
+           <div aria-labelledby="lab-countries" class="picks" data-field="countries" data-kind="picks" data-options="countries" role="group"></div>
+          </div>
+          <div class="country-modes" data-field="remote_countries" data-kind="country-modes" id="country-modes" tabindex="-1"></div>
+          <p class="hint">{{Hybrid is accepted by default. Require confirmed full remote only in the countries where you need it; unclear offers there are set aside.}}</p>
+          <div class="place-toolbar">
+           <div aria-label="{{Kinds of places}}" class="seg" id="place-kinds" role="group">
+            <button aria-pressed="true" data-place-kind="" type="button">{{kind|All}}</button>
+            <button aria-pressed="false" data-place-kind="city" type="button">{{Cities}}</button>
+            <button aria-pressed="false" data-place-kind="dept" type="button">{{Departments}}</button>
+            <button aria-pressed="false" data-place-kind="region" type="button">{{Regions}}</button>
+            <button aria-pressed="false" data-place-kind="country" type="button">{{Countries}}</button>
+           </div>
+           <select aria-label="{{Country of the results}}" id="place-country">
+            <option value="">{{All available countries}}</option>
+           </select>
+          </div>
+          <div class="combo">
+           <input aria-autocomplete="list" aria-controls="zone-results" aria-expanded="false" aria-label="{{Add an area}}" autocomplete="off" id="zone-search" placeholder="{{City, department, region or country…}}" role="combobox" type="search"/>
+           <ul class="listbox" hidden="" id="zone-results" role="listbox"></ul>
+          </div>
+          <p class="hint">{{You can also search by department number. If your town is missing, choose its department or region.}}</p>
+         </div>
+         <div class="card form-card">
+          <h2>{{Your selected areas}}</h2>
+          <p class="hint">{{A more precise area can be an exception. A large radius can cover more than a department.}}</p>
+          <div class="zones" data-field="zones" data-kind="zones" id="zones" tabindex="-1"></div>
+          <p class="hint" id="zones-empty">{{No area selected. The target countries stay possible.}}</p>
+          <p class="hint conflict" hidden="" id="zone-conflict" role="status"></p>
+          <label class="toggle">
+           <input data-field="zones_only" data-kind="bool" type="checkbox"/>
+           <span>
+            {{Limit the search to my areas}}
+            <small>{{Otherwise, the other areas of the target countries stay possible. Exclusions always apply.}}</small>
+           </span>
+          </label>
+         </div>
+         <div class="card form-card">
+          <div class="section-title">
+           <span aria-hidden="true" data-icon="building"></span>
+           <h2>{{Remote work and place to live}}</h2>
+          </div>
+          <p class="hint">{{Offers with no precise location and your reference cities are set separately.}}</p>
+          <div class="grid">
+           <div class="field">
+            <label for="remote">{{Offers with no precise location (remote, “France”)}}</label>
+            <select data-field="remote" data-kind="text" id="remote">
+             <option value="accepted">{{Accepted}}</option>
+             <option value="preferred">{{Preferred}}</option>
+             <option value="refused">{{Refused}}</option>
+            </select>
+           </div>
+           <div class="field" id="remote-bonus-field">
+            <label for="remote-bonus">{{Weight of this preference (points)}}</label>
+            <input data-field="remote_bonus" data-kind="int" id="remote-bonus" max="100" min="0" step="1" type="number"/>
+           </div>
+          </div>
+          <div class="field">
+           <label for="baseline-search">{{Your current city · cost-of-living reference · optional}}</label>
+           <input data-field="baseline_city" data-kind="text" id="baseline" type="hidden"/>
+           <div class="combo">
+            <input aria-autocomplete="list" aria-controls="baseline-search-results" aria-expanded="false" aria-label="{{Your current city · cost-of-living reference · optional}}" autocomplete="off" id="baseline-search" placeholder="{{Search for a city…}}" role="combobox" type="search"/>
+            <ul class="listbox" hidden="" id="baseline-search-results" role="listbox"></ul>
+           </div>
+           <p class="hint" id="baseline-selection"></p>
+          </div>
+          <div class="field">
+           <label for="remote-city-search">{{City where you would live fully remote · optional}}</label>
+           <input data-field="remote_residence_city" data-kind="text-null" id="remote-city" type="hidden"/>
+           <div class="combo">
+            <input aria-autocomplete="list" aria-controls="remote-city-search-results" aria-expanded="false" aria-label="{{City where you would live fully remote · optional}}" autocomplete="off" id="remote-city-search" placeholder="{{Search for a city…}}" role="combobox" type="search"/>
+            <ul class="listbox" hidden="" id="remote-city-search-results" role="listbox"></ul>
+           </div>
+           <p class="hint" id="remote-city-selection"></p>
+          </div>
+          <p class="hint">{{The suggested cities have known costs. The disposable income is compared with your current city and your monthly net pay.}}</p>
+          <details class="sub" id="work-mode-settings">
+           <summary>{{Fine-tune mobility ranking}}</summary>
+           <div class="advanced-content">
+            <p class="muted hint">{{Penalty by days on site per week, when the ad gives a number; otherwise, by the announced mode.}}</p>
+            <div class="grid">
+             <div class="field">
+              <label for="d0">{{0 days}}</label>
+              <input data-field="onsite_days_penalty" data-key="0" data-kind="points" id="d0" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="d1">{{1 day}}</label>
+              <input data-field="onsite_days_penalty" data-key="1" data-kind="points" id="d1" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="d2">{{2 days}}</label>
+              <input data-field="onsite_days_penalty" data-key="2" data-kind="points" id="d2" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="d3">{{3 days}}</label>
+              <input data-field="onsite_days_penalty" data-key="3" data-kind="points" id="d3" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="d4">{{4 days}}</label>
+              <input data-field="onsite_days_penalty" data-key="4" data-kind="points" id="d4" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="d5">{{5 days}}</label>
+              <input data-field="onsite_days_penalty" data-key="5" data-kind="points" id="d5" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="w-onsite">{{Penalty: on site}}</label>
+              <input data-field="work_mode_penalty" data-key="onsite" data-kind="points" id="w-onsite" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="w-hybrid">{{Penalty: hybrid}}</label>
+              <input data-field="work_mode_penalty" data-key="hybrid" data-kind="points" id="w-hybrid" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="w-remote">{{Penalty: fully remote}}</label>
+              <input data-field="work_mode_penalty" data-key="remote" data-kind="points" id="w-remote" max="100" min="0" step="1" type="number"/>
+             </div>
+            </div>
+           </div>
+          </details>
+         </div>
+        </section>
+        <section aria-labelledby="tab-terms" class="step" data-step-panel="terms" hidden="" id="section-terms" role="tabpanel">
+         <div class="card form-card">
+          <div class="section-title">
+           <span aria-hidden="true" data-icon="briefcase"></span>
+           <h2 id="h-terms">{{The contracts that suit you}}</h2>
+          </div>
+          <p class="hint">{{One or two tracks: the conditions adapt to your choices.}}</p>
+          <div aria-label="{{Contracts}}" class="contract-picks picks" role="group">
+           <label class="pick">
+            <input data-field="contracts" data-kind="choice" type="checkbox" value="cdi"/>
+            <span>
+             {{Permanent}}
+             <small>{{Join a team}}</small>
+            </span>
+           </label>
+           <label class="pick">
+            <input data-field="contracts" data-kind="choice" type="checkbox" value="freelance"/>
+            <span>
+             {{Freelance}}
+             <small>{{Explore missions}}</small>
+            </span>
+           </label>
+          </div>
+         </div>
+         <div class="card form-card" id="cdi-conditions">
+          <h2>{{For a permanent job}}</h2>
+          <div class="field">
+           <label for="salary">{{Salary floor · gross per year}}</label>
+           <div class="unit-input">
+            <input data-field="min_salary_cdi" data-kind="int-null" id="salary" max="1000000" min="0" placeholder="{{No floor}}" step="1000" type="number"/>
+            <span>{{€/year}}</span>
+           </div>
+          </div>
+          <label class="toggle">
+           <input data-field="esn_ok_cdi" data-kind="bool" type="checkbox"/>
+           <span>{{I accept IT consultancies for a permanent job}}</span>
+          </label>
+          <details class="sub">
+           <summary>{{Paris and western France}}</summary>
+           <div class="advanced-content">
+            <p class="muted hint">{{Paris, permanent job: penalty by the employer's tier. It is cancelled when the offer has a strong passion link (60 or more) or two days on site at most.}}</p>
+            <div class="grid">
+             <div class="field">
+              <label for="p-s">{{Paris penalty: tier S}}</label>
+              <input data-field="paris_tier_ladder" data-key="S" data-kind="points" id="p-s" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="p-a">{{Paris penalty: tier A}}</label>
+              <input data-field="paris_tier_ladder" data-key="A" data-kind="points" id="p-a" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="p-b">{{Paris penalty: tier B}}</label>
+              <input data-field="paris_tier_ladder" data-key="B" data-kind="points" id="p-b" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="p-c">{{Paris penalty: tier C}}</label>
+              <input data-field="paris_tier_ladder" data-key="C" data-kind="points" id="p-c" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="ceiling-go">{{Guaranteed score: western France, tier S/A, data eng. (0 = none)}}</label>
+              <input data-field="grand_ouest_ceiling" data-kind="int" id="ceiling-go" max="100" min="0" step="1" type="number"/>
+             </div>
+            </div>
+           </div>
+          </details>
+          <details class="sub">
+           <summary>{{Prestige}}</summary>
+           <div class="advanced-content">
+            <div class="grid">
+             <div class="field">
+              <label for="t-s">{{Bonus: tier S}}</label>
+              <input data-field="tier_bonus" data-key="S" data-kind="points" id="t-s" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="t-a">{{Bonus: tier A}}</label>
+              <input data-field="tier_bonus" data-key="A" data-kind="points" id="t-a" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="t-b">{{Bonus: tier B}}</label>
+              <input data-field="tier_bonus" data-key="B" data-kind="points" id="t-b" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="t-c">{{Bonus: tier C}}</label>
+              <input data-field="tier_bonus" data-key="C" data-kind="points" id="t-c" max="100" min="0" step="1" type="number"/>
+             </div>
+            </div>
+           </div>
+          </details>
+         </div>
+         <div class="card form-card" id="freelance-conditions">
+          <h2>{{For a freelance mission}}</h2>
+          <div class="grid">
+           <div class="field">
+            <label for="m-tjm">{{Day rate floor}}</label>
+            <div class="unit-input">
+             <input data-field="mission_terms" data-key="min_tjm" data-kind="points" id="m-tjm" max="5000" min="0" step="10" type="number"/>
+             <span>{{€/day}}</span>
+            </div>
+           </div>
+           <div class="field">
+            <label for="m-months">{{Minimum duration}}</label>
+            <div class="unit-input">
+             <input data-field="mission_terms" data-key="min_months" data-kind="points" id="m-months" max="60" min="0" step="1" type="number"/>
+             <span>{{months}}</span>
+            </div>
+           </div>
+          </div>
+          <label class="toggle">
+           <input data-field="esn_ok_freelance" data-kind="bool" type="checkbox"/>
+           <span>{{I accept IT consultancies as a freelancer}}</span>
+          </label>
+          <p class="hint">{{A mission below these floors loses points; it is not set aside automatically.}}</p>
+          <details class="sub">
+           <summary>{{Fine-tune mission ranking}}</summary>
+           <div class="advanced-content">
+            <div class="grid">
+             <div class="field">
+              <label for="m-low">{{Penalty: day rate below the floor}}</label>
+              <input data-field="mission_terms" data-key="low_tjm_penalty" data-kind="points" id="m-low" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="m-short">{{Penalty: mission too short}}</label>
+              <input data-field="mission_terms" data-key="short_penalty" data-kind="points" id="m-short" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="m-unknown">{{Penalty: day rate not published}}</label>
+              <input data-field="mission_terms" data-key="unknown_tjm_penalty" data-kind="points" id="m-unknown" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="m-bonus">{{Bonus: mission within the terms}}</label>
+              <input data-field="mission_terms" data-key="on_terms_bonus" data-kind="points" id="m-bonus" max="100" min="0" step="1" type="number"/>
+             </div>
+            </div>
+           </div>
+          </details>
+         </div>
+
+         <div class="card form-card">
+          <h2>{{What matters most to you}}</h2>
+          <p class="hint">{{Importance adjusts the weights of the ranking. The exact values stay available in the advanced settings.}}</p>
+          <div class="importances">
+           <label class="importance">
+            <span>{{Growth}}</span>
+            <input data-importance="growth" max="5" min="0" step="1" type="range"/>
+            <output data-importance-out="growth">
+            </output>
+            <small data-weight-out="growth"></small>
+           </label>
+           <label class="importance">
+            <span>{{Stack}}</span>
+            <input data-importance="stack" max="5" min="0" step="1" type="range"/>
+            <output data-importance-out="stack">
+            </output>
+            <small data-weight-out="stack"></small>
+           </label>
+           <label class="importance">
+            <span>{{Passion}}</span>
+            <input data-importance="passion" max="5" min="0" step="1" type="range"/>
+            <output data-importance-out="passion">
+            </output>
+            <small data-weight-out="passion"></small>
+           </label>
+           <label class="importance">
+            <span>{{Money}}</span>
+            <input data-importance="money" max="5" min="0" step="1" type="range"/>
+            <output data-importance-out="money">
+            </output>
+            <small data-weight-out="money"></small>
+           </label>
+           <label class="importance">
+            <span>{{Housing}}</span>
+            <input data-importance="housing" max="5" min="0" step="1" type="range"/>
+            <output data-importance-out="housing">
+            </output>
+            <small data-weight-out="housing"></small>
+           </label>
+          </div>
+          <p aria-live="polite" class="hint" id="weight-total"></p>
+         </div>
+        </section>
+        <section aria-labelledby="tab-passions" class="step" data-step-panel="passions" hidden="" id="section-passions" role="tabpanel">
+         <div class="card form-card">
+          <div class="section-title">
+           <span aria-hidden="true" data-icon="sparkles"></span>
+           <h2 id="h-passions">{{The sectors you are passionate about}}</h2>
+          </div>
+          <p class="hint">{{An offer in a sector you like moves up your ranking. Choose its importance from 1 to 5; zero stays available for a custom setting.}}</p>
+          <div class="combo">
+           <input aria-autocomplete="list" aria-controls="sector-search-results" aria-expanded="false" aria-label="{{Search for a sector}}" autocomplete="off" id="sector-search" placeholder="{{Music, sport, health…}}" role="combobox" type="search"/>
+           <ul class="listbox" hidden="" id="sector-search-results" role="listbox"></ul>
+          </div>
+          <div class="sector-list" data-field="passion_sectors" data-kind="sectors" id="sectors" tabindex="-1"></div>
+          <div aria-label="{{Sector suggestions}}" class="picks sector-picks" id="sector-picks"></div>
+         </div>
+         <div class="card form-card">
+          <h2>{{The companies you like}}</h2>
+          <p class="hint">{{Explore suggested companies or search by name. You can also add your own; this does not add a collection source.}}</p>
+          <div class="combo">
+           <input aria-autocomplete="list" aria-controls="liked-results" aria-expanded="false" aria-label="{{Add a company you like}}" autocomplete="off" id="liked-search" placeholder="{{Decathlon, Deezer…}}" role="combobox" type="search"/>
+           <ul class="listbox" hidden="" id="liked-results" role="listbox"></ul>
+          </div>
+          <div aria-label="{{Suggested companies to like}}" class="suggestions" id="liked-suggestions"></div>
+          <div class="liked" data-field="companies_liked" data-kind="liked" id="companies-liked" tabindex="-1"></div>
+         </div>
+         <div class="card form-card">
+          <h2>{{The blocked companies}}</h2>
+          <p class="hint">{{The offers of these companies are set aside.}}</p>
+          <div class="combo">
+           <input aria-autocomplete="list" aria-controls="blocked-results" aria-expanded="false" aria-label="{{Block a company}}" autocomplete="off" id="blocked-search" placeholder="{{A company you do not want…}}" role="combobox" type="search"/>
+           <ul class="listbox" hidden="" id="blocked-results" role="listbox"></ul>
+          </div>
+          <div aria-label="{{Suggested companies to block}}" class="suggestions" id="blocked-suggestions"></div>
+          <div class="chips-list" data-field="companies_blocked" data-kind="blocked" id="companies-blocked" tabindex="-1"></div>
+          <p class="hint conflict" hidden="" id="company-conflict" role="status"></p>
+         </div>
+        </section>
+        <section aria-labelledby="tab-notify" class="step" data-step-panel="notify" hidden="" id="section-notify" role="tabpanel">
+         <div class="card form-card">
+          <div class="section-title">
+           <span aria-hidden="true" data-icon="mail"></span>
+           <h2 id="h-notify">{{The offers to report to you}}</h2>
+          </div>
+          <p class="hint">{{The preview shows how many offers of the current stock cross your thresholds.}}</p>
+          <div class="field">
+           <label for="threshold-mode">{{How to set the thresholds}}</label>
+           <select data-field="threshold_mode" data-kind="text" id="threshold-mode">
+            <option value="relative">{{By rank: my best offers, whatever the weights}}</option>
+            <option value="absolute">{{By score: the exact points below}}</option>
+           </select>
+           <p class="hint" id="threshold-effective" role="status"></p>
+          </div>
+          <div class="field">
+           <label for="alert">{{Immediate alert threshold}}</label>
+           <div class="threshold">
+            <input aria-label="{{Immediate alert threshold}}" data-threshold="alert" max="100" min="0" step="1" type="range"/>
+            <input aria-label="{{Immediate alert threshold, exact score}}" data-field="alert_threshold" data-kind="int" id="alert" max="100" min="0" step="1" type="number"/>
+            <span>/100</span>
+           </div>
+          </div>
+          <div class="field">
+           <label for="digest">{{Digest threshold}}</label>
+           <div class="threshold">
+            <input aria-label="{{Digest threshold}}" data-threshold="digest" max="100" min="0" step="1" type="range"/>
+            <input aria-label="{{Digest threshold, exact score}}" data-field="digest_threshold" data-kind="int" id="digest" max="100" min="0" step="1" type="number"/>
+            <span>/100</span>
+           </div>
+          </div>
+          <div class="field">
+           <label for="digest-size">{{Offers per digest}}</label>
+           <div class="quantity">
+            <div aria-label="{{Suggested quantities}}" class="seg" role="group">
+             <button data-digest-size="5" type="button">5</button>
+             <button data-digest-size="10" type="button">10</button>
+             <button data-digest-size="20" type="button">20</button>
+            </div>
+            <input aria-label="{{Number of offers, from 1 to 30}}" data-field="digest_size" data-kind="int" id="digest-size" max="30" min="1" step="1" type="number"/>
+           </div>
+          </div>
+          <div class="field">
+           <label for="weekly-goal">{{Applications to send per week}}</label>
+           <input data-field="weekly_goal" data-kind="int" id="weekly-goal" max="50" min="0" step="1" type="number"/>
+           <p class="hint">{{0 = no goal. Otherwise your workbench shows where you stand, and Friday's digest reminds you if you are short.}}</p>
+          </div>
+          <p class="hint" id="ceiling"></p>
+          <details class="sub">
+           <summary>{{Refine the promising offers}}</summary>
+           <div class="disclosure-body">
+            <div class="field">
+             <label for="refine">{{Fine analysis threshold}}</label>
+             <input data-field="refine_threshold" data-kind="int" id="refine" max="100" min="0" step="1" type="number"/>
+            </div>
+            <p class="hint">{{Above this pre-score, the offer is read again with your profile, within your account's budget.}}</p>
+           </div>
+          </details>
+         </div>
+         <div class="card form-card">
+          <h2>{{Receive the offers on Telegram}}</h2>
+          <div id="telegram-link"></div>
+         </div>
+        </section>
+
+        <details class="card advanced" id="advanced">
+         <summary>{{Advanced settings}} <span class="muted">{{· exact ranking weights}}</span></summary>
+         <div class="disclosure-body">
+          <details class="advanced-group">
+           <summary>{{Weights of the axes}}</summary>
+           <div class="advanced-content">
+            <div class="grid">
+             <div class="field">
+              <label for="w-growth">{{Growth}}</label>
+              <input data-field="weights" data-key="growth" data-kind="points" id="w-growth" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="w-stack">{{Stack}}</label>
+              <input data-field="weights" data-key="stack" data-kind="points" id="w-stack" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="w-passion">{{Passion}}</label>
+              <input data-field="weights" data-key="passion" data-kind="points" id="w-passion" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="w-money">{{Money}}</label>
+              <input data-field="weights" data-key="money" data-kind="points" id="w-money" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="w-housing">{{Housing}}</label>
+              <input data-field="weights" data-key="housing" data-kind="points" id="w-housing" max="100" min="0" step="1" type="number"/>
+             </div>
+            </div>
+           </div>
+          </details>
+         </div>
+        </details>
+       </fieldset>
+       <div class="save-bar">
+        <div>
+         <span id="dirty-status" role="status">{{Loading your expectations…}}</span>
+         <span class="error" hidden="" id="error" role="alert"></span>
+        </div>
+        <div class="row-actions">
+         <button disabled="" id="reset" type="button">{{Undo the changes}}</button>
+         <button class="primary" data-save="" disabled="" id="save" type="submit">{{Save}}</button>
+        </div>
+       </div>
+      </form>
+      <aside aria-busy="true" aria-labelledby="h-preview" class="preview-frame" id="preview">
+       <details id="preview-disclosure" open="">
+        <summary>
+         <span>
+          <strong id="h-preview">{{What your criteria change}}</strong>
+          <small>{{Preview on the offers already collected}}</small>
+         </span>
+        </summary>
+        <div class="preview-inner">
+         <p class="hint" id="preview-state" role="status">{{Refreshing the preview…}}</p>
+         <div id="search-summary"></div>
+         <div aria-live="polite" id="preview-body">
+          <p class="muted">{{Computing…}}</p>
+         </div>
+         <p class="hint preview-footnote">{{The changes will apply after saving. The collection cost is an estimate.}}</p>
+        </div>
+       </details>
+      </aside>
+     </div>
+    </main>
+   </div>
+  </div>
+  <dialog aria-labelledby="cv-title" class="cv-dialog" id="cv-dialog">
+   <div class="dialog-head"><h2 id="cv-title">{{Import my CV}}</h2><button aria-label="{{Close}}" data-close="" type="button">×</button></div>
+   <div class="dialog-body">
+    <form class="cv-read" id="cv-read">
+     <div class="field"><label for="cv-file">{{Your CV or LinkedIn profile}}</label><input accept=".pdf,.zip,.txt,application/pdf,application/zip,text/plain" id="cv-file" type="file"/>
+      <p class="hint">{{On LinkedIn: your profile, then More › Save to PDF. The data archive (.zip, Settings › Data privacy) works too.}}</p></div>
+     <div class="field"><label for="cv-text">{{Or paste its text}}</label><textarea id="cv-text" maxlength="30000" rows="5" placeholder="{{Copy the content of your CV here…}}"></textarea></div>
+     <p class="hint">{{The text is read once by the model and counted in your monthly budget. The file is not kept.}}</p>
+     <div class="cv-actions"><button class="primary" id="cv-submit" type="submit">{{Read my CV}}</button></div>
+    </form>
+    <form class="cv-review" hidden="" id="cv-review">
+     <p class="cv-found" id="cv-found"></p>
+     <fieldset class="cv-choices"><legend class="lab">{{What fills the form}}</legend><div id="cv-choices"></div></fieldset>
+     <div class="cv-actions"><button class="primary" id="cv-apply" type="submit">{{Fill the form}}</button><button id="cv-back" type="button">{{Another file}}</button></div>
+    </form>
+    <p class="cv-status" id="cv-status" role="status"></p>
+   </div>
+  </dialog>
+ </body>
+</html>

@@ -1,0 +1,340 @@
+[
+ {
+  "id": "e78310f01f5e01",
+  "friendly_id": "e78310f01f5e01-ai-augmented-data-engineer-f-m",
+  "name": "AI-Augmented Data Engineer F/M",
+  "url": "https://betclic-group.breezy.hr/p/e78310f01f5e01-ai-augmented-data-engineer-f-m",
+  "published_date": "2026-09-11T13:49:58.246Z",
+  "type": {
+   "id": "fullTime",
+   "name": "Full-Time"
+  },
+  "location": {
+   "country": {
+    "id": "FR",
+    "name": "France"
+   },
+   "state": null,
+   "city": "Bordeaux",
+   "is_remote": true,
+   "name": "Bordeaux, FR",
+   "primary": true,
+   "remote_details": {
+    "value": "hybrid",
+    "label": "Hybrid (Some remote, some in person)"
+   },
+   "id": "0f88ffc211c8",
+   "streetAddress": {
+    "location": "117 Quai de Bacalan, 33300 Bordeaux, France",
+    "components": [
+     {
+      "long_name": "117",
+      "short_name": "117",
+      "types": [
+       "street_number"
+      ]
+     },
+     {
+      "long_name": "Quai de Bacalan",
+      "short_name": "Quai de Bacalan",
+      "types": [
+       "route"
+      ]
+     },
+     {
+      "long_name": "Bordeaux",
+      "short_name": "Bordeaux",
+      "types": [
+       "locality",
+       "political"
+      ]
+     },
+     {
+      "long_name": "Gironde",
+      "short_name": "Gironde",
+      "types": [
+       "administrative_area_level_2",
+       "political"
+      ]
+     },
+     {
+      "long_name": "Nouvelle-Aquitaine",
+      "short_name": "Nouvelle-Aquitaine",
+      "types": [
+       "administrative_area_level_1",
+       "political"
+      ]
+     },
+     {
+      "long_name": "France",
+      "short_name": "FR",
+      "types": [
+       "country",
+       "political"
+      ]
+     },
+     {
+      "long_name": "33300",
+      "short_name": "33300",
+      "types": [
+       "postal_code"
+      ]
+     }
+    ]
+   }
+  },
+  "department": "Technology",
+  "salary": "",
+  "company": {
+   "name": "Betclic Group",
+   "logo_url": null,
+   "friendly_id": "betclic-group",
+   "isMultipleLocationsEnabled": true
+  },
+  "locations": [
+   {
+    "country": {
+     "id": "FR",
+     "name": "France"
+    },
+    "state": null,
+    "city": "Bordeaux",
+    "is_remote": true,
+    "name": "Bordeaux, FR",
+    "primary": true,
+    "remote_details": {
+     "value": "hybrid",
+     "label": "Hybrid (Some remote, some in person)"
+    },
+    "id": "0f88ffc211c8",
+    "streetAddress": {
+     "location": "117 Quai de Bacalan, 33300 Bordeaux, France",
+     "components": [
+      {
+       "long_name": "117",
+       "short_name": "117",
+       "types": [
+        "street_number"
+       ]
+      },
+      {
+       "long_name": "Quai de Bacalan",
+       "short_name": "Quai de Bacalan",
+       "types": [
+        "route"
+       ]
+      },
+      {
+       "long_name": "Bordeaux",
+       "short_name": "Bordeaux",
+       "types": [
+        "locality",
+        "political"
+       ]
+      },
+      {
+       "long_name": "Gironde",
+       "short_name": "Gironde",
+       "types": [
+        "administrative_area_level_2",
+        "political"
+       ]
+      },
+      {
+       "long_name": "Nouvelle-Aquitaine",
+       "short_name": "Nouvelle-Aquitaine",
+       "types": [
+        "administrative_area_level_1",
+        "political"
+       ]
+      },
+      {
+       "long_name": "France",
+       "short_name": "FR",
+       "types": [
+        "country",
+        "political"
+       ]
+      },
+      {
+       "long_name": "33300",
+       "short_name": "33300",
+       "types": [
+        "postal_code"
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "description": "<p>Build pipelines with <b>dbt</b> and Snowflake.</p>"
+ },
+ {
+  "id": "c2b9c0e3462801",
+  "friendly_id": "c2b9c0e3462801-technical-product-manager-f-m",
+  "name": "Technical Product Manager F/M",
+  "url": "https://betclic-group.breezy.hr/p/c2b9c0e3462801-technical-product-manager-f-m",
+  "published_date": "2026-09-01T07:40:18.790Z",
+  "type": {
+   "id": "fullTime",
+   "name": "Temps plein"
+  },
+  "location": {
+   "country": {
+    "name": "France",
+    "id": "FR"
+   },
+   "city": "Bordeaux",
+   "primary": true,
+   "streetAddress": {
+    "location": "117 Quai de Bacalan, 33300 Bordeaux, France",
+    "components": [
+     {
+      "long_name": "117",
+      "short_name": "117",
+      "types": [
+       "street_number"
+      ]
+     },
+     {
+      "long_name": "Quai de Bacalan",
+      "short_name": "Quai de Bacalan",
+      "types": [
+       "route"
+      ]
+     },
+     {
+      "long_name": "Bordeaux",
+      "short_name": "Bordeaux",
+      "types": [
+       "locality",
+       "political"
+      ]
+     },
+     {
+      "long_name": "Gironde",
+      "short_name": "Gironde",
+      "types": [
+       "administrative_area_level_2",
+       "political"
+      ]
+     },
+     {
+      "long_name": "Nouvelle-Aquitaine",
+      "short_name": "Nouvelle-Aquitaine",
+      "types": [
+       "administrative_area_level_1",
+       "political"
+      ]
+     },
+     {
+      "long_name": "France",
+      "short_name": "FR",
+      "types": [
+       "country",
+       "political"
+      ]
+     },
+     {
+      "long_name": "33300",
+      "short_name": "33300",
+      "types": [
+       "postal_code"
+      ]
+     }
+    ]
+   },
+   "is_remote": true,
+   "remote_details": {
+    "value": "remote",
+    "label": "Fully remote, no location restrictions"
+   },
+   "name": "Bordeaux, FR",
+   "id": "eedec67c01b5"
+  },
+  "department": "Technology",
+  "salary": "",
+  "company": {
+   "name": "Betclic Group",
+   "logo_url": null,
+   "friendly_id": "betclic-group",
+   "isMultipleLocationsEnabled": true
+  },
+  "locations": [
+   {
+    "country": {
+     "name": "France",
+     "id": "FR"
+    },
+    "city": "Bordeaux",
+    "primary": true,
+    "streetAddress": {
+     "location": "117 Quai de Bacalan, 33300 Bordeaux, France",
+     "components": [
+      {
+       "long_name": "117",
+       "short_name": "117",
+       "types": [
+        "street_number"
+       ]
+      },
+      {
+       "long_name": "Quai de Bacalan",
+       "short_name": "Quai de Bacalan",
+       "types": [
+        "route"
+       ]
+      },
+      {
+       "long_name": "Bordeaux",
+       "short_name": "Bordeaux",
+       "types": [
+        "locality",
+        "political"
+       ]
+      },
+      {
+       "long_name": "Gironde",
+       "short_name": "Gironde",
+       "types": [
+        "administrative_area_level_2",
+        "political"
+       ]
+      },
+      {
+       "long_name": "Nouvelle-Aquitaine",
+       "short_name": "Nouvelle-Aquitaine",
+       "types": [
+        "administrative_area_level_1",
+        "political"
+       ]
+      },
+      {
+       "long_name": "France",
+       "short_name": "FR",
+       "types": [
+        "country",
+        "political"
+       ]
+      },
+      {
+       "long_name": "33300",
+       "short_name": "33300",
+       "types": [
+        "postal_code"
+       ]
+      }
+     ]
+    },
+    "is_remote": true,
+    "remote_details": {
+     "value": "remote",
+     "label": "Fully remote, no location restrictions"
+    },
+    "name": "Bordeaux, FR",
+    "id": "eedec67c01b5"
+   }
+  ],
+  "description": "<p>Build pipelines with <b>dbt</b> and Snowflake.</p>"
+ }
+]

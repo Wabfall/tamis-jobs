@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f7f7">
+<title>{{Offline}} — {{My board}}</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: #242424; background: #f7f7f7; }
+  main { max-width: 420px; text-align: center; }
+  img { width: 72px; height: 72px; border-radius: 16px; }
+  h1 { font-size: 22px; margin: 18px 0 8px; }
+  p { margin: 0 0 20px; color: #515151; }
+  button { font: inherit; min-height: 44px; padding: 8px 20px; border-radius: 10px; border: 0; background: #242424; color: white; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/board/icon-192.png" alt="">
+  <h1>{{You are offline}}</h1>
+  <p>{{Your board needs the network to show fresh offers and save your ratings. Nothing you saved is lost.}}</p>
+  <button type="button" onclick="location.reload()">{{Try again}}</button>
+</main>
+</body>
+</html>

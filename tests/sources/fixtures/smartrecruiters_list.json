@@ -1,0 +1,23 @@
+{
+  "offset": 0,
+  "limit": 100,
+  "totalFound": 2,
+  "content": [
+    {
+      "id": "744000144755819",
+      "name": "Data Engineer",
+      "releasedDate": "2026-08-21T12:38:22.507Z",
+      "company": {"identifier": "Believe", "name": "Believe"},
+      "location": {"city": "Paris", "country": "fr", "remote": false},
+      "ref": "https://api.smartrecruiters.com/v1/companies/Believe/postings/744000144755819"
+    },
+    {
+      "id": "744000144755820",
+      "name": "Analytics Engineer",
+      "releasedDate": "2026-08-20T12:38:22.507Z",
+      "company": {"identifier": "Believe", "name": "Believe"},
+      "location": {"city": "Berlin", "country": "de", "remote": true},
+      "ref": "https://api.smartrecruiters.com/v1/companies/Believe/postings/744000144755820"
+    }
+  ]
+}

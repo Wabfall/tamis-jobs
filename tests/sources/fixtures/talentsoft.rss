@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:a10="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>Export RSS des offres - Seulement les offres à la une : Non</title>
+    <link>https://recrutement.matmut.fr/handlers/offerRss.ashx?LCID=1036</link>
+    <description />
+    <language>fr-FR</language>
+    <item>
+      <link>https://recrutement.matmut.fr/Pages/Offre/detailoffre.aspx?idOffre=11020&amp;idOrigine=502&amp;LCID=1036</link>
+      <category>DISTRIBUTION ET DEVELOPPEMENT COMMERCIAL/Vente itinérante</category>
+      <category>DUREE INDETERMINEE</category>
+      <category>montauban</category>
+      <title>2026-11020 - CHARGE AFFAIRES ENTREPRISES MONTAUBAN F/H</title>
+      <description>&lt;b&gt;Type de contrat : &lt;/b&gt;CDI&lt;br /&gt;Construire des pipelines data.</description>
+      <pubDate>Fri, 27 Nov 2026 23:07:29 Z</pubDate>
+    </item><item>
+      <link>https://recrutement.matmut.fr/Pages/Offre/detailoffre.aspx?idOffre=8597&amp;idOrigine=502&amp;LCID=1036</link>
+      <category>DISTRIBUTION ET DEVELOPPEMENT COMMERCIAL/Vente en agence ou point de vente</category>
+      <category>DUREE INDETERMINEE</category>
+      <category>creteil</category>
+      <title>2024-8597 - Conseiller(ère) en assurance - Créteil (94) F/H</title>
+      <description>&lt;b&gt;Type de contrat : &lt;/b&gt;CDI&lt;br /&gt;Construire des pipelines data.</description>
+      <pubDate>Thu, 26 Nov 2026 23:12:59 Z</pubDate>
+    </item></channel></rss>

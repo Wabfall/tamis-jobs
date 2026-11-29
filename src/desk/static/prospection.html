@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{Prospecting}} — {{My board}}</title>
+<link rel="manifest" href="/board/manifest.webmanifest"><link rel="icon" href="/board/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/board/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Job hunter">
+<link rel="stylesheet" href="/board/design-system.css">
+<link rel="stylesheet" href="/board/prospection.css">
+</head>
+<body data-page="prospection">
+<a class="skip-link" href="#main-content">{{Skip to content}}</a>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar" aria-label="{{Main navigation}}"></aside>
+  <div class="app-workspace">
+    <header class="app-topbar">
+      <button class="icon-button mobile-menu" type="button" data-menu-toggle aria-label="{{Open the navigation}}" aria-controls="app-sidebar" aria-expanded="false"><span data-icon="panel" aria-hidden="true"></span></button>
+      <div class="breadcrumb"><span class="breadcrumb-panel" data-icon="panel" aria-hidden="true"></span><span class="breadcrumb-section">{{My space}}</span><span data-icon="chevron-right" aria-hidden="true"></span><strong>{{Prospecting}}</strong></div>
+      <div class="topbar-meta"><span class="read-at" id="read-at"></span></div>
+    </header>
+    <main class="app-content" id="main-content">
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">{{PROSPECTING}}</p>
+          <h1>{{The right contacts, at the right time.}}</h1>
+          <p class="page-description">{{Find the teams that suit you and keep track of your next actions.}}</p>
+        </div>
+        <div class="page-actions">
+          <button class="new-target" type="button" id="open-account"><span data-icon="plus" aria-hidden="true"></span>{{Add a target}}</button>
+          <button class="primary search-target" type="button" id="open-discovery"><span data-icon="search" aria-hidden="true"></span>{{Find prospects}}</button>
+        </div>
+      </section>
+
+      <section class="prospection-metrics" aria-label="{{Indicators for the targets matching the filters}}">
+        <article class="metric-card">
+          <div class="metric-label"><span data-icon="building" aria-hidden="true"></span>{{Targets followed}}</div>
+          <div class="metric-body"><strong class="metric-value" id="metric-accounts">—</strong><span class="metric-description">{{within the selected filters}}</span></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-label"><span data-icon="calendar" aria-hidden="true"></span>{{To handle today}}</div>
+          <div class="metric-body"><strong class="metric-value" id="metric-due">—</strong><span class="metric-description">{{planned actions or P0 targets}}</span></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-label"><span data-icon="message-circle" aria-hidden="true"></span>{{Conversations under way}}</div>
+          <div class="metric-body"><strong class="metric-value" id="metric-engaged">—</strong><span class="metric-description">{{replies, conversations and opportunities}}</span></div>
+        </article>
+      </section>
+
+<section class="filters card" aria-label="{{Prospecting filters}}">
+  <div class="modes" role="group" aria-label="{{View}}">
+    <button type="button" data-view="today" aria-pressed="true">{{Today}}</button>
+    <button type="button" data-view="all" aria-pressed="false">{{All targets}}</button>
+  </div>
+  <div class="field"><label for="f-lane">{{Track}}</label><select id="f-lane">
+    <option value="">{{filter|All}}</option><option value="cdi">{{Permanent}}</option>
+    <option value="freelance">{{Freelance}}</option></select></div>
+  <div class="field"><label for="f-priority">{{Priority}}</label><select id="f-priority">
+    <option value="">{{filter|All}}</option><option>P0</option><option>P1</option><option>P2</option></select></div>
+  <div class="field"><label for="f-status">{{Stage}}</label><select id="f-status">
+    <option value="">{{filter|All}}</option><option value="a_rechercher">{{To research}}</option>
+    <option value="contact_identifie">{{Contact identified}}</option><option value="a_contacter">{{To contact}}</option>
+    <option value="contacte">{{Contacted}}</option><option value="reponse">{{Reply}}</option>
+    <option value="echange">{{Conversation}}</option><option value="opportunite">{{Opportunity}}</option>
+    <option value="clos">{{Closed}}</option></select></div>
+  <div class="field"><label for="f-city">{{City}}</label><input id="f-city" type="search" placeholder="{{Nantes, Rennes…}}"></div>
+</section>
+
+<div class="layout">
+  <section class="list" aria-label="{{Targets}}">
+    <div class="prospection-list-heading"><h2>{{My targets}}</h2><div class="summary" id="summary" aria-live="polite">{{Loading…}}</div></div>
+    <div id="accounts"></div>
+  </section>
+  <section class="detail" id="detail" aria-label="{{Target sheet}}"><div class="prospection-empty-detail"><span class="prospection-empty-icon" data-icon="users" aria-hidden="true"></span><h2>{{Every conversation starts here.}}</h2><p>{{Pick a target to find its contacts and prepare your next action.}}</p></div></section>
+</div>
+    </main>
+  </div>
+</div>
+
+<dialog id="account-dialog" aria-labelledby="account-dialog-title">
+  <div class="dialog-head"><h2 id="account-dialog-title">{{New target}}</h2><button type="button" data-close aria-label="{{Close}}">×</button></div>
+  <div class="dialog-body">
+    <form id="account-form" class="form">
+      <div class="field"><label for="a-name">{{Organisation *}}</label><input id="a-name" name="name" required></div>
+      <div class="field"><label for="a-city">{{City}}</label><input id="a-city" name="city"></div>
+      <div class="field"><label for="a-lane">{{Track *}}</label><select id="a-lane" name="lane" required><option value="cdi">{{Permanent}}</option><option value="freelance">{{Freelance}}</option></select></div>
+      <div class="field"><label for="a-segment">{{Segment *}}</label><select id="a-segment" name="segment" required><option value="data_tech">{{Data / tech}}</option><option value="sport">{{Sport}}</option><option value="music">{{Music}}</option><option value="prestige">{{Prestige}}</option><option value="intermediary">{{Intermediary}}</option><option value="mission">{{Mission}}</option></select></div>
+      <div class="field"><label for="a-priority">{{Priority *}}</label><select id="a-priority" name="priority"><option>P0</option><option selected>P1</option><option>P2</option></select></div>
+      <div class="field"><label for="a-tier">{{Tier}}</label><input id="a-tier" name="tier" placeholder="{{S, A, Passion…}}"></div>
+      <div class="field wide"><label for="a-reason">{{Why this target?}}</label><textarea id="a-reason" name="reason"></textarea></div>
+      <div class="field wide"><label for="a-source">{{Public source}}</label><input id="a-source" name="source_url" type="url" placeholder="https://…"></div>
+      <button class="primary wide" type="submit">{{Create the target}}</button>
+    </form>
+  </div>
+</dialog>
+<dialog id="discovery-dialog" class="discovery-dialog" aria-labelledby="discovery-dialog-title">
+  <div class="dialog-head"><h2 id="discovery-dialog-title">{{Find prospects}}</h2><button type="button" data-close aria-label="{{Close}}">×</button></div>
+  <div class="dialog-body">
+    <p class="discovery-note">{{Web search uses OpenRouter credits. Only these criteria and a generic technical summary are sent — never your full profile. No result is added or contacted without your click.}}</p>
+    <form id="discovery-form" class="form">
+      <div class="field"><label for="d-lane">{{Track *}}</label><select id="d-lane" name="lane" required><option value="cdi">{{Permanent}}</option><option value="freelance">{{Freelance}}</option></select></div>
+      <div class="field"><label for="d-segment">{{Field *}}</label><select id="d-segment" name="segment" required><option value="sport">{{Sport}}</option><option value="music">{{Music}}</option><option value="prestige">{{Prestige / tier S-A}}</option><option value="data_tech">{{Data / tech}}</option><option value="mission">{{Freelance mission}}</option><option value="intermediary">{{Freelance intermediaries}}</option></select></div>
+      <div class="field wide"><label for="d-locations">{{Geographic area *}}</label><input id="d-locations" name="locations" required maxlength="400" placeholder="{{Cities or regions you target}}"></div>
+      <div class="field wide"><label for="d-keywords">{{Optional details}}</label><input id="d-keywords" name="keywords" maxlength="400" placeholder="{{football club, ticketing, fan data, music label, luxury…}}"></div>
+      <div class="field"><label for="d-limit">{{Maximum number}}</label><select id="d-limit" name="limit"><option value="5">5</option><option value="8" selected>8</option><option value="10">10</option></select></div>
+      <button class="primary" type="submit" id="discover-submit">{{Run the search}}</button>
+    </form>
+    <div id="discovery-results" class="discovery-results" aria-live="polite"></div>
+  </div>
+</dialog>
+<div class="flash" id="flash" role="alert" hidden></div>
+<script src="/board/i18n.js" defer></script>
+<script src="/board/shell.js" defer></script>
+<script src="/board/prospection.js" defer></script>
+<script src="/board/session-banner.js" defer></script>
+</body>
+</html>

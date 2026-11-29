@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{Company}} — {{My board}}</title>
+<link rel="manifest" href="/board/manifest.webmanifest"><link rel="icon" href="/board/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/board/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Job hunter">
+<link rel="stylesheet" href="/board/design-system.css">
+<link rel="stylesheet" href="/board/company.css">
+<script src="/board/i18n.js" defer></script>
+<script src="/board/shell.js" defer></script>
+<script src="/board/company.js" defer></script>
+<script src="/board/session-banner.js" defer></script>
+</head>
+<body data-page="company">
+<a class="skip-link" href="#main-content">{{Skip to content}}</a>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar" aria-label="{{Main navigation}}"></aside>
+  <div class="app-workspace">
+    <header class="app-topbar">
+      <button class="icon-button mobile-menu" type="button" data-menu-toggle aria-label="{{Open the navigation}}" aria-controls="app-sidebar" aria-expanded="false"><span data-icon="panel" aria-hidden="true"></span></button>
+      <div class="breadcrumb"><span class="breadcrumb-panel" data-icon="panel" aria-hidden="true"></span><span class="breadcrumb-section">{{My space}}</span><span data-icon="chevron-right" aria-hidden="true"></span><a href="/board">{{Offers}}</a><span data-icon="chevron-right" aria-hidden="true"></span><strong id="crumb">{{Company}}</strong></div>
+    </header>
+    <main class="app-content" id="main-content">
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">{{COMPANY}}</p>
+          <h1 id="company-name">{{Loading…}}</h1>
+          <p class="page-description" id="company-facts"></p>
+        </div>
+      </section>
+      <div class="company-grid" id="company" aria-live="polite"></div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

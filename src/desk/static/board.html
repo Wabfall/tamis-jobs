@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f7f7">
+<title>{{Offers}} — {{My board}}</title>
+<link rel="manifest" href="/board/manifest.webmanifest"><link rel="icon" href="/board/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/board/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Job hunter">
+<link rel="stylesheet" href="/board/design-system.css">
+<link rel="stylesheet" href="/board/board.css">
+<script src="/board/i18n.js" defer></script>
+<script src="/board/shell.js" defer></script>
+<script src="/board/board.js" defer></script>
+<script src="/board/session-banner.js" defer></script>
+</head>
+<body data-page="offers">
+<a class="skip-link" href="#main-content">{{Skip to content}}</a>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar" aria-label="{{Main navigation}}"></aside>
+  <div class="app-workspace">
+    <header class="app-topbar">
+      <button class="icon-button mobile-menu" type="button" data-menu-toggle aria-label="{{Open the navigation}}" aria-controls="app-sidebar" aria-expanded="false"><span data-icon="panel"></span></button>
+      <div class="breadcrumb"><span class="breadcrumb-panel" data-icon="panel" aria-hidden="true"></span><span class="breadcrumb-section">{{My space}}</span><span data-icon="chevron-right"></span><strong>{{Offers}}</strong></div>
+      <div class="topbar-meta"><span class="read-at" id="read-at"></span><span class="workspace-badge">{{Watch & applications}}</span></div>
+    </header>
+    <main class="app-content" id="main-content">
+      <div class="page-heading">
+        <div><h1 id="page-title">{{Offers}}</h1><p class="board-counts" id="counts"></p></div>
+        <div class="page-actions"><button type="button" class="button" id="add-offer"><span data-icon="plus"></span>{{Add an offer}}</button><a class="button prospect-link" href="/board/prospection">{{Explore prospecting}}<span data-icon="arrow-right"></span></a></div>
+      </div>
+      <a class="setup-card" id="setup-card" href="/board/preferences" hidden><strong>{{Set your expectations}}</strong><span>{{Until they are saved, offers are not scored for you. It takes two minutes.}}</span><span data-icon="arrow-right"></span></a>
+      <section class="bar" aria-label="{{Offer filters}}">
+        <div class="field search-field"><label class="lab" for="f-q">{{Search}}</label><input type="search" id="f-q" placeholder="{{Title, company, skill…}}"></div>
+        <div class="field"><span class="lab" id="lab-mode">{{Space}}</span><div class="modes" role="group" aria-labelledby="lab-mode"><button type="button" data-mode="tri" aria-pressed="true">{{Sorting}}</button><button type="button" data-mode="etabli" aria-pressed="false">{{Workbench}}</button></div></div>
+        <div class="field field-state"><span class="lab" id="lab-state">{{State}}</span><div class="seg" role="group" aria-labelledby="lab-state" id="f-state"><button type="button" data-v="todo" aria-pressed="true">{{To judge}}</button><button type="button" data-v="up" aria-pressed="false">{{verdict|Yes}}</button><button type="button" data-v="meh" aria-pressed="false">{{verdict|Meh}}</button><button type="button" data-v="down" aria-pressed="false">{{verdict|No}}</button><button type="button" data-v="sent" aria-pressed="false">{{Applied}}</button><button type="button" data-v="all" aria-pressed="false">{{state|All}}</button></div></div>
+        <button type="button" class="filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="f-lane f-region f-sort f-min f-view">{{Filters}}</button>
+        <div class="field field-extra"><span class="lab" id="lab-lane">{{Lane}}</span><div class="seg" role="group" aria-labelledby="lab-lane" id="f-lane"><button type="button" data-v="all" aria-pressed="true">{{state|All}}</button><button type="button" data-v="permanent" aria-pressed="false">{{Permanent}}</button><button type="button" data-v="contractor" aria-pressed="false">{{Missions}}</button></div></div>
+        <div class="field field-extra"><label class="lab" for="f-region">{{Region}}</label><select id="f-region"><option value="all">{{region|All}}</option></select></div>
+        <div class="field field-extra"><label class="lab" for="f-sort">{{Sort by}}</label><select id="f-sort"><option value="score">{{Score}}</option><option value="fresh">{{Freshness}}</option><option value="tjm">{{Highest day rate}}</option><option value="salary">{{Highest salary}}</option></select></div>
+        <div class="field field-extra"><label class="lab" for="f-min">{{Minimum score}}</label><select id="f-min"><option value="0">{{score|All}}</option><option value="55">55+</option><option value="65">65+</option><option value="70">70+</option></select></div>
+        <div class="field field-extra field-views"><label class="lab" for="f-view">{{Saved views}}</label><div class="views"><select id="f-view"><option value="">{{No saved view}}</option></select><button type="button" class="button" id="view-save">{{Save this view}}</button></div></div>
+      </section>
+      <div class="notices" id="notices" hidden></div>
+      <details class="funnel" data-feature="funnel" id="funnel" hidden open><summary>{{Steering}}</summary><div id="funnel-body"></div></details>
+      <div class="cols">
+        <section class="list" aria-label="{{Job ads}}">
+          <div class="list-heading"><h2>{{The offers to explore}}</h2><p class="tally" id="tally"></p></div>
+          <p class="list-help" id="hint"></p>
+          <p class="swipe-help" id="swipe-help" hidden>{{Swipe an offer right for 4, left for 2; further for 5 or 1.}}</p>
+          <div id="rows"></div>
+          <button type="button" class="more" id="more" hidden></button>
+        </section>
+        <section class="panel-frame" aria-label="{{Offer details}}"><h2 class="panel-heading">{{A little closer to the job}}</h2><aside class="panel" id="panel" aria-live="polite"></aside></section>
+      </div>
+    </main>
+  </div>
+</div>
+<dialog id="keys-dialog" class="keys-dialog" aria-labelledby="keys-dialog-title">
+  <div class="dialog-head"><h2 id="keys-dialog-title">{{Keyboard shortcuts}}</h2><button type="button" data-close aria-label="{{Close}}">×</button></div>
+  <div class="dialog-body"><dl class="keys">
+    <dt><kbd>J</kbd> <kbd>K</kbd></dt><dd>{{Next offer, previous offer}}</dd>
+    <dt><kbd>1</kbd>…<kbd>5</kbd></dt><dd>{{Rate the selected offer; the same key again removes the rating}}</dd>
+    <dt><kbd>U</kbd></dt><dd>{{Undo the last rating}}</dd>
+    <dt><kbd>P</kbd></dt><dd>{{Mark as applied, or take it back}}</dd>
+    <dt><kbd>O</kbd></dt><dd>{{Open the ad in a new tab}}</dd>
+    <dt><kbd>?</kbd></dt><dd>{{This help}}</dd>
+    <dt><kbd>Esc</kbd></dt><dd>{{Close the offer or this help}}</dd>
+  </dl></div>
+</dialog>
+<dialog id="add-dialog" class="add-dialog" aria-labelledby="add-dialog-title">
+  <div class="dialog-head"><h2 id="add-dialog-title">{{Add an offer}}</h2><button type="button" data-close aria-label="{{Close}}">×</button></div>
+  <div class="dialog-body">
+    <form id="add-read" class="add-form">
+      <div class="field wide"><label for="m-url">{{Address of the ad}}</label><div class="url-row"><input id="m-url" name="url" type="url" required placeholder="https://…"><button type="submit">{{Read}}</button></div></div>
+      <p class="hint wide" id="m-found">{{Paste the link of an ad found elsewhere: it joins your workbench, visible to you alone.}}</p>
+    </form>
+    <form id="add-form" class="add-form" hidden>
+      <div class="field"><label for="m-title">{{Job title *}}</label><input id="m-title" name="title" required maxlength="300"></div>
+      <div class="field"><label for="m-company">{{Company *}}</label><input id="m-company" name="company" required maxlength="200"></div>
+      <div class="field"><label for="m-location">{{Location}}</label><input id="m-location" name="location" maxlength="200"></div>
+      <div class="field"><label for="m-contract">{{Contract}}</label><select id="m-contract" name="contract"><option value="permanent">{{Permanent}}</option><option value="contractor">{{Mission}}</option></select></div>
+      <div class="field wide"><label for="m-description">{{Description}}</label><textarea id="m-description" name="description" rows="6" maxlength="30000" placeholder="{{Paste the text of the ad: the score is computed from it.}}"></textarea></div>
+      <fieldset class="field wide"><legend class="lab">{{Where are you with it?}}</legend>
+        <label class="choice"><input type="radio" name="status" value="todo" checked> {{To prepare}}</label>
+        <label class="choice"><input type="radio" name="status" value="sent"> {{Already sent}}</label>
+      </fieldset>
+      <div class="field" data-sent hidden><label for="m-sent-on">{{Sent on}}</label><input id="m-sent-on" name="sent_on" type="date"></div>
+      <div class="field" data-sent hidden><label for="m-channel">{{Channel}}</label><select id="m-channel" name="channel"></select></div>
+      <button class="primary wide" type="submit" id="m-submit">{{Add to my workbench}}</button>
+    </form>
+  </div>
+</dialog>
+<p class="flash" id="flash" role="status" hidden></p>
+</body>
+</html>

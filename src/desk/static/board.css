@@ -1,0 +1,250 @@
+/* Offer triage and application desk — uses the shared neutral theme. */
+body[data-page="offers"] .bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 14px; border: 1px solid var(--color-border); background: #fff; border-radius: var(--radius-lg); padding: 18px; margin-bottom: 22px; }
+body[data-page="offers"] .search-field { flex: 1 1 210px; }
+body[data-page="offers"] .field select { min-width: 100px; height: 40px; padding: 8px 28px 8px 12px; border-radius: var(--radius-pill); font-size: 14px; }
+body[data-page="offers"] .search-field input { min-width: 180px; font-size: 14px; }
+body[data-page="offers"] .field-state { flex: 1 1 auto; }
+body[data-page="offers"] .cols { display: grid; grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr); align-items: start; gap: 18px; }
+body[data-page="offers"] .list { min-width: 0; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: #f7f7f7; padding: 5px; }
+body[data-page="offers"] .list-heading { padding: 14px 14px 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+body[data-page="offers"] .list-heading h2 { font-size: 17px; font-weight: 500; margin: 0; }
+body[data-page="offers"] .tally { font-size: 14px; color: var(--color-muted); margin: 0; }
+body[data-page="offers"] .tally .n { color: var(--color-text); font-variant-numeric: tabular-nums; }
+body[data-page="offers"] .list-help { color: #818181; font-size: 12px; margin: 0; padding: 0 14px 13px; }
+body[data-page="offers"] #rows { border: 1px solid var(--color-border); border-radius: 19px; background: white; overflow: hidden; }
+body[data-page="offers"] kbd { font: inherit; color: #555; background: white; border: 1px solid #ddd; border-radius: 4px; min-width: 15px; display: inline-block; text-align: center; padding: 0 3px; }
+body[data-page="offers"] .row { display: grid; grid-template-columns: minmax(0, 1fr) 107px; gap: 13px; align-items: start; padding: 19px 13px; background: white; border-bottom: 1px solid #eee; border-left: 3px solid transparent; }
+body[data-page="offers"] .row:last-child { border-bottom: 0; }
+body[data-page="offers"] .row:hover { background: #fcfcfc; }
+body[data-page="offers"] .row[data-v="up"] { border-left-color: var(--status-success-text); }
+body[data-page="offers"] .row[data-v="down"] { border-left-color: #b5b5b5; }
+body[data-page="offers"] .row[data-v="down"] .pick { opacity: .65; }
+body[data-page="offers"] .row[data-v="meh"] { border-left-color: #d4c6ad; }
+body[data-page="offers"] .row[data-post="1"] { border-left-color: var(--status-info-text); }
+body[data-page="offers"] .row.on { background: #f3f3f3; border-left-color: var(--color-dark); }
+body[data-page="offers"] .row.busy { opacity: .5; }
+body[data-page="offers"] .pick { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: start; min-width: 0; width: 100%; background: none; border: 0; border-radius: 6px; padding: 0; text-align: left; color: inherit; }
+body[data-page="offers"] .sc { font-size: 21px; line-height: 1.25; text-align: center; font-weight: 500; color: var(--color-text); font-variant-numeric: tabular-nums; padding-top: 2px; }
+body[data-page="offers"] .sc i { display: block; height: 3px; background: #e6e6e6; border-radius: 3px; margin-top: 7px; overflow: hidden; }
+body[data-page="offers"] .sc i b { display: block; height: 100%; background: var(--lane); border-radius: 3px; }
+body[data-page="offers"] .ti { font-weight: 500; font-size: 16px; line-height: 1.4; display: block; overflow-wrap: anywhere; }
+body[data-page="offers"] .me { display: block; color: var(--color-muted); font-size: 14px; margin-top: 4px; line-height: 1.6; }
+body[data-page="offers"] .me .co { color: #454545; font-weight: 400; }
+body[data-page="offers"] .chip.lane { color: var(--lane); background: color-mix(in srgb, var(--lane) 8%, white); }
+body[data-page="offers"] .vd { display: grid; gap: 6px; }
+body[data-page="offers"] .rate { display: flex; border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden; background: #fff; }
+body[data-page="offers"] .rate button { min-width: 0; min-height: 29px; flex: 1; border: 0; border-radius: 0; padding: 4px 0; font-size: 12px; background: transparent; color: var(--color-muted); }
+body[data-page="offers"] .rate button + button { border-left: 1px solid #eee; }
+body[data-page="offers"] .rate button:hover { background: #eee; color: var(--color-text); }
+body[data-page="offers"] .rate button[aria-pressed="true"] { background: var(--color-dark); color: white; font-weight: 500; }
+body[data-page="offers"] .was { margin: 0; font-size: 12px; text-align: center; color: var(--color-muted); }
+body[data-page="offers"] .post { min-height: 30px; font-size: 12px; padding: 5px 8px; }
+body[data-page="offers"] .post[aria-pressed="true"] { background: var(--status-info-bg); border-color: transparent; color: var(--status-info-text); }
+body[data-page="offers"] .panel-frame { border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: #f7f7f7; padding: 5px; position: sticky; top: 20px; min-width: 0; }
+/* Sticky without a height limit, a panel taller than the window could not be
+   scrolled to its end: it scrolls on its own now (2026-11-29). */
+body[data-page="offers"] .panel-frame { max-height: calc(100vh - 40px); overflow-y: auto; }
+body[data-page="offers"] .panel .quick { margin: -6px 0 0; }
+body[data-page="offers"] .panel-heading { padding: 14px; margin: 0; font-size: 17px; font-weight: 500; }
+body[data-page="offers"] .panel { display: grid; align-content: start; gap: 18px; min-height: 365px; border: 1px solid var(--color-border); border-radius: 19px; background: #fff; padding: 22px 18px; min-width: 0; }
+body[data-page="offers"] .panel h2 { font-size: 20px; line-height: 1.4; margin: 0; letter-spacing: -.3px; overflow-wrap: anywhere; }
+body[data-page="offers"] .panel .sub { color: var(--color-muted); font-size: 14px; line-height: 1.7; margin: -8px 0 0; }
+body[data-page="offers"] .panel .sum { color: #555; font-size: 15px; line-height: 1.7; margin: 0; overflow-wrap: anywhere; }
+body[data-page="offers"] .axes, body[data-page="offers"] .notes { display: grid; gap: 10px; }
+body[data-page="offers"] .axes h3, body[data-page="offers"] .notes h3 { color: var(--color-muted); font-size: 14px; font-weight: 400; margin: 0 0 5px; line-height: 1.5; }
+body[data-page="offers"] .ax { display: grid; grid-template-columns: 74px minmax(0, 1fr) 26px; gap: 10px; align-items: center; color: #555; font-size: 14px; }
+body[data-page="offers"] .ax i { display: block; height: 5px; background: #eee; border-radius: 8px; overflow: hidden; }
+body[data-page="offers"] .ax i b { display: block; height: 100%; border-radius: 8px; background: var(--color-dark); }
+body[data-page="offers"] .ax .v { color: var(--color-muted); text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+body[data-page="offers"] .notes ul { padding-left: 17px; margin: 0; display: grid; gap: 6px; font-size: 14px; color: #555; }
+body[data-page="offers"] .why { display: flex; flex-wrap: wrap; gap: 6px; }
+body[data-page="offers"] .why button { font-size: 12px; padding: 6px 10px; min-height: 30px; }
+body[data-page="offers"] .why button[aria-pressed="true"] { background: #f1f1f1; border-color: #969696; }
+body[data-page="offers"] .say { width: 100%; margin-top: 12px; font-size: 15px; }
+body[data-page="offers"] .go { display: inline-flex; justify-content: center; align-items: center; padding: 11px 15px; border-radius: var(--radius-pill); background: var(--color-dark); color: white; text-decoration: none; font-size: 14px; line-height: 1.5; text-align: center; justify-self: start; }
+body[data-page="offers"] .go:hover { background: #3d3d3d; }
+body[data-page="offers"] .panel > p:has(.go) { margin: 0; }
+body[data-page="offers"] .panel > .go { color: var(--color-text); background: white; border: 1px solid var(--color-border); }
+body[data-page="offers"] .more { display: block; margin: 16px auto; font-size: 14px; }
+body[data-page="offers"] .board-counts { color: var(--color-muted); font-size: 14px; padding: 0; margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+body[data-page="offers"] .page-heading { margin-bottom: 18px; }
+body[data-page="offers"] .setup-card { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; border: 1px solid var(--color-border); border-left: 3px solid var(--color-dark); background: #fff; border-radius: var(--radius-lg); padding: 14px 18px; margin-bottom: 18px; color: inherit; text-decoration: none; }
+body[data-page="offers"] .setup-card[hidden] { display: none; }
+body[data-page="offers"] .setup-card span:not([data-icon]) { flex: 1 1 260px; color: var(--color-muted); font-size: 14px; }
+body[data-page="offers"] .setup-card:hover { background: #fcfcfc; }
+body[data-page="offers"] .panel .saved { margin: 6px 0 0; font-size: 13px; color: var(--status-success-text); }
+body[data-page="offers"] .board-counts b { font-weight: 500; color: var(--color-text); }
+body[data-page="offers"] .receipt table { width: 100%; border-collapse: collapse; font-size: 14px; color: #555; font-variant-numeric: tabular-nums; }
+body[data-page="offers"] .receipt th { text-align: left; font-weight: 400; padding: 5px 0; }
+body[data-page="offers"] .receipt th small { display: block; color: var(--color-muted); font-size: 12px; }
+body[data-page="offers"] .receipt td { text-align: right; padding: 5px 0 5px 12px; white-space: nowrap; vertical-align: top; }
+body[data-page="offers"] .receipt tr + tr { border-top: 1px solid #f0f0f0; }
+body[data-page="offers"] .receipt tr.total { border-top: 1px solid var(--color-text); color: var(--color-text); font-weight: 500; }
+body[data-page="offers"] .receipt .hint { color: var(--color-muted); font-size: 12px; margin: 8px 0 0; }
+body[data-page="offers"] .sheet-close { display: none; justify-self: start; font-size: 14px; }
+/* Quarter, project 1: the workbench as a pipeline, and the application in the panel. */
+body[data-page="offers"] #rows .stage { margin: 0; padding: 14px 13px 8px; font-size: 13px; font-weight: 500; color: var(--color-muted); background: #fafafa; border-bottom: 1px solid #eee; }
+body[data-page="offers"] .chip.st { color: var(--status-info-text); background: var(--status-info-bg); }
+body[data-page="offers"] .app, body[data-page="offers"] .dossier { display: grid; gap: 10px; }
+body[data-page="offers"] .app h3, body[data-page="offers"] .dossier h3 { color: var(--color-muted); font-size: 14px; font-weight: 400; margin: 0; line-height: 1.5; }
+body[data-page="offers"] .steps button[aria-pressed="true"] { background: var(--color-dark); border-color: var(--color-dark); color: white; }
+body[data-page="offers"] .follow { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #555; }
+body[data-page="offers"] .follow input { height: 36px; padding: 4px 10px; border-radius: 10px; font-size: 14px; }
+body[data-page="offers"] .history { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; color: #555; }
+body[data-page="offers"] .history time { display: inline-block; min-width: 56px; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+body[data-page="offers"] .history small { color: var(--color-muted); }
+body[data-page="offers"] .panel .hint { color: var(--color-muted); font-size: 13px; margin: 0; line-height: 1.6; }
+body[data-page="offers"] .dossier .doc { margin-top: 0; font-size: 14px; line-height: 1.6; min-height: 240px; resize: vertical; }
+body[data-page="offers"] .dossier .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+body[data-page="offers"] .dossier .actions button { min-height: 34px; font-size: 13px; padding: 6px 12px; }
+/* Quarter, project 2: adding an offer by hand. */
+body[data-page="offers"] .add-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+body[data-page="offers"] .add-form + .add-form { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--color-border); }
+body[data-page="offers"] .add-form .wide { grid-column: 1 / -1; }
+body[data-page="offers"] .add-form .url-row { display: flex; gap: 8px; }
+body[data-page="offers"] .add-form .url-row input { flex: 1; min-width: 0; }
+body[data-page="offers"] .add-form .hint { color: var(--color-muted); font-size: 13px; margin: 0; line-height: 1.6; }
+body[data-page="offers"] .add-form fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+body[data-page="offers"] .add-form legend { width: 100%; margin-bottom: 4px; }
+body[data-page="offers"] .add-form .choice { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; color: var(--color-text); }
+body[data-page="offers"] .add-form .choice input { width: 16px; height: 16px; min-height: 0; margin: 0; padding: 0; flex: none; accent-color: var(--color-dark); }
+@media (max-width: 560px) { body[data-page="offers"] .add-form { grid-template-columns: minmax(0, 1fr); } }
+/* Quarter, project 5: the funnel above the workbench. */
+body[data-page="offers"] .funnel { border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: #fff; padding: 16px 18px; margin-bottom: 22px; }
+body[data-page="offers"] .funnel > summary { font-size: 16px; font-weight: 500; cursor: pointer; }
+body[data-page="offers"] .funnel-head { margin: 10px 0 14px; font-size: 14px; color: #454545; }
+body[data-page="offers"] .funnel-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+body[data-page="offers"] .funnel h3 { margin: 0 0 8px; font-size: 13px; font-weight: 400; color: var(--color-muted); }
+body[data-page="offers"] .funnel-chart { width: 100%; height: auto; display: block; }
+body[data-page="offers"] .funnel-chart .grid { stroke: #ededed; stroke-width: 1; }
+body[data-page="offers"] .funnel-chart .tick { font-size: 11px; fill: var(--color-muted); }
+body[data-page="offers"] .funnel-chart .val { font-size: 12px; fill: var(--color-text); font-weight: 500; }
+body[data-page="offers"] .funnel-chart .bar { fill: #9aa7b8; }
+body[data-page="offers"] .funnel-chart .bar.now { fill: var(--status-info-text); }
+body[data-page="offers"] .funnel-chart .hit { fill: transparent; }
+body[data-page="offers"] .funnel-chart .col:hover .bar { opacity: .8; }
+body[data-page="offers"] .funnel-chart .goal { stroke: var(--color-text); stroke-width: 1.25; stroke-dasharray: 4 4; }
+body[data-page="offers"] .funnel-chart .goal-label { font-size: 11px; fill: var(--color-text); }
+body[data-page="offers"] .funnel-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+body[data-page="offers"] .funnel-table th, body[data-page="offers"] .funnel-table td { padding: 6px 6px; text-align: right; border-bottom: 1px solid #f0f0f0; }
+body[data-page="offers"] .funnel-table th:first-child { text-align: left; font-weight: 400; }
+body[data-page="offers"] .funnel-table thead th { color: var(--color-muted); font-weight: 400; }
+body[data-page="offers"] .funnel details { margin-top: 14px; }
+body[data-page="offers"] .funnel details summary { font-size: 13px; color: var(--color-muted); cursor: pointer; margin-bottom: 8px; }
+@media (max-width: 760px) { body[data-page="offers"] .funnel-grid { grid-template-columns: minmax(0, 1fr); } }
+/* Narrow screens, where the panel sits under the list: an open offer becomes
+   a full-screen sheet over the list (audit bug 5). Same query as SHEET in
+   board.js. */
+@media (max-width: 760px), (min-width: 1001px) and (max-width: 1279px) {
+  body[data-page="offers"].sheet-open { overflow: hidden; }
+  body[data-page="offers"].sheet-open .panel-frame { position: fixed; inset: 0; max-height: none; z-index: 50; margin: 0; border: 0; border-radius: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; background: #fff; }
+  body[data-page="offers"].sheet-open .panel-heading { display: none; }
+  body[data-page="offers"].sheet-open .panel { border: 0; border-radius: 0; min-height: 100%; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
+  body[data-page="offers"].sheet-open .sheet-close { display: inline-flex; position: sticky; top: 0; z-index: 1; }
+}
+@media (min-width: 1001px) {
+  body[data-page="offers"] .bar { padding: 16px; gap: 14px 12px; margin-bottom: 20px; }
+  body[data-page="offers"] .list-heading h2, body[data-page="offers"] .panel-heading { font-size: 16px; }
+  body[data-page="offers"] .ti { font-size: 15px; }
+  body[data-page="offers"] .row { padding-block: 17px; }
+  body[data-page="offers"] .panel { padding: 20px 16px; gap: 16px; }
+  body[data-page="offers"] .panel h2 { font-size: 19px; }
+  body[data-page="offers"] .panel .sum { font-size: 14px; }
+}
+@media (max-width: 1279px) and (min-width: 1001px) { body[data-page="offers"] .cols { grid-template-columns: minmax(0, 1fr); } body[data-page="offers"] .panel-frame { position: static; max-height: none; overflow: visible; } }
+@media (max-width: 760px) {
+  body[data-page="offers"] .cols { grid-template-columns: minmax(0, 1fr); }
+  body[data-page="offers"] .panel-frame { position: static; max-height: none; overflow: visible; }
+  body[data-page="offers"] .bar { padding: 14px; gap: 14px 10px; }
+  body[data-page="offers"] .search-field, body[data-page="offers"] .field-state { flex-basis: 100%; }
+  body[data-page="offers"] .field-state .seg { flex-wrap: wrap; border-radius: 17px; justify-content: flex-start; }
+  body[data-page="offers"] .bar > .field:not(.field-state):not(.search-field) { flex: 1 1 125px; }
+  body[data-page="offers"] .row { grid-template-columns: minmax(0, 1fr); padding: 17px 12px; gap: 12px; }
+  body[data-page="offers"] .vd { grid-template-columns: 120px minmax(0, 1fr) 92px; align-items: center; margin-left: 52px; }
+  body[data-page="offers"] .rate button, body[data-page="offers"] .post { min-height: 44px; }
+  body[data-page="offers"] .list-heading { padding: 12px 10px 8px; }.list-help { padding-inline: 10px; }
+}
+@media (max-width: 420px) {
+  body[data-page="offers"] .vd { margin-left: 0; grid-template-columns: 122px minmax(0, 1fr) 92px; }
+  body[data-page="offers"] .list-heading h2 { font-size: 16px; }
+}
+/* A finger needs 44 px whatever the width: a tablet held upright is wider
+   than 760 px. */
+@media (pointer: coarse) { body[data-page="offers"] .rate button, body[data-page="offers"] .post { min-height: 44px; } }
+/* Phones: the list comes first. The secondary filters fold behind one
+   button, the prospecting link lives in the menu, and keyboard hints mean
+   nothing to a finger. */
+body[data-page="offers"] .filters-toggle { display: none; }
+@media (max-width: 760px) {
+  body[data-page="offers"] .prospect-link { display: none; }
+  body[data-page="offers"] .page-heading { flex-direction: row; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+  body[data-page="offers"] .page-heading > div:first-child { flex: 1 1 auto; min-width: 0; }
+  body[data-page="offers"] .page-actions { width: auto; flex: 0 0 auto; }
+  body[data-page="offers"] .page-actions .button { flex: 0 0 auto; min-height: 44px; }
+  body[data-page="offers"] .filters-toggle { display: inline-flex; align-self: flex-end; min-height: 40px; }
+  body[data-page="offers"] .bar:not(.open) .field-extra { display: none; }
+  body[data-page="offers"] .bar { margin-bottom: 14px; }
+}
+@media (pointer: coarse) { body[data-page="offers"] .list-help { display: none; } }
+
+/* Saved views: the menu and its button on one line. */
+body[data-page="offers"] .views { display: flex; gap: 8px; align-items: center; }
+body[data-page="offers"] .views select { min-width: 150px; }
+body[data-page="offers"] .views .button { min-height: 40px; white-space: nowrap; }
+
+/* "?": the keyboard help. */
+.keys-dialog { width: min(520px, calc(100vw - 32px)); }
+.keys { display: grid; grid-template-columns: max-content 1fr; gap: 12px 18px; margin: 0; align-items: baseline; }
+.keys dt { white-space: nowrap; }
+.keys dd { margin: 0; color: var(--color-muted); }
+
+/* The strip above the list: reminders due, interviews ahead, rating/score
+   gaps (UX phase 3). One line each, compact, so the first offer stays near
+   the top on a phone. */
+body[data-page="offers"] .notices { display: grid; gap: 8px; margin-bottom: 18px; }
+body[data-page="offers"] .notices[hidden] { display: none; }
+body[data-page="offers"] .notice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; border: 1px solid var(--color-border); border-left: 3px solid var(--color-dark); background: #fff; border-radius: var(--radius-lg); padding: 10px 14px; font-size: 14px; }
+body[data-page="offers"] .notice strong { font-weight: 500; }
+body[data-page="offers"] .notice > span { color: var(--color-muted); }
+body[data-page="offers"] .notice.gaps { border-left-color: #b7791f; }
+body[data-page="offers"] .notice-item { min-height: 32px; padding: 4px 10px; border: 1px solid var(--color-border); border-radius: 999px; background: #fafafa; color: inherit; font-size: 13px; cursor: pointer; }
+body[data-page="offers"] .notice-item:hover { background: #f0f0f0; }
+body[data-page="offers"] .notice-link { margin-left: auto; padding: 4px 0; border: 0; background: none; color: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+body[data-page="offers"] .notice-more { color: var(--color-muted); font-size: 13px; }
+body[data-page="offers"] .receipt.focus, body[data-page="offers"] .axes.focus { outline: 2px solid #b7791f; outline-offset: 6px; border-radius: 6px; }
+body[data-page="offers"] .follow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+body[data-page="offers"] .follow-row .hint { flex: 1 1 100%; margin: 0; color: var(--color-muted); font-size: 13px; }
+body[data-page="offers"] .follow-row button, body[data-page="offers"] .interview button, body[data-page="offers"] .interview .button { min-height: 36px; font-size: 14px; }
+body[data-page="offers"] .interview { display: grid; gap: 8px; margin-top: 4px; }
+body[data-page="offers"] .interview-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 8px 12px; }
+body[data-page="offers"] .interview-fields label { display: grid; gap: 4px; font-size: 13px; color: #555; }
+body[data-page="offers"] .interview-fields input { height: 36px; padding: 4px 10px; border-radius: 10px; font-size: 14px; min-width: 0; }
+body[data-page="offers"] .interview .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 600px) {
+  body[data-page="offers"] .interview-fields { grid-template-columns: 1fr; }
+  /* One line per strip on a phone: its count and its first item; the rest
+     is one tap away (the workbench, the gaps filter). */
+  body[data-page="offers"] .notices { gap: 6px; margin-bottom: 12px; }
+  body[data-page="offers"] .notice { padding: 6px 10px; gap: 4px 8px; font-size: 13px; }
+  body[data-page="offers"] .notice > span, body[data-page="offers"] .notice-more,
+  body[data-page="offers"] .notice-item ~ .notice-item { display: none; }
+  body[data-page="offers"] .notice-item { min-height: 28px; padding: 2px 8px; font-size: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body[data-page="offers"] .notice-link { margin-left: 0; font-size: 12px; }
+}
+body[data-page="offers"] .panel h2 .co-link { color: inherit; text-decoration: underline; text-decoration-color: var(--color-border-strong); text-underline-offset: 4px; }
+body[data-page="offers"] .panel h2 .co-link:hover { text-decoration-color: currentColor; }
+
+/* Swipe to rate (UX phase 4): the row slides over a band that says the
+   rating it will get. Only on touch screens; the mouse keeps the buttons. */
+body[data-page="offers"] #rows { position: relative; }
+/* For every pointer: a mouse ignores it, and a touch laptop swipes too. */
+body[data-page="offers"] .row { touch-action: pan-y; }
+body[data-page="offers"] .swipe-help { display: none; margin: 0 0 10px; font-size: 13px; color: var(--color-muted); }
+@media (pointer: coarse) { body[data-page="offers"] .swipe-help:not([hidden]) { display: block; } }
+body[data-page="offers"] .row.swiping { position: relative; z-index: 1; transition: none; box-shadow: 0 2px 10px rgb(0 0 0 / 10%); }
+body[data-page="offers"] .swipe-hint { position: absolute; left: 0; right: 0; z-index: 0; display: flex; align-items: center; padding: 0 20px; font-weight: 600; font-size: 15px; color: var(--color-muted); background: #efefef; }
+body[data-page="offers"] .swipe-hint[data-dir="up"] { justify-content: flex-start; }
+body[data-page="offers"] .swipe-hint[data-dir="down"] { justify-content: flex-end; }
+body[data-page="offers"] .swipe-hint[data-armed="1"][data-dir="up"] { background: var(--status-success-bg, #e9f7ef); color: var(--status-success-text); }
+body[data-page="offers"] .swipe-hint[data-armed="1"][data-dir="down"] { background: #e4e4e4; color: var(--color-text); }
+.flash .flash-undo { margin-left: 12px; min-height: 32px; padding: 4px 12px; border: 1px solid rgb(255 255 255 / 40%); border-radius: 8px; background: transparent; color: white; font: inherit; font-weight: 600; cursor: pointer; }

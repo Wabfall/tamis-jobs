@@ -1,0 +1,42 @@
+# Tool settings only: the project is not a package (no build, no install).
+
+[tool.ruff]
+target-version = "py312"
+extend-exclude = [".venv", ".pytest-tmp", "data", "logs", "letters"]
+
+[tool.ruff.lint]
+# A start, not a style guide (audit, "no linter in CI"): syntax errors,
+# undefined or unused names, misplaced or duplicated imports. Rules are added
+# one family at a time, each with the code already clean.
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests import by section, next to the cases that need them, and name short
+# throwaway lambdas and loop variables.
+"tests/**" = ["E402", "E731", "E741"]
+# Borrows test_bot's fixtures by import: pytest then passes them back as
+# arguments of the same name, which F811 reads as a redefinition.
+"tests/test_bot_manual_offer.py" = ["F811"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+
+follow_imports = "silent"
+# Progressive: only the modules listed in CI are checked, and the list grows
+# as modules are cleaned. Nothing stricter than the defaults yet.
+warn_unused_ignores = true
+
+# The modules that still had errors when mypy entered CI (2026-11-08, 54
+# errors in 23 files out of 92). Every other module, and any new one, is
+# checked. Take one off the list once it is clean: never add to it.
+[[tool.mypy.overrides]]
+module = [
+    "src.bot", "src.budget", "src.config", "src.database", "src.desk.api",
+    "src.fidelity", "src.i18n", "src.llm", "src.llm_usage", "src.mail.gmail",
+    "src.main", "src.manual_offer", "src.migrations", "src.notifier",
+    "src.personal_scoring", "src.places", "src.scorer", "src.sources.base",
+    "src.sources.rss", "src.telegram_notify",
+    "src.user_prefs", "src.users",
+]
+ignore_errors = true

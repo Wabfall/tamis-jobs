@@ -1,0 +1,28 @@
+# The board alone, locally, to iterate on the pages without Telegram or a
+# model:
+#
+#   docker build -t job-hunter:local .
+#   DEV_PASSWORD='a long enough password' docker compose -f docker-compose.dev.yml up
+#
+# then http://localhost:8081/board (dev@localhost, or OWNER_EMAIL). `src/` is
+# mounted: a modified page or script shows on reload; a modified Python module
+# requires `docker compose -f docker-compose.dev.yml restart`. A copy of the
+# production database in `data/jobs.db` gives a realistic board.
+services:
+  board:
+    image: job-hunter:local
+    command: ["python", "-m", "scripts.dev_board"]
+    # The port is only published on the host's loopback: the board shows
+    # salaries and profile, it must not be reachable from the network.
+    ports:
+      - "127.0.0.1:8081:8081"
+    environment:
+      - DEV_BIND_HOST=0.0.0.0
+      - DEV_PASSWORD=${DEV_PASSWORD:-}
+      - OWNER_EMAIL=${OWNER_EMAIL:-dev@localhost}
+      - CONFIG_PATH=/app/config.yml
+    volumes:
+      - ./src:/app/src:ro
+      - ./scripts:/app/scripts:ro
+      - ./config.yml:/app/config.yml:ro
+      - ./data:/app/data

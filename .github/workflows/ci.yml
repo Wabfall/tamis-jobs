@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install --require-hashes -r requirements.lock
+          pip install -r requirements-dev.txt
+      - name: Tests
+        run: pytest -q
+      - name: ruff
+        run: ruff check src tests scripts
+      - name: mypy
+        run: mypy src
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install --require-hashes -r requirements.lock
+          pip install -r requirements-dev.txt
+          pip install playwright==1.48.0
+          python -m playwright install --with-deps chromium
+      - name: Opportunities
+        run: python -m tests.opportunities_browser
+      - name: Design system, every page
+        run: python -m tests.design_system_browser
+      - name: Installable app, swipe
+        run: python -m tests.app_browser

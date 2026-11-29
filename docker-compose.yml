@@ -1,0 +1,28 @@
+services:
+  tamis-jobs:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    # The bot listens on 127.0.0.1:8081 only (and on API_BRIDGE_HOST when
+    # set): put a reverse proxy (Caddy, nginx) in front of it for HTTPS.
+    network_mode: host
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./config/profile.yaml:/app/config/profile.yaml:ro
+      # Mounted, not baked in: editing a threshold then
+      # `docker compose restart` is enough.
+      - ./config.yml:/app/config.yml:ro
+    environment:
+      - CONFIG_PATH=/app/config.yml
+      # Optional extensions (packages next to src/), comma-separated, and
+      # where Python finds them:
+      # - JOB_HUNTER_EXTENSIONS=my_extension
+      # - PYTHONPATH=/app/extensions
+      # Public origin of the board, for the "open in the board" buttons:
+      # - BOARD_URL=https://board.example.org
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
