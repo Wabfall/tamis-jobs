@@ -146,6 +146,11 @@ python -m tests.design_system_browser      # and opportunities_browser, app_brow
 The board's design system is described in
 [docs/design-system.md](docs/design-system.md).
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) (it includes a contributor licence
+agreement) and [SECURITY.md](SECURITY.md) for vulnerabilities.
+
 ## License
 
 [GNU AGPL v3](LICENSE). If you run a modified version for others over a
