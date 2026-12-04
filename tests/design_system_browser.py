@@ -90,6 +90,10 @@ def seed(db):
         db.save(job, filter_reason=None)
         if rating:
             db.record_rating(job.id, rating, user_id=1)
+        # "To apply" on the 3 and more, as the 2026-12-04 migration did for
+        # the verdicts then in service: the workbench keeps its five.
+        if rating and rating >= 3:
+            db.set_shortlisted(job.id, True, user_id=1)
         jobs.append(job)
     db.set_application_status(jobs[7].id, "sent", user_id=1)
     for name, city, lane, segment in [
@@ -123,6 +127,10 @@ async def check_layout(page, artifacts, name):
         await page.set_viewport_size({"width": width, "height": height})
         await page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
         await page.wait_for_timeout(150)
+        # A late render (fonts, data) can move the page after the scroll:
+        # measure once it really stands at the top.
+        await page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
+        await page.wait_for_function("window.scrollY === 0")
         overflow = await page.evaluate("""() => ({
             viewport: innerWidth, document: document.documentElement.scrollWidth,
             offenders: [...document.querySelectorAll('body *')].filter(el => {
@@ -135,17 +143,30 @@ async def check_layout(page, artifacts, name):
         assert abs(shell["x"]) < 1 and abs(shell["y"]) < 1, (name, width, shell)
         assert abs(shell["width"] - width) < 1 and shell["height"] >= height, (name, width, shell)
         if width > 1000:
-            # The FR · EN switch closes the sidebar: it must stay on screen
-            # whatever the page's length, at the top as further down.
+            # The account row closes the sidebar: it must stay on screen
+            # whatever the page's length, at the top as further down, and its
+            # menu (language, sign-out) must open within the screen too.
             for top in (0, 100000):
                 await page.evaluate(f"window.scrollTo({{top: {top}, left: 0, behavior: 'instant'}})")
-                switch = await page.locator(".language-switch").bounding_box()
-                assert switch and 0 <= switch["y"] and switch["y"] + switch["height"] <= height, (name, width, top, switch)
+                row = await page.locator("[data-account-toggle]").bounding_box()
+                assert row and 0 <= row["y"] and row["y"] + row["height"] <= height, (name, width, top, row)
+            await page.locator("[data-account-toggle]").click()
+            menu = await page.locator("#account-menu").bounding_box()
+            assert menu and menu["y"] >= 0 and menu["x"] >= 0, (name, width, menu)
+            await expect(page.locator("#account-menu .language-switch:not(.theme-switch)")).to_be_visible()
+            await expect(page.locator("#account-menu .theme-switch button")).to_have_count(3)
+            await expect(page.locator("#account-menu .sign-out button")).to_be_visible()
+            if width == 1440:
+                await page.screenshot(path=str(artifacts / f"{name}-account-menu.png"), full_page=False)
+            await page.keyboard.press("Escape")
+            await expect(page.locator("#account-menu")).to_be_hidden()
+            await expect(page.locator("[data-account-toggle]")).to_have_attribute("aria-expanded", "false")
             await page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
         if width in (3440, 2560, 1440, 390):
             size = {3440: "ultrawide-3440", 2560: "ultrawide-2560", 1440: "desktop", 390: "mobile"}[width]
             await page.screenshot(path=str(artifacts / f"{name}-{size}.png"), full_page=False)
-    toggle = page.locator("[data-menu-toggle]")
+    # The top bar's button below 1000 px, the tab bar's "More" on a phone.
+    toggle = page.locator("[data-menu-toggle]:visible")
     await expect(toggle).to_be_visible()
     for close in ("[data-menu-close]", "[data-menu-backdrop]", "Escape"):
         await toggle.click()
@@ -195,6 +216,28 @@ async def check_board(page, base, jobs, artifacts):
     await expect(page.locator("#keys-dialog")).to_be_visible()
     await page.keyboard.press("Escape")
     await expect(page.locator("#keys-dialog")).to_be_hidden()
+    # T: the quick sort, one offer at a time; the arrows walk the list.
+    await page.keyboard.press("t")
+    await expect(page.locator("#focus-dialog")).to_be_visible()
+    await expect(page.locator("#focus-progress")).to_have_text(re.compile(r"^1 / 10$"))
+    await expect(page.locator("#focus-body .focus-rate button")).to_have_count(5)
+    await page.keyboard.press("ArrowRight")
+    await expect(page.locator("#focus-progress")).to_have_text(re.compile(r"^2 / 10$"))
+    await page.screenshot(path=str(artifacts / "board-quick-sort.png"), full_page=False)
+    await page.keyboard.press("Escape")
+    await expect(page.locator("#focus-dialog")).to_be_hidden()
+    # A 2 asks why, under the row; Skip folds it; U puts the rating back.
+    low = page.locator('[data-row] .rate button[data-n="2"][aria-pressed="false"]').first
+    row_id = await low.get_attribute("data-rate")
+    await low.click()
+    ask = page.locator(f'[data-row="{row_id}"] .ask-why')
+    await expect(ask).to_be_visible()
+    await expect(ask.locator("button[data-why]")).to_have_count(7)
+    await ask.locator("[data-why-skip]").click()
+    await expect(ask).to_have_count(0)
+    await page.evaluate("document.activeElement.blur()")
+    await page.keyboard.press("u")
+    await expect(page.locator(f'[data-row="{row_id}"] .rate button[data-n="2"]')).to_have_attribute("aria-pressed", "false")
     await page.locator("#f-min").select_option("70")
     await expect(page.locator("[data-row]")).to_have_count(6)
     await page.locator("#f-min").select_option("0")
@@ -207,12 +250,21 @@ async def check_board(page, base, jobs, artifacts):
     await expect(page.locator("[data-row]")).to_have_count(5)
     await page.locator('[data-mode="tri"]').click()
     await page.locator('#f-state [data-v="all"]').click()
+    # An expired ad leaves the board, and "Undo" brings it back
+    # (2026-12-04). jobs[8] is unrated, untouched by what follows.
+    gone = jobs[8]
+    total = await page.locator("[data-row]").count()
+    await page.locator(f'[data-pick="{gone.id}"]').click()
+    await saved(page, f"/{gone.id}/closed", lambda: page.locator(f'#panel [data-closed="{gone.id}"]').click())
+    await expect(page.locator("[data-row]")).to_have_count(total - 1)
+    await saved(page, f"/{gone.id}/closed", lambda: page.locator("#flash .flash-undo").click())
+    await expect(page.locator("[data-row]")).to_have_count(total)
     job = jobs[0]
     await page.locator(f'[data-pick="{job.id}"]').click()
     await expect(page.locator("#panel .sum")).to_contain_text("Construire")
     await saved(page, f"/{job.id}/verdict", lambda: page.locator(f'[data-rate="{job.id}"][data-n="2"]').click())
     await expect(page.locator(".row.busy")).to_have_count(0)
-    await saved(page, f"/{job.id}/verdict", lambda: page.locator('[data-why="loin"]').click())
+    await saved(page, f"/{job.id}/verdict", lambda: page.locator('#panel [data-why="loin"]').click())
     await expect(page.locator(".row.busy")).to_have_count(0)
     comment = "Équipe intéressante ; organisation du télétravail à préciser."
     await page.locator("textarea[data-say]").fill(comment)
@@ -236,6 +288,81 @@ async def check_board(page, base, jobs, artifacts):
     # The same five, plus jobs[0], just applied to: an application stays in
     # the pipeline instead of leaving the workbench.
     await expect(page.locator("[data-row]")).to_have_count(6)
+    # One column per stage; a card opens on its application, and the
+    # Prepare tab brings the preparation into the panel.
+    await expect(page.locator("#rows.pipeline .stage-col")).to_have_count(4)
+    await page.locator(f'.tile [data-pick="{job.id}"]').click()
+    await expect(page.locator('#panel [data-tab="app"]')).to_have_attribute("aria-selected", "true")
+    await expect(page.locator("#panel [data-status]").first).to_be_visible()
+    await page.locator('#panel [data-tab="prep"]').click()
+    await expect(page.locator('#panel [data-tab="prep"]')).to_have_attribute("aria-selected", "true")
+    await expect(page.locator("#panel .prep, #panel .hint").first).to_be_visible()
+    await page.screenshot(path=str(artifacts / "board-workbench.png"), full_page=False)
+    await page.locator('#panel [data-tab="offer"]').click()
+
+
+async def check_start(page, base, artifacts):
+    """The first-run questionnaire: five screens on the same document as My
+    expectations, a count of the offers kept on each, then a save."""
+    await page.set_viewport_size({"width": 1280, "height": 900})
+    await page.goto(base + "/board/start")
+    await expect(page.locator("#step h1")).to_be_visible()
+    await expect(page.locator("#step-count")).to_have_text(re.compile(r"^1 "))
+    await page.locator('#step .ob-foot [data-go="1"]').click()
+    # The job: a search adds one from the catalogue.
+    await page.locator("#job-search").fill("mlops")
+    await page.locator("[data-add-job]").first.click()
+    await expect(page.locator('[data-job][aria-pressed="true"]')).not_to_have_count(0)
+    await expect(page.locator("#yield-line b").first).to_be_visible()
+    await page.locator('#step .ob-foot [data-go="2"]').click()
+    # The level: seven levels, interns and staff apart.
+    await expect(page.locator("[data-level]")).to_have_count(7)
+    if await page.locator('[data-level="confirme"]').get_attribute("aria-pressed") != "true":
+        await page.locator('[data-level="confirme"]').click()
+    await expect(page.locator('[data-level="confirme"]')).to_have_attribute("aria-pressed", "true")
+    await page.locator("#stack-add").fill("dbt")
+    await page.locator("#stack-form button").click()
+    await expect(page.locator('[data-unstack="dbt"]')).to_have_count(1)
+    await page.locator('#step .ob-foot [data-go="3"]').click()
+    # The places: a city found by name, its priority and radius.
+    before = await page.locator(".zone").count()
+    await page.locator("#zone-search").fill("nant")
+    await page.locator("[data-add-zone]").first.click()
+    await expect(page.locator(".zone")).to_have_count(before + 1)
+    await page.locator(f'[data-prio="{before}:20"]').click()
+    await page.locator(f'[data-radius="{before}:15"]').click()
+    await page.locator('[data-elsewhere="remote"]').click()
+    await page.screenshot(path=str(artifacts / "start-places.png"), full_page=True)
+    await page.locator('#step .ob-foot [data-go="4"]').click()
+    await page.locator("[data-sector]").first.click()
+    await page.locator('#step .ob-foot [data-go="5"]').click()
+    await expect(page.locator("#yield-big b").first).to_be_visible()
+    await page.screenshot(path=str(artifacts / "start-done.png"), full_page=True)
+    # A phone: nothing wider than the screen.
+    await page.set_viewport_size({"width": 390, "height": 844})
+    width = await page.evaluate("document.documentElement.scrollWidth")
+    assert width <= 391, width
+    await page.set_viewport_size({"width": 1280, "height": 900})
+    await saved(page, "/board/api/preferences", lambda: page.locator("#save").click())
+    await page.wait_for_url(base + "/board")
+    prefs = await page.evaluate("fetch('/board/api/preferences').then(r => r.json()).then(d => d.preferences)")
+    assert "confirme" in prefs["levels"], prefs["levels"]
+    assert "dbt" in prefs["stack_known"], prefs["stack_known"]
+    assert prefs["zones_only"] is True and prefs["remote"] == "accepted", (prefs["zones_only"], prefs["remote"])
+    zone = prefs["zones"][before]
+    assert zone["bonus"] == 20 and zone["radius_km"] == 15 and not zone["excluded"], zone
+    assert any(v > 0 for v in prefs["passion_sectors"].values()), prefs["passion_sectors"]
+    # The dark theme, chosen in the account menu, on three pages.
+    await page.set_viewport_size({"width": 1440, "height": 1000})
+    await page.locator("[data-account-toggle]").click()
+    await page.locator('[data-theme-choice="dark"]').click()
+    await expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+    for path, name in (("/board", "board"), ("/board/prospection", "prospection"), ("/board/account", "account")):
+        await page.goto(base + path)
+        await expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+        await page.wait_for_timeout(400)
+        await page.screenshot(path=str(artifacts / f"{name}-dark.png"), full_page=False)
+    await page.evaluate("localStorage.removeItem('tj-theme')")
 
 
 async def check_prospection(page, base, artifacts):
@@ -285,7 +412,7 @@ async def check_prospection(page, base, artifacts):
 
 
 async def check_opportunities(page, base, artifacts):
-    await page.locator('.app-sidebar a[href="/board/opportunities"]').click()
+    await page.goto(base + "/board/opportunities")
     await page.wait_for_url(base + "/board/opportunities")
     await page.locator("#targets .target").first.wait_for()
     profile = page.locator("#profile").locator("xpath=ancestor::details[1]")
@@ -329,7 +456,7 @@ async def check_opportunities(page, base, artifacts):
     await expect(page.locator(".event")).to_have_count(0)
     await page.wait_for_load_state("networkidle")
     await page.set_viewport_size({"width": 390, "height": 844})
-    await page.locator("[data-menu-toggle]").click()
+    await page.locator("[data-menu-toggle]:visible").click()
     await page.locator('.app-sidebar .nav-item[href="/board"]').click()
     await page.wait_for_url(base + "/board")
     await expect(page.locator("body")).not_to_have_class(re.compile(r"\bmenu-open\b"))
@@ -434,7 +561,7 @@ async def check_preferences(page, base, artifacts):
     await expect(page.locator("#preview-collect")).to_contain_text("€/mois")
     await saved(page, "/board/api/preferences", lambda: page.locator("#save").click())
     await expect(page.locator("#essentials")).to_be_hidden()
-    await expect(page.locator("#status")).to_contain_text("Enregistré")
+    await expect(page.locator("#dirty-status")).to_have_text("Toutes les modifications sont enregistrées")
     await expect(page.locator("#reset")).to_be_disabled()
     await page.reload()
     await expect(page.locator("#preferences-fields")).to_be_enabled()
@@ -683,6 +810,8 @@ async def main():
                 await check_opportunities(page, base, artifacts)
                 print("Checking preferences…", flush=True)
                 await check_preferences(page, base, artifacts)
+                print("Checking getting started…", flush=True)
+                await check_start(page, base, artifacts)
                 assert not errors, errors
                 assert not bad_network, bad_network
                 report = {"pages": ["board", "prospection", "opportunities", "preferences"], "widths": [390, 768, 1024, 1440, 1920, 2560, 3440], "edge_to_edge_shell": True, "local_font_loaded": True, "javascript_errors": errors, "network_errors": bad_network, "result": "passed"}

@@ -514,16 +514,31 @@ def test_the_refine_profile_is_the_free_text_when_nothing_is_declared():
 
 @pytest.mark.parametrize("title,level", [
     ("Data Engineer Internship", "internship"), ("Intern Data Engineer", "internship"),
-    ("Stage - Data Engineer", "internship"), ("Alternante data", "internship"),
-    ("Apprentissage Python", "internship"), ("Working student data", "internship"),
-    ("Werkstudent Data", "internship"), ("Praktikant Data", "internship"),
-    ("Staff Data Engineer", "lead"), ("Junior Data Engineer", "junior"),
+    ("Stage - Data Engineer", "internship"), ("Alternante data", "apprenticeship"),
+    ("Apprentissage Python", "apprenticeship"), ("Working student data", "apprenticeship"),
+    ("Werkstudent Data", "apprenticeship"), ("Praktikant Data", "internship"),
+    ("Staff Data Engineer", "staff"), ("Lead Data Engineer", "lead"),
+    ("Head of Data", "lead"), ("Junior Data Engineer", "junior"),
     ("Trainee Data Engineer", "junior"),
 ])
 def test_explicit_level_exclusions_replace_title_keyword_lists(title, level):
     job = make_job(title=title, years_required=5)
     assert hard_filter(job, make_sp(excluded_levels=[level])) == f"niveau:{level}"
     assert hard_filter(job, make_sp(excluded_levels=[])) is None
+
+
+def test_split_levels_are_excluded_separately():
+    alternance = make_job(title="Alternance data engineer")
+    assert hard_filter(alternance, make_sp(excluded_levels=["internship"])) is None
+    assert hard_filter(make_job(title="Staff Data Engineer"),
+                       make_sp(excluded_levels=["lead"])) is None
+
+
+def test_an_offer_naming_two_levels_is_set_aside_only_if_both_are_excluded():
+    both = make_job(title="Stage ou alternance - Data")
+    assert hard_filter(both, make_sp(excluded_levels=["internship"])) is None
+    assert hard_filter(both, make_sp(excluded_levels=["internship", "apprenticeship"])) == \
+        "niveau:internship"
 
 
 def test_an_unknown_level_is_not_excluded_and_target_levels_remain_soft():

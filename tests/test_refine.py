@@ -48,7 +48,8 @@ def _usage_rows(db):
 async def test_only_what_passes_the_threshold_is_refined_best_first(db):
     user = saved_user(db, "a@example.com")
     medium = _scored(db, user, "https://example.com/moyen", 60)
-    low = _scored(db, user, "https://example.com/bas", 40)
+    # 35: below the threshold and its top-up margin (`REFINE_MARGIN`).
+    low = _scored(db, user, "https://example.com/bas", 35)
     high = _scored(db, user, "https://example.com/haut", 70)
     llm = StubLLM()
 
@@ -60,7 +61,25 @@ async def test_only_what_passes_the_threshold_is_refined_best_first(db):
     lines = UserScores(db).rows(user.id)
     assert lines[high.id]["score"] == 90
     assert lines[high.id]["refined_at"] is not None
-    assert lines[low.id]["score"] == 40 and lines[low.id]["refined_at"] is None
+    assert lines[low.id]["score"] == 35 and lines[low.id]["refined_at"] is None
+
+
+async def test_a_thin_cycle_tops_up_with_the_best_just_under_the_threshold(db):
+    """Users audit 2026-11-30: relevant offers stuck at 51 under 55."""
+    user = saved_user(db, "a@example.com")
+    above = _scored(db, user, "https://example.com/au-dessus", 60)
+    near = [_scored(db, user, f"https://example.com/proche-{n}", 45 + n)
+            for n in range(5)]
+    far = _scored(db, user, "https://example.com/loin", 30)
+    llm = StubLLM()
+
+    done = await refine([above, *near, far], user,
+                        make_sp(refine_threshold=50), llm, db)
+
+    # The floor is 5: the one above, then the four best under it.
+    assert done == 5
+    assert llm.calls == [above.id, near[4].id, near[3].id, near[2].id, near[1].id]
+    assert far.id not in llm.calls
 
 
 async def test_excluded_and_already_refined_postings_are_skipped(db):

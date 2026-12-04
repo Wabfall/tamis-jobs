@@ -26,7 +26,8 @@ from src.users import OWNER_USER_ID
 from src.esn import is_esn, text_is_esn
 from src.llm import Annotation, Refinement, ScoreResult, _fold_label, tech_key
 from src.models import Verdict
-from src.preferences import _fold, level_of
+from src import commute
+from src.preferences import _fold, levels_of
 from src.scorer import (_assemble, apply_salary_estimate, assemble_lines, estimate_net_delta,
                         housing_difficulty_for, housing_score, is_mission,
                         money_score)
@@ -100,9 +101,26 @@ def _zone_reason(job, sp) -> str | None:
     zone = places.zone_match(job, zones)
     if zone is not None and zone.get("excluded"):
         return f"zone:{zone['place']}"
+    # A zone accepting only some work modes: an offer in another mode is set
+    # aside; an offer saying nothing of its mode is given the benefit.
+    if zone is not None and zone.get("modes"):
+        mode = _job_mode(job)
+        if mode is not None and mode not in zone["modes"]:
+            return f"zone:{mode}:{zone['place']}"
     if zone is None and getattr(sp, "zones_only", False):
         return "zone:hors_zones"
     return None
+
+
+def _job_mode(job) -> str | None:
+    """The offer's work mode when it says one: its field, else its days."""
+    mode = getattr(job, "work_mode", None)
+    if mode in ("onsite", "hybrid", "remote"):
+        return mode
+    days = getattr(job, "onsite_days_per_week", None)
+    if days is None:
+        return None
+    return "remote" if days == 0 else "onsite" if days >= 5 else "hybrid"
 
 
 def _blocked_company(company: str, blocked) -> str | None:
@@ -150,9 +168,11 @@ def hard_filter(job, sp) -> str | None:
     if country_codes and job.country and job.country not in country_codes:
         return f"pays:{job.country}"
 
-    level = level_of(job)
-    if level and level in getattr(sp, "excluded_levels", ()):
-        return f"niveau:{level}"
+    # "Stage ou alternance" is set aside only if both levels are excluded.
+    levels = levels_of(job)
+    excluded_levels = getattr(sp, "excluded_levels", ())
+    if levels and all(level in excluded_levels for level in levels):
+        return f"niveau:{levels[0]}"
 
     if job.country in getattr(sp, "remote_countries", ()):
         # The old `remote` boolean also describes partial remote at some sources.
@@ -288,6 +308,23 @@ def approx_seniority(job, sp) -> str:
     return "match"
 
 
+def scoring_weights(sp) -> dict[str, int]:
+    """The weights the base averages, without passion when nothing feeds it.
+
+    An account that declares no passion sector and writes no background gives
+    the model nothing to judge passion on: it then answered 100 (or the
+    prescore 0) for every offer, and a fifth of the score said nothing — the
+    top of one account was all 100s (2026-11-30 users audit). The axis is
+    then left out and the other weights renormalised, as for an unknown pay.
+    """
+    weights = dict(sp.weights)
+    declared = any(int(points or 0) for points in (sp.passion_sectors or {}).values())
+    if not declared and not user_prefs.profile_background(sp).strip() \
+            and any(w for k, w in weights.items() if k != "passion"):
+        weights["passion"] = 0
+    return weights
+
+
 def _compose(job, sp, growth: int, stack: int, passion: int,
              seniority_fit: str, money, housing) -> int:
     """`_assemble`, the long-standing formula, with the user's scales.
@@ -301,7 +338,7 @@ def _compose(job, sp, growth: int, stack: int, passion: int,
                          summary=job.summary or "",
                          language_required=job.language_required or "en",
                          seniority_fit=seniority_fit)
-    return _assemble(scored, result, money, housing, sp.weights,
+    return _assemble(scored, result, money, housing, scoring_weights(sp),
                      sp.seniority_penalty, sp.tier_bonus, sp.mission_terms,
                      sp.work_mode_penalty, sp.preferences)
 
@@ -327,8 +364,9 @@ def explain(job, sp, finance, axes: dict) -> dict:
                          summary=job.summary or "",
                          language_required=job.language_required or "en",
                          seniority_fit=axes.get("seniority_fit") or "match")
+    weights = scoring_weights(sp)
     total, lines = assemble_lines(
-        scored, result, money, housing, sp.weights, sp.seniority_penalty,
+        scored, result, money, housing, weights, sp.seniority_penalty,
         sp.tier_bonus, sp.mission_terms, sp.work_mode_penalty, sp.preferences)
     known = {"growth": growth, "stack": stack, "passion": passion,
              "money": money, "housing": housing}
@@ -336,9 +374,9 @@ def explain(job, sp, finance, axes: dict) -> dict:
         "total": total,
         "lines": [{"key": key, "points": points} for key, points in lines],
         # The weights the base averaged, so the page can say "growth 80 × 3".
-        "axes": {key: {"value": value, "weight": sp.weights.get(key, 0)}
+        "axes": {key: {"value": value, "weight": weights.get(key, 0)}
                  for key, value in known.items()
-                 if value is not None and sp.weights.get(key)},
+                 if value is not None and weights.get(key)},
     }
 
 
@@ -364,8 +402,13 @@ def personal_finance(finance, sp):
 
 
 def _money_and_housing(job, finance, sp) -> tuple[int | None, int | None]:
+    """Money, and the place axis: the commute from the reader's home once a
+    home is set (`commute`), else the city's housing difficulty as before."""
     personal = personal_finance(finance, sp)
     money = money_score(estimate_net_delta(job, personal))
+    home = getattr(sp, "home_place", None)
+    if home:
+        return money, commute.score(job, home, getattr(sp, "commute_max_minutes", None))
     housing = housing_score(housing_difficulty_for(job, personal)[0])
     return money, housing
 
@@ -904,6 +947,11 @@ def ensure_scored(db, user_id: int, finance) -> int:
     return rescore_user(db, user_id, finance)
 
 
+# A cycle refines at least this many offers when its pre-scores allow, taking
+# them down to `REFINE_MARGIN` points under the threshold (see `refine`).
+REFINE_FLOOR = 5
+REFINE_MARGIN = 10
+
 # Feedback examples passed to the refining prompt, like the old path.
 _FEEDBACK_EXAMPLES = 10
 
@@ -929,16 +977,25 @@ async def refine(jobs, user, sp, llm, db) -> int:
     scores = UserScores(db)
     rows = scores.rows(user.id)
     threshold = effective(db, user.id, sp).refine
-    candidates = [
+    open_rows = [
         (rows[job.id], job) for job in jobs
         if job.id in rows
         and rows[job.id]["excluded"] is None
         and rows[job.id]["refined_at"] is None
-        and (rows[job.id]["prescore"] or 0) >= threshold
     ]
+    open_rows.sort(key=lambda pair: (-(pair[0]["prescore"] or 0), pair[1].id))
+    candidates = [pair for pair in open_rows
+                  if (pair[0]["prescore"] or 0) >= threshold]
+    # A thin cycle tops up with the best pre-scores just under the threshold.
+    # The pre-score is a rough guess (no model): a Barcelona automation profile
+    # had Bitpanda, EY and SiteMinder stuck at 51 under a 55 threshold, never
+    # looked at (users audit, 2026-11-30).
+    if len(candidates) < REFINE_FLOOR:
+        near = [pair for pair in open_rows
+                if threshold - REFINE_MARGIN <= (pair[0]["prescore"] or 0) < threshold]
+        candidates += near[:REFINE_FLOOR - len(candidates)]
     if not candidates:
         return 0
-    candidates.sort(key=lambda pair: (-(pair[0]["prescore"] or 0), pair[1].id))
 
     liked, disliked = db.get_feedback_examples(
         limit=_FEEDBACK_EXAMPLES, with_context=True, user_id=user.id)

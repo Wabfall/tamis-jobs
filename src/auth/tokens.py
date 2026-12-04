@@ -21,7 +21,7 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Callable
 
-PURPOSES = ("invite", "reset", "telegram", "gmail")
+PURPOSES = ("invite", "reset", "telegram", "gmail", "verify")
 
 
 def new_token() -> str:
@@ -64,7 +64,7 @@ class OneTimeTokens:
             raise ValueError(f"unknown purpose: {purpose!r}")
         if purpose == "invite" and not email:
             raise ValueError("an invitation carries an address")
-        if purpose in ("reset", "telegram", "gmail") and user_id is None:
+        if purpose in ("reset", "telegram", "gmail", "verify") and user_id is None:
             raise ValueError(f"a {purpose!r} link carries an account")
         if ttl <= timedelta(0):
             raise ValueError("ttl must be strictly positive")

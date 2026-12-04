@@ -74,6 +74,10 @@ async def page(request):
     return i18n_page(request, _STATIC / "preferences.html")
 
 
+async def start_page(request):
+    return i18n_page(request, _STATIC / "start.html")
+
+
 async def script(request):
     # Type set by hand, as in `api.py`: `mimetypes` reads the Windows
     # registry, which sometimes returns text/plain for .js.
@@ -143,6 +147,9 @@ def _payload(request, prefs: user_prefs.UserPreferences) -> dict:
         # knows whether a radius makes sense.
         "zone_places": {z["place"]: places.PLACES[z["place"]].to_dict(language)
                         for z in prefs.zones},
+        # The home city's label, for the commute field.
+        "home_place": (places.PLACES[prefs.home_place].to_dict(language)
+                       if prefs.home_place in places.PLACES else None),
         "updated_at": user_prefs.saved_at(db, user_id),
         "alert_ceiling": user_prefs.alert_ceiling(prefs.weights),
         "digest_floor": user_prefs.digest_floor(prefs.weights),
@@ -462,6 +469,8 @@ def add_routes(app: web.Application, db, *, cities=(), finance=None,
         app[COLLECT] = collect
     if PREFERENCES_SAVED not in app:
         app[PREFERENCES_SAVED] = []
+    # The guided first-run questionnaire: the same document, five screens.
+    app.router.add_get("/board/start", start_page)
     app.router.add_get("/board/preferences", page)
     # aiohttp does not normalise the trailing slash: same reason as
     # `/board/`.

@@ -15,8 +15,10 @@ scripts read their strings from `/board/i18n.js`, which holds the runtime
 from __future__ import annotations
 
 import contextvars
+import hashlib
 import html
 import json
+import os
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -68,23 +70,75 @@ async def language_middleware(request, handler):
         _CURRENT.reset(token)
 
 
+# The board's own scripts and stylesheets, versioned in each page so the
+# browser keeps them without asking again (`api.revalidate_files`). Changing
+# pages used to cost one round trip per file, and the fonts and the side menu
+# arrived after the first paint: the page showed unstyled, then jumped.
+# `i18n.js` follows the reader's language: its URL carries it.
+_ASSET = re.compile(r'((?:href|src)="/board/(?!i18n\.js)[\w./-]+\.(?:css|js|png))"')
+_I18N_SCRIPT = 'src="/board/i18n.js"'
+_STATIC_DIRS = (Path(__file__).resolve().parents[1] / "desk" / "static",
+                Path(__file__).resolve().parents[1] / "auth" / "static",
+                Path(__file__).resolve().parent)
+# Before the stylesheets: the reader's pinned theme (else a light flash on
+# every page in dark mode) and the fonts the first paint needs.
+_EARLY = (
+    '<script>try{var t=localStorage.getItem("tj-theme");'
+    'if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}'
+    'catch(e){}</script>'
+    + "".join(f'<link rel="preload" href="/board/{font}" as="font" type="font/woff2" crossorigin>'
+              for font in ("InterVariable.woff2", "SpaceGrotesk.woff2")))
+_CHARSET = re.compile(r'<meta charset="utf-8">', re.IGNORECASE)
+
+
+def asset_version() -> str:
+    """A short fingerprint of the static files: it changes with a deploy."""
+    digest = hashlib.sha1()
+    for folder in _STATIC_DIRS:
+        try:
+            entries = sorted(os.scandir(folder), key=lambda e: e.name)
+        except OSError:
+            continue
+        for entry in entries:
+            if entry.is_file():
+                stat = entry.stat()
+                digest.update(f"{entry.name}:{stat.st_mtime_ns}:{stat.st_size};".encode())
+    return digest.hexdigest()[:10]
+
+
 @lru_cache(maxsize=64)
-def _rendered(path: str, mtime: float, language: str) -> str:
+def _rendered(path: str, mtime: float, language: str, version: str = "") -> str:
     source = Path(path).read_text(encoding="utf-8")
     source = _HTML_LANG.sub(f'<html lang="{language}"', source, count=1)
+    if version:
+        source = _ASSET.sub(lambda m: f'{m.group(1)}?v={version}"', source)
+        source = source.replace(
+            _I18N_SCRIPT, f'src="/board/i18n.js?lang={language}&amp;v={version}"')
+        if "stylesheet" in source:
+            source = _CHARSET.sub(lambda m: m.group(0) + _EARLY, source, count=1)
     return _MARKER.sub(
         lambda m: html.escape(gettext(language, m.group(1).strip())), source)
 
 
 def render_page(path: Path, language: str) -> str:
-    return _rendered(str(path), path.stat().st_mtime, language)
+    return _rendered(str(path), path.stat().st_mtime, language, asset_version())
 
 
 def page(request, path: Path) -> web.Response:
-    """An HTML page from `static`, in the request's language."""
+    """An HTML page from `static`, in the request's language.
+
+    The page also says whose it is (`tj-who`): the scripts keep the last data
+    they read per account (`TJCache` in runtime.js), and "view as" or another
+    sign-in in the same tab must never show the previous account's.
+    """
     language = request_language(request)
+    text = render_page(path, language)
+    user, viewer = request.get("user"), request.get("impersonator")
+    if user is not None:
+        who = f"{user.id}" + (f"-as-{viewer.id}" if viewer is not None else "")
+        text = text.replace("<head>", f'<head><meta name="tj-who" content="{who}">', 1)
     return web.Response(
-        text=render_page(path, language), content_type="text/html",
+        text=text, content_type="text/html",
         charset="utf-8",
         headers={"Cache-Control": "no-cache", "Content-Language": language,
                  "Vary": "Cookie, Accept-Language"})
@@ -99,6 +153,13 @@ def _script(language: str, mtime: float) -> str:
 
 
 async def script_handler(request):
+    asked = request.query.get("lang", "")
+    if asked in LANGUAGES and request.query.get("v"):
+        # The page named the language and the version: the URL says it all.
+        return web.Response(
+            text=_script(asked, _RUNTIME.stat().st_mtime),
+            content_type="application/javascript", charset="utf-8",
+            headers={"Cache-Control": "public, max-age=31536000, immutable"})
     language = request_language(request)
     return web.Response(
         text=_script(language, _RUNTIME.stat().st_mtime),

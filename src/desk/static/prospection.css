@@ -92,10 +92,10 @@ body[data-page="prospection"] .prio {
 body[data-page="prospection"] .name { display: block; font-weight: 500; font-size: 17px; line-height: 1.45; overflow-wrap: anywhere; }
 body[data-page="prospection"] .meta { display: block; margin-top: 3px; color: var(--muted); font-size: 14px; }
 body[data-page="prospection"] .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-body[data-page="prospection"] .chip.cdi { background: #ecf6ff; color: var(--cdi); }
-body[data-page="prospection"] .chip.freelance { background: #fff7eb; color: var(--mission); }
-body[data-page="prospection"] .chip.late { background: #fdefef; color: var(--danger); }
-body[data-page="prospection"] .chip.engaged { background: #effcf5; color: var(--ok); }
+body[data-page="prospection"] .chip.cdi { background: var(--status-info-bg); color: var(--cdi); }
+body[data-page="prospection"] .chip.freelance { background: var(--status-warning-bg); color: var(--mission); }
+body[data-page="prospection"] .chip.late { background: var(--status-danger-bg); color: var(--danger); }
+body[data-page="prospection"] .chip.engaged { background: var(--status-success-bg); color: var(--ok); }
 body[data-page="prospection"] .due { grid-column: 2; justify-self: start; color: var(--muted); font-size: 12px; }
 
 body[data-page="prospection"] .detail {

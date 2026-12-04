@@ -14,6 +14,8 @@ from pathlib import Path
 
 from aiohttp import web
 
+from src import budget, llm_usage
+from src.auth import emails
 from src.auth.guards import current_user
 from src.auth.passwords import MIN_PASSWORD_LENGTH
 from src.auth.sessions import (SessionStore,
@@ -22,12 +24,16 @@ from src.auth.tokens import OneTimeTokens
 from src.i18n.web import page as i18n_page
 from src.i18n.web import tr
 from src.mail import accounts as gmail_accounts
+from src.mail import imap as imap_mail
+from src.mail import microsoft
 from src.users import OWNER_USER_ID, UserRepository
 
 logger = logging.getLogger(__name__)
 
 STATIC = Path(__file__).parent / "static"
 GMAIL_APP = web.AppKey("gmail_app", object)
+IMAP_CIPHER = web.AppKey("imap_cipher", object)
+MICROSOFT_APP = web.AppKey("microsoft_app", object)
 PUBLIC_ORIGIN = web.AppKey("public_origin", str)
 
 # The word to type before deleting: a click is not enough for what cannot be
@@ -35,7 +41,7 @@ PUBLIC_ORIGIN = web.AppKey("public_origin", str)
 DELETE_WORD = {"fr": "SUPPRIMER", "en": "DELETE"}
 
 # Never exported: secrets, and other people's traces.
-_NOT_EXPORTED = {"sessions", "one_time_tokens", "user_gmail", "admin_audit",
+_NOT_EXPORTED = {"sessions", "one_time_tokens", "user_gmail", "user_imap", "admin_audit",
                  "schema_migrations"}
 
 
@@ -82,10 +88,59 @@ async def account_handler(request):
         gmail = gmail_accounts.GmailAccounts(_db(request), app).get(user.id)
     return web.json_response({
         "email": user.email, "display_name": user.display_name,
+        "email_verified_at": user.email_verified_at,
+        "mail_available": emails.mailer_of(request.app) is not None,
         "telegram_linked": bool(user.telegram_chat_id),
         "is_owner": user.id == OWNER_USER_ID,
         "gmail": {"available": app is not None, "connection": gmail},
+        "imap": _imap_state(request, user),
+        "llm": _llm_spending(_db(request), user),
     })
+
+
+def _llm_spending(db, user) -> dict:
+    """The reader's own spending on the model: this month by use, against the
+    budget, and the three months before. Never someone else's."""
+    months = llm_usage.recent_months(count=4)
+    return {
+        "budget": budget.status(db, user).as_dict(),
+        "by_purpose": {k: round(v, 4) for k, v in llm_usage.by_purpose(db, user.id).items()},
+        "previous": [{"month": llm_usage.month_key(m),
+                      "eur": round(llm_usage.month_cost(db, user.id, now=m), 4)}
+                     for m in months[1:]],
+    }
+
+
+# --- email confirmation --------------------------------------------------------
+
+# One confirmation email per account every few minutes: the button must not
+# become a way to flood an inbox.
+VERIFY_COOLDOWN = timedelta(minutes=5)
+_LAST_VERIFY_SENT: dict[int, datetime] = {}
+
+
+async def verify_email_handler(request):
+    """Sends the account a link confirming its address."""
+    user = current_user(request)
+    if user.email_verified_at:
+        return web.json_response({"already": True})
+    if emails.mailer_of(request.app) is None:
+        return web.json_response(
+            {"error": tr("Email is not available on this server.")}, status=503)
+    now = datetime.now(timezone.utc)
+    last = _LAST_VERIFY_SENT.get(user.id)
+    if last is not None and now - last < VERIFY_COOLDOWN:
+        return web.json_response(
+            {"error": tr("A link was sent a moment ago: check your inbox and spam.")},
+            status=429)
+    _LAST_VERIFY_SENT[user.id] = now
+    sent = await emails.send_verification(
+        request.app, OneTimeTokens(_db(request)), user, emails.link_base(request))
+    if not sent:
+        _LAST_VERIFY_SENT.pop(user.id, None)
+        return web.json_response(
+            {"error": tr("The email could not be sent. Try again later.")}, status=502)
+    return web.json_response({"sent": True})
 
 
 # --- password ------------------------------------------------------------------
@@ -156,6 +211,9 @@ def build_export(db, user, letters_dir: str) -> bytes:
         gmail = rows("SELECT address, connected_at FROM user_gmail WHERE user_id = ?",
                      (user.id,))
         put("gmail.json", gmail[0] if gmail else None)
+        imap = rows("SELECT host, port, username, connected_at FROM user_imap "
+                    "WHERE user_id = ?", (user.id,))
+        put("imap.json", imap[0] if imap else None)
         folder = Path(letters_dir) / str(user.id)
         if folder.is_dir():
             for path in sorted(folder.glob("*.md")):
@@ -274,18 +332,121 @@ async def gmail_disconnect(request):
     return web.json_response({"ok": True})
 
 
-def add_routes(app: web.Application, *, gmail_app=None,
-               public_origin: str | None = None) -> None:
+# --- Any mailbox (IMAP) -------------------------------------------------------
+
+def _imap_state(request, user) -> dict:
+    cipher = request.app.get(IMAP_CIPHER)
+    if cipher is None:
+        return {"available": False, "microsoft": False, "connection": None}
+    return {"available": True,
+            "microsoft": request.app.get(MICROSOFT_APP) is not None,
+            "connection": imap_mail.ImapAccounts(_db(request), cipher).get(user.id)}
+
+
+async def microsoft_connect(request):
+    app, cipher = request.app.get(MICROSOFT_APP), request.app.get(IMAP_CIPHER)
+    if app is None or cipher is None:
+        raise web.HTTPFound("/board/account?mail=unavailable")
+    # The OAuth state is a one-time link like Gmail's, under the same purpose.
+    state = OneTimeTokens(_db(request)).issue("gmail", user_id=current_user(request).id,
+                                              ttl=GMAIL_STATE_TTL)
+    raise web.HTTPFound(app.consent_url(_origin(request) + microsoft.CALLBACK_PATH, state))
+
+
+async def microsoft_callback(request):
+    """Microsoft's return: the box is kept as an IMAP box signing in with
+    the refresh token."""
+    app, cipher = request.app.get(MICROSOFT_APP), request.app.get(IMAP_CIPHER)
+    user = current_user(request)
+    if app is None or cipher is None:
+        raise web.HTTPFound("/board/account?mail=unavailable")
+    row = OneTimeTokens(_db(request)).consume(request.query.get("state", ""), "gmail")
+    if row is None or row["user_id"] != user.id:
+        raise web.HTTPFound("/board/account?mail=expired")
+    if "code" not in request.query:
+        raise web.HTTPFound("/board/account?mail=refused")
+    try:
+        token, address = await microsoft.exchange_code(
+            app, request.query["code"], _origin(request) + microsoft.CALLBACK_PATH)
+    except Exception as e:
+        logger.warning("Microsoft connection failed for account %s: %s", user.id, e)
+        raise web.HTTPFound("/board/account?mail=failed")
+    imap_mail.ImapAccounts(_db(request), cipher).save(
+        user.id, host=microsoft.IMAP_HOST, port=993, username=address,
+        password=token, auth="microsoft")
+    logger.info("account %s connected its Microsoft mailbox", user.id)
+    raise web.HTTPFound("/board/account?mail=connected")
+
+
+async def imap_guess(request):
+    """The usual server for an address, to fill the form in."""
+    return web.json_response(imap_mail.provider_of(request.query.get("address", "")))
+
+
+async def imap_connect(request):
+    """Tries the login once, and keeps the box only if it answered."""
+    cipher = request.app.get(IMAP_CIPHER)
+    if cipher is None:
+        raise web.HTTPNotFound()
+    user = current_user(request)
+    body = await _body(request)
+    username = str(body.get("username", "")).strip()
+    password = str(body.get("password", "")).replace(" ", "")
+    host = str(body.get("host", "")).strip().lower() or imap_mail.guess_host(username)
+    try:
+        port = int(body.get("port") or 993)
+    except (TypeError, ValueError):
+        port = 0
+    if not (username and password and host) or not 0 < port < 65536 or len(host) > 253:
+        return web.json_response(
+            {"error": tr("Fill in the address, the server and the application password.")},
+            status=400)
+    client = imap_mail.ImapClient(host, port, username, password, timeout=15)
+    try:
+        await asyncio.to_thread(client.check)
+    except imap_mail.GmailUnavailable as e:
+        logger.info("IMAP connection refused for account %s: %s", user.id, e)
+        refused = e.status == imap_mail.REFUSED
+        return web.json_response({"error": tr(
+            "The server refused this login: check the application password."
+            if refused else "The server did not answer: check its name and port.")},
+            status=400)
+    imap_mail.ImapAccounts(_db(request), cipher).save(
+        user.id, host=host, port=port, username=username, password=password)
+    logger.info("account %s connected an IMAP mailbox", user.id)
+    return web.json_response({"ok": True, "host": host})
+
+
+async def imap_disconnect(request):
+    cipher = request.app.get(IMAP_CIPHER)
+    if cipher is None:
+        raise web.HTTPNotFound()
+    imap_mail.ImapAccounts(_db(request), cipher).delete(current_user(request).id)
+    return web.json_response({"ok": True})
+
+
+def add_routes(app: web.Application, *, gmail_app=None, imap_cipher=None,
+               microsoft_app=None, public_origin: str | None = None) -> None:
     if gmail_app is not None:
         app[GMAIL_APP] = gmail_app
+    if imap_cipher is not None:
+        app[IMAP_CIPHER] = imap_cipher
+    if microsoft_app is not None:
+        app[MICROSOFT_APP] = microsoft_app
     if public_origin:
         app[PUBLIC_ORIGIN] = public_origin
     app.router.add_get("/board/account", page)
     app.router.add_get("/board/account.js", script)
     app.router.add_get("/board/api/account", account_handler)
     app.router.add_post("/board/api/account/password", password_handler)
+    app.router.add_post("/board/api/account/verify-email", verify_email_handler)
     app.router.add_get("/board/api/account/export", export_handler)
     app.router.add_post("/board/api/account/delete", delete_handler)
     app.router.add_get("/board/account/gmail/connect", gmail_connect)
     app.router.add_get(gmail_accounts.CALLBACK_PATH, gmail_callback)
     app.router.add_post("/board/api/account/gmail/disconnect", gmail_disconnect)
+    app.router.add_get("/board/api/account/imap/guess", imap_guess)
+    app.router.add_post("/board/api/account/imap/connect", imap_connect)
+    app.router.add_post("/board/api/account/imap/disconnect", imap_disconnect)
+    app.router.add_get("/board/account/microsoft/connect", microsoft_connect)
+    app.router.add_get(microsoft.CALLBACK_PATH, microsoft_callback)

@@ -293,6 +293,9 @@ class JobBot:
 
         if action in ("up", "down"):
             self._db.record_feedback(job_id, action, user_id=user.id)
+            # The thumb has no scale: on Telegram 👍 still means "I want
+            # it", so it fills the Workbench as before; 👎 takes it out.
+            self._db.set_shortlisted(job_id, action == "up", user_id=user.id)
             await query.answer(gettext(lang, "👍 noted") if action == "up"
                                else gettext(lang, "👎 noted"))
             return
@@ -936,13 +939,28 @@ class JobBot:
         lang = user_language(user)
         out = self._out(user)
         await out.send_text(gettext(lang, "Checking the stock again…"))
-        # Same rule as collection: otherwise, /recheck would reject again the
-        # consultancy offers the tolerant account has just let in.
+        multi_user = bool(getattr(self._search, "multi_user_scoring", False))
+        # Same rules as collection: on the multi-user path only those that
+        # depend on no account; the others are each account's.
         reasons = self._db.recheck_accepted(
             self._search,
-            esn_ok_cdi=(getattr(self._search, "multi_user_scoring", False)
-                        and personal_scoring.esn_cdi_tolerated(self._db)),
+            esn_ok_cdi=(multi_user and personal_scoring.esn_cdi_tolerated(self._db)),
+            multi_user=multi_user,
         )
+        if multi_user:
+            # Each account's rules: the consultancy fact refreshed, then every
+            # account's scores recomputed with no model call.
+            flagged = self._db.refresh_esn_flags(
+                list(getattr(self._search, "esn", []) or []))
+            rescored = 0
+            if self._finance is not None:
+                for account in user_prefs.served(self._db, self._users.list_active()):
+                    rescored += personal_scoring.rescore_user(
+                        self._db, account.id, self._finance)
+            await out.send_text(gettext(
+                lang, "{flagged} offer(s) newly recognised as consultancies; "
+                      "{rescored} personal score(s) recomputed.",
+                flagged=flagged, rescored=rescored))
         total = sum(reasons.values())
         if not total:
             await out.send_text(gettext(

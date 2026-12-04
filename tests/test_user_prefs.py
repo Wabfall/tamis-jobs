@@ -742,3 +742,28 @@ def test_liked_companies_allow_a_hundred_entries_other_pairs_stay_at_thirty():
                           max_pairs=user_prefs._MAX_LIKED)
     with pytest.raises(user_prefs.PreferencesError):
         user_prefs._pairs("passion_sectors", {f"s{i}": 1 for i in range(31)}, high=5)
+
+
+# --- schema v4 (2026-12-04): split levels -------------------------------------
+
+def test_a_v3_document_keeps_the_meaning_of_its_merged_levels():
+    doc = migrate({"schema_version": 3, "levels": ["confirme", "lead"],
+                   "excluded_levels": ["internship", "junior"]})
+    assert doc["schema_version"] == SCHEMA_VERSION == 4
+    assert doc["levels"] == ["confirme", "lead", "staff"]
+    assert doc["excluded_levels"] == ["internship", "apprenticeship", "junior"]
+    p = validate(doc)
+    assert p.levels == ["confirme", "lead", "staff"]
+    assert p.excluded_levels == ["internship", "apprenticeship", "junior"]
+
+
+def test_a_v3_document_without_levels_is_left_alone():
+    doc = migrate({"schema_version": 3})
+    assert "levels" not in doc and doc["schema_version"] == 4
+
+
+def test_the_split_levels_can_be_chosen_apart():
+    p = validate({"levels": ["apprenticeship", "staff"],
+                  "excluded_levels": ["internship", "lead"]})
+    assert p.levels == ["apprenticeship", "staff"]
+    assert p.excluded_levels == ["internship", "lead"]

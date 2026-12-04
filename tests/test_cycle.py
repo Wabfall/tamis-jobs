@@ -273,6 +273,35 @@ async def test_a_recorded_failure_is_retried_on_the_next_cycle(db, search, finan
     assert db.get_filter_reason(job.id) is None
 
 
+async def test_a_stored_failure_is_retried_without_its_source(db, search, finance):
+    """A rotating search may never bring an offer back: the failure is
+    retried from the database (users audit, 2026-11-30)."""
+    job = make_job()
+    await run_collect_cycle([StubSource("s", [job])], db, StubNotifier(),
+                            AlwaysExplodingLLM(), search, finance, {}, paused=False)
+
+    llm = StubLLM(high_score())
+    await run_collect_cycle([StubSource("s", [])], db, StubNotifier(),
+                            llm, search, finance, {}, paused=False)
+
+    assert llm.calls == [job.id]
+    assert db.get_filter_reason(job.id) is None
+
+
+async def test_a_stored_failure_too_old_is_left_alone(db, search, finance):
+    from datetime import datetime, timedelta, timezone
+    job = make_job(posted_at=datetime.now(timezone.utc)
+                   - timedelta(days=search.max_age_days + 5))
+    db.save(job, filter_reason="error")
+
+    llm = StubLLM(high_score())
+    await run_collect_cycle([StubSource("s", [])], db, StubNotifier(),
+                            llm, search, finance, {}, paused=False)
+
+    assert llm.calls == []
+    assert db.get_filter_reason(job.id) == "error"
+
+
 async def test_a_genuine_rejection_is_not_retried(db, search, finance):
     """Only failures on our side are retried, not judgements."""
     job = make_job(country="US")

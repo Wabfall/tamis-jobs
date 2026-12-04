@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{Prospecting}} — {{My board}}</title>
-<link rel="manifest" href="/board/manifest.webmanifest"><link rel="icon" href="/board/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/board/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Job hunter">
+<link rel="manifest" href="/board/manifest.webmanifest"><link rel="icon" href="/board/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/board/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Tamis Jobs">
 <link rel="stylesheet" href="/board/design-system.css">
 <link rel="stylesheet" href="/board/prospection.css">
 </head>
@@ -16,7 +16,6 @@
     <header class="app-topbar">
       <button class="icon-button mobile-menu" type="button" data-menu-toggle aria-label="{{Open the navigation}}" aria-controls="app-sidebar" aria-expanded="false"><span data-icon="panel" aria-hidden="true"></span></button>
       <div class="breadcrumb"><span class="breadcrumb-panel" data-icon="panel" aria-hidden="true"></span><span class="breadcrumb-section">{{My space}}</span><span data-icon="chevron-right" aria-hidden="true"></span><strong>{{Prospecting}}</strong></div>
-      <div class="topbar-meta"><span class="read-at" id="read-at"></span></div>
     </header>
     <main class="app-content" id="main-content">
       <section class="page-heading">
@@ -67,7 +66,7 @@
 
 <div class="layout">
   <section class="list" aria-label="{{Targets}}">
-    <div class="prospection-list-heading"><h2>{{My targets}}</h2><div class="summary" id="summary" aria-live="polite">{{Loading…}}</div></div>
+    <div class="prospection-list-heading"><h2>{{My targets}}</h2><div class="summary" id="summary" aria-live="polite"><span class="skel skel-line" style="width:120px" aria-hidden="true"></span></div></div>
     <div id="accounts"></div>
   </section>
   <section class="detail" id="detail" aria-label="{{Target sheet}}"><div class="prospection-empty-detail"><span class="prospection-empty-icon" data-icon="users" aria-hidden="true"></span><h2>{{Every conversation starts here.}}</h2><p>{{Pick a target to find its contacts and prepare your next action.}}</p></div></section>

@@ -1,3 +1,74 @@
+/* The theme chosen in the account menu, applied before the page paints:
+   "dark" or "light" pinned on the root, nothing for Auto (the system's). */
+(function () {
+  try {
+    var theme = window.localStorage.getItem("tj-theme");
+    if (theme === "dark" || theme === "light") document.documentElement.setAttribute("data-theme", theme);
+  } catch (e) { /* storage refused: Auto */ }
+})();
+
+/* The last data each page read, kept for this tab and this account only
+   (`tj-who`, written by the server), so a page paints at once with what it
+   showed last time instead of popping its blocks in one by one, then
+   refreshes. Kept on this device for 7 days at most; signing out, or the
+   sign-in page, empties it. */
+(function () {
+  var meta = document.querySelector('meta[name="tj-who"]');
+  var prefix = meta ? "tj:" + meta.getAttribute("content") + ":" : null;
+  var MAX_AGE = 7 * 24 * 3600 * 1000;
+  function store() { try { return window.localStorage; } catch (e) { return null; } }
+  function clear() {
+    var s = store();
+    if (!s) return;
+    try {
+      Object.keys(s).forEach(function (k) { if (k.indexOf("tj:") === 0) s.removeItem(k); });
+    } catch (e) { /* nothing to clear */ }
+  }
+  function get(key) {
+    var s = store();
+    if (!s || !prefix) return null;
+    try {
+      var raw = s.getItem(prefix + key);
+      if (!raw) return null;
+      var box = JSON.parse(raw);
+      if (!box || typeof box.at !== "number" || Date.now() - box.at > MAX_AGE) return null;
+      return box.v === undefined ? null : box.v;
+    } catch (e) { return null; }
+  }
+  function set(key, value) {
+    var s = store();
+    if (!s || !prefix) return;
+    try {
+      if (value === null) { s.removeItem(prefix + key); return; }
+      var raw = JSON.stringify({ at: Date.now(), v: value });
+      if (raw.length < 2000000) s.setItem(prefix + key, raw);
+    } catch (e) { /* full or refused: no cache, the page still works */ }
+  }
+  // Paints the cached copy at once (`fromCache` true), then the network's
+  // when it differs. Resolves with the fresh data, or rejects like fetch.
+  function fetchJSON(key, url, apply, options) {
+    var cached = get(key);
+    if (cached !== null) {
+      try { apply(cached, true); } catch (e) { /* a stale shape: the network's comes next */ }
+    }
+    return fetch(url, options || { headers: { Accept: "application/json" } })
+      .then(function (r) {
+        if (!r.ok) { var err = new Error("HTTP " + r.status); err.status = r.status; throw err; }
+        return r.json();
+      })
+      .then(function (fresh) {
+        if (cached === null || JSON.stringify(fresh) !== JSON.stringify(cached)) apply(fresh, false);
+        set(key, fresh);
+        return fresh;
+      });
+  }
+  window.TJCache = { get: get, set: set, clear: clear, fetchJSON: fetchJSON };
+  if (!prefix && !document.querySelector(".app-shell")) clear();   // sign-in pages
+  document.addEventListener("submit", function (e) {
+    var action = e.target && e.target.getAttribute && e.target.getAttribute("action");
+    if (action === "/board/logout") clear();
+  }, true);
+})();
 "use strict";
 
 /* The browser side of src/i18n: the same conventions as the Python module.

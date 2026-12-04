@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{Opportunities}} — {{My board}}</title>
-<link rel="manifest" href="/board/manifest.webmanifest"><link rel="icon" href="/board/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/board/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Job hunter">
+<link rel="manifest" href="/board/manifest.webmanifest"><link rel="icon" href="/board/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/board/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Tamis Jobs">
 <link rel="stylesheet" href="/board/design-system.css">
 <link rel="stylesheet" href="/board/opportunities.css">
 <script src="/board/i18n.js" defer></script>
@@ -20,7 +20,6 @@
     <header class="app-topbar">
       <button class="icon-button mobile-menu" data-menu-toggle type="button" aria-label="{{Open the navigation}}" aria-controls="app-sidebar" aria-expanded="false"><span data-icon="panel"></span></button>
       <div class="breadcrumb"><span class="breadcrumb-panel" data-icon="panel" aria-hidden="true"></span><span class="breadcrumb-section">{{My space}}</span><span data-icon="chevron-right"></span><strong>{{Opportunities}}</strong></div>
-      <div class="topbar-meta"><span class="workspace-badge">{{Prepare what comes next}}</span></div>
     </header>
     <main class="app-content" id="main-content">
       <div class="page-heading">
@@ -48,7 +47,7 @@
             <label for="search">{{Find an opportunity}}<input type="search" id="search" placeholder="{{Company, job or city}}"></label>
             <p class="muted" id="count" role="status"></p>
           </div>
-          <div id="targets">{{Loading…}}</div>
+          <div id="targets"><div class="skel-rows" aria-hidden="true"><span class="skel skel-row"></span><span class="skel skel-row"></span></div></div>
         </aside>
         <section id="detail" aria-label="{{Opportunity details}}" aria-live="polite"><div class="card opportunity-welcome"><span class="opportunity-welcome-icon" data-icon="sparkles"></span><h2>{{A next step to prepare}}</h2><p class="empty">{{Pick a favourite offer or a prospecting target to qualify it.}}</p></div></section>
       </div>

@@ -3,9 +3,9 @@
  <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width,initial-scale=1" name="viewport"/>
-  <meta content="#f7f7f7" name="theme-color"/>
+  <meta content="#f7f5f0" name="theme-color"/>
   <title>{{My expectations}} — {{My board}}</title>
-<link rel="manifest" href="/board/manifest.webmanifest"><link rel="icon" href="/board/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/board/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Job hunter">
+<link rel="manifest" href="/board/manifest.webmanifest"><link rel="icon" href="/board/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/board/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Tamis Jobs">
   <link href="/board/design-system.css" rel="stylesheet"/>
   <link href="/board/preferences.css" rel="stylesheet"/>
   <script src="/board/i18n.js" defer></script>
@@ -27,13 +27,9 @@
      </button>
      <div class="breadcrumb">
       <span aria-hidden="true" class="breadcrumb-panel" data-icon="panel"></span>
-      <span class="breadcrumb-section">{{Preparation}}</span>
+      <span class="breadcrumb-section">{{Settings}}</span>
       <span data-icon="chevron-right"></span>
       <strong>{{My expectations}}</strong>
-     </div>
-     <div class="topbar-meta">
-      <span class="read-at" id="status" role="status"></span>
-      <span class="workspace-badge">{{My profile}}</span>
      </div>
     </header>
     <main class="app-content" id="main-content">
@@ -41,6 +37,7 @@
       <div>
        <p class="eyebrow">{{MY EXPECTATIONS}}</p>
        <h1>{{Good leads start with what you want.}}</h1>
+       <p class="page-description"><a href="/board/start">{{Redo the getting-started questionnaire}}</a></p>
        <p class="page-description">{{Set the roles, places and conditions that matter to you.}}</p>
       </div>
       <div class="page-actions">
@@ -132,12 +129,12 @@
       <p class="muted essentials-status" id="ess-status" role="status"></p>
      </section>
      <nav aria-label="{{Expectation sections}}" class="preferences-tabs" role="tablist">
-      <button aria-controls="section-jobs" aria-selected="true" data-step="jobs" id="tab-jobs" role="tab" tabindex="0" type="button">{{Jobs & stack}}</button>
+      <button aria-controls="section-jobs" aria-selected="true" data-step="jobs" id="tab-jobs" role="tab" tabindex="0" type="button">{{Job & stack}}</button>
       <button aria-controls="section-profile" aria-selected="false" data-step="profile" id="tab-profile" role="tab" tabindex="-1" type="button">{{My profile}}</button>
-      <button aria-controls="section-places" aria-selected="false" data-step="places" id="tab-places" role="tab" tabindex="-1" type="button">{{Places & mobility}}</button>
-      <button aria-controls="section-terms" aria-selected="false" data-step="terms" id="tab-terms" role="tab" tabindex="-1" type="button">{{Contracts & conditions}}</button>
-      <button aria-controls="section-passions" aria-selected="false" data-step="passions" id="tab-passions" role="tab" tabindex="-1" type="button">{{Sectors & companies}}</button>
-      <button aria-controls="section-notify" aria-selected="false" data-step="notify" id="tab-notify" role="tab" tabindex="-1" type="button">{{Alerts}}</button>
+      <button aria-controls="section-places" aria-selected="false" data-step="places" id="tab-places" role="tab" tabindex="-1" type="button">{{Places}}</button>
+      <button aria-controls="section-terms" aria-selected="false" data-step="terms" id="tab-terms" role="tab" tabindex="-1" type="button">{{Contract & pay}}</button>
+      <button aria-controls="section-passions" aria-selected="false" data-step="passions" id="tab-passions" role="tab" tabindex="-1" type="button">{{What you like}}</button>
+      <button aria-controls="section-notify" aria-selected="false" data-step="notify" id="tab-notify" role="tab" tabindex="-1" type="button">{{Alerts & email}}</button>
      </nav>
      <div class="prefs-layout">
       <form class="prefs-form" id="prefs-form" novalidate="">
@@ -237,45 +234,7 @@
             </div>
            </div>
           </details>
-          <details class="sub">
-           <summary>{{Fine-tune role ranking}}</summary>
-           <div class="advanced-content">
-            <div class="grid">
-             <div class="field">
-              <label for="off-family">{{Penalty for a tolerated family}}</label>
-              <input data-field="off_family_penalty" data-kind="int" id="off-family" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="y7">{{Penalty: 7 to 8 years required}}</label>
-              <input data-field="years_required_penalty" data-key="at_least_7" data-kind="points" id="y7" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="y9">{{Penalty: 9 years or more required}}</label>
-              <input data-field="years_required_penalty" data-key="at_least_9" data-kind="points" id="y9" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="s-under">{{Penalty: job above your level}}</label>
-              <input data-field="seniority_penalty" data-key="under" data-kind="points" id="s-under" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="s-match">{{Penalty: job at your level}}</label>
-              <input data-field="seniority_penalty" data-key="match" data-kind="points" id="s-match" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="s-over">{{Penalty: job below your level}}</label>
-              <input data-field="seniority_penalty" data-key="over" data-kind="points" id="s-over" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="t-senior">{{Penalty: “Senior” title}}</label>
-              <input data-field="title_penalty" data-key="senior" data-kind="points" id="t-senior" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="level-penalty">{{Penalty: level you are not aiming for}}</label>
-              <input data-field="level_penalty" data-kind="int" id="level-penalty" max="100" min="0" step="1" type="number"/>
-             </div>
-            </div>
-           </div>
-          </details>
+          
          </div>
          <div class="card form-card">
           <div class="section-title">
@@ -466,50 +425,23 @@
            <p class="hint" id="remote-city-selection"></p>
           </div>
           <p class="hint">{{The suggested cities have known costs. The disposable income is compared with your current city and your monthly net pay.}}</p>
-          <details class="sub" id="work-mode-settings">
-           <summary>{{Fine-tune mobility ranking}}</summary>
-           <div class="advanced-content">
-            <p class="muted hint">{{Penalty by days on site per week, when the ad gives a number; otherwise, by the announced mode.}}</p>
-            <div class="grid">
-             <div class="field">
-              <label for="d0">{{0 days}}</label>
-              <input data-field="onsite_days_penalty" data-key="0" data-kind="points" id="d0" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="d1">{{1 day}}</label>
-              <input data-field="onsite_days_penalty" data-key="1" data-kind="points" id="d1" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="d2">{{2 days}}</label>
-              <input data-field="onsite_days_penalty" data-key="2" data-kind="points" id="d2" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="d3">{{3 days}}</label>
-              <input data-field="onsite_days_penalty" data-key="3" data-kind="points" id="d3" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="d4">{{4 days}}</label>
-              <input data-field="onsite_days_penalty" data-key="4" data-kind="points" id="d4" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="d5">{{5 days}}</label>
-              <input data-field="onsite_days_penalty" data-key="5" data-kind="points" id="d5" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="w-onsite">{{Penalty: on site}}</label>
-              <input data-field="work_mode_penalty" data-key="onsite" data-kind="points" id="w-onsite" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="w-hybrid">{{Penalty: hybrid}}</label>
-              <input data-field="work_mode_penalty" data-key="hybrid" data-kind="points" id="w-hybrid" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="w-remote">{{Penalty: fully remote}}</label>
-              <input data-field="work_mode_penalty" data-key="remote" data-kind="points" id="w-remote" max="100" min="0" step="1" type="number"/>
-             </div>
+          <div class="grid">
+           <div class="field">
+            <label for="home-search">{{Where you live · for the commute}}</label>
+            <input data-field="home_place" data-kind="text-null" id="home-place" type="hidden"/>
+            <div class="combo">
+             <input aria-autocomplete="list" aria-controls="home-search-results" aria-expanded="false" autocomplete="off" id="home-search" placeholder="{{Search for a city…}}" role="combobox" type="search"/>
+             <ul class="listbox" hidden="" id="home-search-results" role="listbox"></ul>
             </div>
+            <p class="hint" id="home-selection"></p>
            </div>
-          </details>
+           <div class="field">
+            <label for="commute-max">{{Longest commute, one way (minutes)}}</label>
+            <input data-field="commute_max_minutes" data-kind="int" id="commute-max" max="240" min="10" step="5" type="number"/>
+           </div>
+          </div>
+          <p class="hint">{{Once you say where you live, the place axis becomes your commute: estimated from the distance, weighed by the days on site. Your address never leaves this server.}}</p>
+          
          </div>
         </section>
         <section aria-labelledby="tab-terms" class="step" data-step-panel="terms" hidden="" id="section-terms" role="tabpanel">
@@ -549,57 +481,8 @@
            <input data-field="esn_ok_cdi" data-kind="bool" type="checkbox"/>
            <span>{{I accept IT consultancies for a permanent job}}</span>
           </label>
-          <details class="sub">
-           <summary>{{Paris and western France}}</summary>
-           <div class="advanced-content">
-            <p class="muted hint">{{Paris, permanent job: penalty by the employer's tier. It is cancelled when the offer has a strong passion link (60 or more) or two days on site at most.}}</p>
-            <div class="grid">
-             <div class="field">
-              <label for="p-s">{{Paris penalty: tier S}}</label>
-              <input data-field="paris_tier_ladder" data-key="S" data-kind="points" id="p-s" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="p-a">{{Paris penalty: tier A}}</label>
-              <input data-field="paris_tier_ladder" data-key="A" data-kind="points" id="p-a" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="p-b">{{Paris penalty: tier B}}</label>
-              <input data-field="paris_tier_ladder" data-key="B" data-kind="points" id="p-b" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="p-c">{{Paris penalty: tier C}}</label>
-              <input data-field="paris_tier_ladder" data-key="C" data-kind="points" id="p-c" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="ceiling-go">{{Guaranteed score: western France, tier S/A, data eng. (0 = none)}}</label>
-              <input data-field="grand_ouest_ceiling" data-kind="int" id="ceiling-go" max="100" min="0" step="1" type="number"/>
-             </div>
-            </div>
-           </div>
-          </details>
-          <details class="sub">
-           <summary>{{Prestige}}</summary>
-           <div class="advanced-content">
-            <div class="grid">
-             <div class="field">
-              <label for="t-s">{{Bonus: tier S}}</label>
-              <input data-field="tier_bonus" data-key="S" data-kind="points" id="t-s" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="t-a">{{Bonus: tier A}}</label>
-              <input data-field="tier_bonus" data-key="A" data-kind="points" id="t-a" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="t-b">{{Bonus: tier B}}</label>
-              <input data-field="tier_bonus" data-key="B" data-kind="points" id="t-b" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="t-c">{{Bonus: tier C}}</label>
-              <input data-field="tier_bonus" data-key="C" data-kind="points" id="t-c" max="100" min="0" step="1" type="number"/>
-             </div>
-            </div>
-           </div>
-          </details>
+          
+          
          </div>
          <div class="card form-card" id="freelance-conditions">
           <h2>{{For a freelance mission}}</h2>
@@ -624,29 +507,7 @@
            <span>{{I accept IT consultancies as a freelancer}}</span>
           </label>
           <p class="hint">{{A mission below these floors loses points; it is not set aside automatically.}}</p>
-          <details class="sub">
-           <summary>{{Fine-tune mission ranking}}</summary>
-           <div class="advanced-content">
-            <div class="grid">
-             <div class="field">
-              <label for="m-low">{{Penalty: day rate below the floor}}</label>
-              <input data-field="mission_terms" data-key="low_tjm_penalty" data-kind="points" id="m-low" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="m-short">{{Penalty: mission too short}}</label>
-              <input data-field="mission_terms" data-key="short_penalty" data-kind="points" id="m-short" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="m-unknown">{{Penalty: day rate not published}}</label>
-              <input data-field="mission_terms" data-key="unknown_tjm_penalty" data-kind="points" id="m-unknown" max="100" min="0" step="1" type="number"/>
-             </div>
-             <div class="field">
-              <label for="m-bonus">{{Bonus: mission within the terms}}</label>
-              <input data-field="mission_terms" data-key="on_terms_bonus" data-kind="points" id="m-bonus" max="100" min="0" step="1" type="number"/>
-             </div>
-            </div>
-           </div>
-          </details>
+          
          </div>
 
          <div class="card form-card">
@@ -682,7 +543,7 @@
             <small data-weight-out="money"></small>
            </label>
            <label class="importance">
-            <span>{{Housing}}</span>
+            <span>{{Commute & housing}}</span>
             <input data-importance="housing" max="5" min="0" step="1" type="range"/>
             <output data-importance-out="housing">
             </output>
@@ -775,6 +636,13 @@
            <input data-field="weekly_goal" data-kind="int" id="weekly-goal" max="50" min="0" step="1" type="number"/>
            <p class="hint">{{0 = no goal. Otherwise your workbench shows where you stand, and Friday's digest reminds you if you are short.}}</p>
           </div>
+          <label class="toggle">
+           <input data-field="weekly_recap" data-kind="bool" type="checkbox"/>
+           <span>
+            {{Sunday recap on Telegram}}
+            <small>{{Once a week, on Sunday: the nuggets of the week, the applications sent, the replies, and what is ahead.}}</small>
+           </span>
+          </label>
           <p class="hint" id="ceiling"></p>
           <details class="sub">
            <summary>{{Refine the promising offers}}</summary>
@@ -794,8 +662,166 @@
         </section>
 
         <details class="card advanced" id="advanced">
-         <summary>{{Advanced settings}} <span class="muted">{{· exact ranking weights}}</span></summary>
+         <summary>{{Advanced}} <span class="muted">{{· points, penalties and weights}}</span></summary>
          <div class="disclosure-body">
+          <p class="hint">{{The engine's figures. You do not need them: the other sections and your ratings set the essentials.}}</p>
+<details class="advanced-group">
+           <summary>{{Fine-tune role ranking}}</summary>
+           <div class="advanced-content">
+            <div class="grid">
+             <div class="field">
+              <label for="off-family">{{Penalty for a tolerated family}}</label>
+              <input data-field="off_family_penalty" data-kind="int" id="off-family" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="y7">{{Penalty: 7 to 8 years required}}</label>
+              <input data-field="years_required_penalty" data-key="at_least_7" data-kind="points" id="y7" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="y9">{{Penalty: 9 years or more required}}</label>
+              <input data-field="years_required_penalty" data-key="at_least_9" data-kind="points" id="y9" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="s-under">{{Penalty: job above your level}}</label>
+              <input data-field="seniority_penalty" data-key="under" data-kind="points" id="s-under" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="s-match">{{Penalty: job at your level}}</label>
+              <input data-field="seniority_penalty" data-key="match" data-kind="points" id="s-match" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="s-over">{{Penalty: job below your level}}</label>
+              <input data-field="seniority_penalty" data-key="over" data-kind="points" id="s-over" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="t-senior">{{Penalty: “Senior” title}}</label>
+              <input data-field="title_penalty" data-key="senior" data-kind="points" id="t-senior" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="level-penalty">{{Penalty: level you are not aiming for}}</label>
+              <input data-field="level_penalty" data-kind="int" id="level-penalty" max="100" min="0" step="1" type="number"/>
+             </div>
+            </div>
+           </div>
+          </details>
+<details class="advanced-group" id="work-mode-settings">
+           <summary>{{Fine-tune mobility ranking}}</summary>
+           <div class="advanced-content">
+            <p class="muted hint">{{Penalty by days on site per week, when the ad gives a number; otherwise, by the announced mode.}}</p>
+            <div class="grid">
+             <div class="field">
+              <label for="d0">{{0 days}}</label>
+              <input data-field="onsite_days_penalty" data-key="0" data-kind="points" id="d0" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="d1">{{1 day}}</label>
+              <input data-field="onsite_days_penalty" data-key="1" data-kind="points" id="d1" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="d2">{{2 days}}</label>
+              <input data-field="onsite_days_penalty" data-key="2" data-kind="points" id="d2" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="d3">{{3 days}}</label>
+              <input data-field="onsite_days_penalty" data-key="3" data-kind="points" id="d3" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="d4">{{4 days}}</label>
+              <input data-field="onsite_days_penalty" data-key="4" data-kind="points" id="d4" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="d5">{{5 days}}</label>
+              <input data-field="onsite_days_penalty" data-key="5" data-kind="points" id="d5" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="w-onsite">{{Penalty: on site}}</label>
+              <input data-field="work_mode_penalty" data-key="onsite" data-kind="points" id="w-onsite" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="w-hybrid">{{Penalty: hybrid}}</label>
+              <input data-field="work_mode_penalty" data-key="hybrid" data-kind="points" id="w-hybrid" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="w-remote">{{Penalty: fully remote}}</label>
+              <input data-field="work_mode_penalty" data-key="remote" data-kind="points" id="w-remote" max="100" min="0" step="1" type="number"/>
+             </div>
+            </div>
+           </div>
+          </details>
+<details class="advanced-group">
+           <summary>{{Paris and western France}}</summary>
+           <div class="advanced-content">
+            <p class="muted hint">{{Paris, permanent job: penalty by the employer's tier. It is cancelled when the offer has a strong passion link (60 or more) or two days on site at most.}}</p>
+            <div class="grid">
+             <div class="field">
+              <label for="p-s">{{Paris penalty: tier S}}</label>
+              <input data-field="paris_tier_ladder" data-key="S" data-kind="points" id="p-s" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="p-a">{{Paris penalty: tier A}}</label>
+              <input data-field="paris_tier_ladder" data-key="A" data-kind="points" id="p-a" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="p-b">{{Paris penalty: tier B}}</label>
+              <input data-field="paris_tier_ladder" data-key="B" data-kind="points" id="p-b" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="p-c">{{Paris penalty: tier C}}</label>
+              <input data-field="paris_tier_ladder" data-key="C" data-kind="points" id="p-c" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="ceiling-go">{{Guaranteed score: western France, tier S/A, data eng. (0 = none)}}</label>
+              <input data-field="grand_ouest_ceiling" data-kind="int" id="ceiling-go" max="100" min="0" step="1" type="number"/>
+             </div>
+            </div>
+           </div>
+          </details>
+<details class="advanced-group">
+           <summary>{{Prestige}}</summary>
+           <div class="advanced-content">
+            <div class="grid">
+             <div class="field">
+              <label for="t-s">{{Bonus: tier S}}</label>
+              <input data-field="tier_bonus" data-key="S" data-kind="points" id="t-s" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="t-a">{{Bonus: tier A}}</label>
+              <input data-field="tier_bonus" data-key="A" data-kind="points" id="t-a" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="t-b">{{Bonus: tier B}}</label>
+              <input data-field="tier_bonus" data-key="B" data-kind="points" id="t-b" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="t-c">{{Bonus: tier C}}</label>
+              <input data-field="tier_bonus" data-key="C" data-kind="points" id="t-c" max="100" min="0" step="1" type="number"/>
+             </div>
+            </div>
+           </div>
+          </details>
+<details class="advanced-group">
+           <summary>{{Fine-tune mission ranking}}</summary>
+           <div class="advanced-content">
+            <div class="grid">
+             <div class="field">
+              <label for="m-low">{{Penalty: day rate below the floor}}</label>
+              <input data-field="mission_terms" data-key="low_tjm_penalty" data-kind="points" id="m-low" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="m-short">{{Penalty: mission too short}}</label>
+              <input data-field="mission_terms" data-key="short_penalty" data-kind="points" id="m-short" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="m-unknown">{{Penalty: day rate not published}}</label>
+              <input data-field="mission_terms" data-key="unknown_tjm_penalty" data-kind="points" id="m-unknown" max="100" min="0" step="1" type="number"/>
+             </div>
+             <div class="field">
+              <label for="m-bonus">{{Bonus: mission within the terms}}</label>
+              <input data-field="mission_terms" data-key="on_terms_bonus" data-kind="points" id="m-bonus" max="100" min="0" step="1" type="number"/>
+             </div>
+            </div>
+           </div>
+          </details>
           <details class="advanced-group">
            <summary>{{Weights of the axes}}</summary>
            <div class="advanced-content">
@@ -817,7 +843,7 @@
               <input data-field="weights" data-key="money" data-kind="points" id="w-money" max="100" min="0" step="1" type="number"/>
              </div>
              <div class="field">
-              <label for="w-housing">{{Housing}}</label>
+              <label for="w-housing">{{Commute & housing}}</label>
               <input data-field="weights" data-key="housing" data-kind="points" id="w-housing" max="100" min="0" step="1" type="number"/>
              </div>
             </div>

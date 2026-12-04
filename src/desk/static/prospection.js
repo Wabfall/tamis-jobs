@@ -42,6 +42,7 @@ var emptyDetail = el.detail.innerHTML;
 // Same words as the offers board: "3 min ago", then the local clock time.
 var readAt = null;
 function paintReadAt() {
+  if (!el.readAt) return;
   var at = readAt ? new Date(readAt) : null;
   if (!at || isNaN(at)) { el.readAt.textContent = ""; return; }
   var minutes = Math.floor((Date.now() - at.getTime()) / 60000);

@@ -65,3 +65,31 @@ async def test_fetch_raises_named_error_on_404(mocker):
     )
     with pytest.raises(RuntimeError, match="doesnotexist"):
         await source.fetch()
+
+
+def _entry(location, offices):
+    return {"jobs": [{"absolute_url": "https://example.com/1", "title": "Data Analyst",
+                      "location": {"name": location},
+                      "offices": [{"name": name} for name in offices],
+                      "content": "", "first_published": "2026-11-20T10:00:00Z"}]}
+
+
+def test_a_work_mode_location_reads_the_country_from_the_offices():
+    """Cloudflare writes "Hybrid" and puts the cities in `offices`."""
+    job = GreenhouseSource("cloudflare", theme="data")._parse(
+        _entry("Hybrid", ["Paris, France", "London, United Kingdom"]))[0]
+    assert job.country == "FR"
+    assert job.location == "Paris, France; London, United Kingdom"
+
+
+def test_a_readable_location_ignores_the_offices():
+    job = GreenhouseSource("x", theme="data")._parse(
+        _entry("Lisbon, Portugal", ["Paris, France"]))[0]
+    assert job.country == "PT"
+    assert job.location == "Lisbon, Portugal"
+
+
+def test_offices_without_a_known_country_keep_the_location():
+    job = GreenhouseSource("x", theme="data")._parse(_entry("Hybrid", ["Remote"]))[0]
+    assert job.country is None
+    assert job.location == "Hybrid"

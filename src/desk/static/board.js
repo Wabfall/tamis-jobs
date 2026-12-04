@@ -22,7 +22,7 @@ var NOTES = [1, 2, 3, 4, 5];
 
 var AXES = [[t("Growth"), "score_growth"], [t("Passion"), "score_passion"],
             [t("Stack"), "score_stack"], [t("Pay"), "score_money"],
-            [t("Housing"), "score_housing"]];
+            [t("Commute & housing"), "score_housing"]];
 
 // The lines of "Why this score?", by the key `scorer.assemble_lines` gives.
 // An unknown key shows as is rather than vanishing: the points must still
@@ -47,7 +47,7 @@ var RECEIPT = {
   ceiling: t("Western France ceiling")
 };
 var AXIS_NAMES = { growth: t("Growth"), passion: t("Passion"), stack: t("Stack"),
-                   money: t("Pay"), housing: t("Housing") };
+                   money: t("Pay"), housing: t("Commute & housing") };
 
 // Below these widths the panel sits under the list (see board.css): it then
 // opens as a full-screen sheet, or touching an offer would show nothing.
@@ -63,8 +63,19 @@ var details = {};       // id -> detail, cached when opened
 // API: it is a state of the follow-up, not a property of the offer.
 var pendingMail = {};
 
+// The offers this reader means to apply to. Apart from the rating since
+// 2026-12-04: a 4 says the offer is good, this says "I am going for it".
+// It is what fills the Workbench.
+var shortlisted = {};
+
+// The offer whose duplicate the reader is pointing at in the list, while
+// they choose it. Null otherwise.
+var dupFrom = null;
+
 // The reminder date of each application, served apart for the same reason.
 var followUps = {};
+// id -> {sources: [...], reposted_at}: the same opening on other boards.
+var seenElsewhere = {};
 // Its rank (1 at J+7, 2 at J+14), the days since sending, whether it is due.
 var reminderInfo = {};
 // The interviews still ahead: [{job_id, at}], soonest first.
@@ -180,6 +191,13 @@ function lane(job) {
 // do not clip: an out-of-range value would overflow its bar.
 function pct(n) { return Math.max(0, Math.min(100, Number(n) || 0)); }
 
+// A nugget: what the sieve keeps first. The only use of gold on the page.
+var GOLD = 80;
+function isGold(job) { return job.score != null && job.score >= GOLD; }
+
+// The row that just got a 1 or a 2 asks why, in place, once.
+var askWhy = null;
+
 // The band of a rating. The 3 has its own word: it is neither a yes nor a
 // no, and filing it on one side would count it as a clear-cut case.
 function bandOf(n) { return n >= 4 ? "up" : n <= 2 ? "down" : "meh"; }
@@ -204,6 +222,7 @@ function readLabel(iso) {
 }
 
 function paintReadAt() {
+  if (!el.readAt) return;
   if (!readAt) { el.readAt.textContent = ""; return; }
   el.readAt.textContent = readLabel(readAt);
   el.readAt.title = new Date(readAt).toLocaleString(window.I18N.locale());
@@ -240,35 +259,71 @@ function load() {
   // other for the same state.
   if (loading) return Promise.resolve();
   loading = true;
-  return fetch(API + "/jobs", { headers: { Accept: "application/json" } })
-    .then(function (r) {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    })
-    .then(function (payload) {
-      jobs = payload.jobs;
-      kept = {};
-      byId = {};
-      jobs.forEach(function (j) { byId[j.id] = j; });
-      readAt = payload.read_at;
-      pendingMail = {};
-      (payload.pending_mail || []).forEach(function (id) {
-        pendingMail[id] = true;
+  var read;
+  if (firstLoad && window.TJCache) {
+    // The first paint replays the list this tab showed last; the network's
+    // follows, and repaints only if something changed.
+    firstLoad = false;
+    read = window.TJCache.fetchJSON("jobs", API + "/jobs", applyJobs);
+  } else {
+    read = fetch(API + "/jobs", { headers: { Accept: "application/json" } })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (payload) {
+        applyJobs(payload);
+        if (window.TJCache) window.TJCache.set("jobs", payload);
       });
-      followUps = payload.follow_ups || {};
-      reminderInfo = payload.reminders || {};
-      interviews = payload.interviews || [];
-      prefsSaved = payload.preferences_saved !== false;
-      paintRegions(payload.regions || []);
-      paintReadAt();
-      paint();
-    })
+  }
+  return read
     .catch(function (e) {
-      el.readAt.textContent = "";
+      if (el.readAt) el.readAt.textContent = "";
+      if (!lastPayload) el.rows.innerHTML = '<p class="empty">' + esc(t("The board could not read the database: {error}. Reload the page.", { error: e.message })) + "</p>";
       flash(t("The board could not read the database: {error}. Reload the page.", { error: e.message }));
     })
     .then(function () { loading = false; });
 }
+
+var firstLoad = true, lastPayload = null;
+function applyJobs(payload) {
+  lastPayload = payload;
+  jobs = payload.jobs;
+  kept = {};
+  byId = {};
+  jobs.forEach(function (j) { byId[j.id] = j; });
+  readAt = payload.read_at;
+  pendingMail = {};
+  (payload.pending_mail || []).forEach(function (id) {
+    pendingMail[id] = true;
+  });
+  shortlisted = {};
+  (payload.shortlist || []).forEach(function (id) {
+    shortlisted[id] = true;
+  });
+  followUps = payload.follow_ups || {};
+  roundsOf = payload.rounds || {};
+  seenElsewhere = payload.seen_elsewhere || {};
+  reminderInfo = payload.reminders || {};
+  interviews = payload.interviews || [];
+  prefsSaved = payload.preferences_saved !== false;
+  paintRegions(payload.regions || []);
+  paintReadAt();
+  paint();
+}
+
+// Leaving the page: what the reader changed here (ratings, "To apply",
+// offers set aside) goes into the copy the next page view starts from, or
+// that view would first show the old state and then jump.
+window.addEventListener("pagehide", function () {
+  if (!lastPayload || !window.TJCache) return;
+  var copy = {};
+  Object.keys(lastPayload).forEach(function (k) { copy[k] = lastPayload[k]; });
+  copy.jobs = jobs.filter(function (j) { return !goneNow[j.id]; });
+  copy.shortlist = Object.keys(shortlisted);
+  copy.rounds = roundsOf;
+  window.TJCache.set("jobs", copy);
+});
 
 // The Region options come with the list: the reader's zones, then the
 // countries outside them. A region that no longer holds any offer (or one
@@ -370,6 +425,7 @@ function setRating(id, n) {
   // 2 and 5 do not. The database applies the same rule; it is replayed here
   // so the display does not lie between the click and the response.
   var keep = band(job) === bandOf(n);
+  askWhy = n <= 2 ? id : (askWhy === id ? null : askWhy);
 
   send(id, function (j) {
     j.rating = n;
@@ -483,6 +539,8 @@ var SOURCE_WORDS = {
 var STAGES = { todo: t("To prepare"), sent: t("Sent, awaiting a reply"),
                talks: t("In talks"), offer: t("stage|Offers") };
 var STAGE_ORDER = ["todo", "sent", "talks", "offer"];
+// The statuses where rounds are worth showing.
+var TALKS = { interview: true, answered: true, offer: true };
 
 function stageOf(job) {
   switch (job.status) {
@@ -560,6 +618,7 @@ function waiting(job) {
 function select() {
   var q = state.q.trim().toLowerCase();
   return jobs.filter(function (j) {
+    if (goneNow[j.id]) return false;
     var st = stateOf(j);
 
     if (waiting(j)) {
@@ -576,15 +635,15 @@ function select() {
       // Kept on screen: the state filter, which it has just left, does not
       // apply to it. The other filters still do.
     } else if (state.mode === "etabli") {
-      // The pipeline: what is left to prepare (rated at least 3, or a file
-      // already written), then every application still alive. The 3 is there
-      // because one may still decide to take it; the earlier "yes" verdicts
-      // are there too, they have no rating. The exits leave it.
+      // The pipeline: what the reader said they will apply to ("To apply",
+      // or 👍 on Telegram), or a file already written, then every
+      // application still alive. Not the rating: it judges the offer, it
+      // does not decide (2026-12-04). The exits leave it.
       var b = band(j);
       if (EXITS.indexOf(j.status) >= 0) return false;
       // An offer added by hand is a lead its author chose: it stays until
       // rated down or closed, rating or not (« Add an offer », Telegram).
-      if (!applied(j) && j.status !== "prepared" && b !== "up" && b !== "meh" &&
+      if (!applied(j) && j.status !== "prepared" && !shortlisted[j.id] &&
           !(j.source === "manual" && b !== "down")) return false;
     } else if (state.filter === "gaps") {
       if (!gapOf(j)) return false;
@@ -746,6 +805,23 @@ function paintNotices() {
 
 function chipsFor(job) {
   var out = [];
+  if (isGold(job)) out.push('<span class="chip gold">' + esc(t("nugget")) + "</span>");
+  // Not seen at its source for days while the collection runs: probably
+  // filled. Said on the offers one follows (rated well or in progress).
+  var unseen = job.last_seen ? Math.floor((Date.now() - new Date(job.last_seen + "T12:00:00").getTime()) / 864e5) : 0;
+  if (unseen >= 4 && (job.status || (job.rating || 0) >= 4)) {
+    out.push('<span class="chip warn" title="' + esc(t("Not seen at its source for {n} days: probably filled.", { n: unseen })) + '">' +
+      esc(t("withdrawn from its source?")) + "</span>");
+  }
+  var twins = seenElsewhere[job.id];
+  if (twins && twins.sources.length) {
+    out.push('<span class="chip" title="' + esc(twins.sources.concat([job.source]).join(", ")) + '">' +
+      esc(t("seen on {n} sites", { n: twins.sources.length + 1 })) + "</span>");
+  }
+  if (twins && twins.reposted_at) {
+    out.push('<span class="chip" title="' + esc(t("Put back online: your rating and notes stay.")) + '">' +
+      esc(t("reposted {date}", { date: shortDate(twins.reposted_at.slice(0, 10)) })) + "</span>");
+  }
   if (waiting(job)) {
     // Neither `warn` nor `lane`: those chips describe the offer and say to
     // beware of it ("100 % on site", "too senior"). This one asks for an
@@ -802,12 +878,13 @@ function rowHTML(job) {
     : "";
 
   return '<div class="row' + (state.sel === job.id ? " on" : "") +
-    (busy[job.id] ? " busy" : "") + '" data-row="' + esc(job.id) +
+    (busy[job.id] ? " busy" : "") + (dupFrom === job.id ? " dup-from" : "") +
+    '" data-row="' + esc(job.id) +
     '" data-v="' + (band(job) || "") + '" data-post="' + (sent ? "1" : "0") +
     '" style="--lane:' + lane(job) + '">' +
     '<button type="button" class="pick" data-pick="' + esc(job.id) + '">' +
-    '<span class="sc">' + (job.score == null ? "—" : job.score) +
-    '<i><b style="width:' + pct(job.score) + '%"></b></i></span>' +
+    '<span class="sc' + (isGold(job) ? " gold" : "") + (job.score == null ? " none" : "") + '">' +
+    (job.score == null ? "—" : job.score) + "</span>" +
     '<span><span class="ti">' + esc(job.title || t("Untitled")) + "</span>" +
     '<span class="me"><span class="co">' + esc(job.company || t("unknown company")) +
     "</span>" + (job.location ? " · " + esc(job.location) : "") +
@@ -815,9 +892,93 @@ function rowHTML(job) {
     (job.contract === "contractor" && job.duration_months
       ? " · " + esc(tn(job.duration_months, "{n} month", "{n} months")) : "") +
     " · " + esc(ageLabel(job)) + "</span>" + chipsFor(job) + "</span></button>" +
-    '<span class="vd"><span class="rate">' + notes + "</span>" + earlier +
+    '<span class="vd"><span class="rate" role="group" aria-label="' + esc(t("My rating of the offer")) + '">' +
+    notes + "</span>" + earlier +
+    '<span class="acts">' + aimButton(job, "aim") +
     '<button type="button" class="post" data-post-btn="' + esc(job.id) +
-    '" aria-pressed="' + sent + '">' + esc(t("Applied")) + '</button></span></div>';
+    '" aria-pressed="' + sent + '">' + esc(t("Applied")) + "</button></span></span>" + askWhyHTML(job) + "</div>";
+}
+
+// "To apply": the decision, apart from the rating.
+function aimButton(job, cls) {
+  var on = shortlisted[job.id] === true;
+  return '<button type="button" class="' + cls + '" data-aim="' + esc(job.id) +
+    '" aria-pressed="' + on + '" title="' +
+    esc(t("Puts the offer in the Workbench. The rating stays your opinion of the offer.")) + '">' +
+    esc(on ? t("★ To apply") : t("☆ To apply")) + "</button>";
+}
+
+// What the reader can say of the ad itself: it is gone, or it is another
+// one published twice. Both act for every reader.
+function offerToolsHTML(job) {
+  var id = esc(job.id);
+  return '<div class="offer-tools" role="group" aria-label="' + esc(t("This ad")) + '"><div class="actions">' +
+    (job.url ? '<a class="button primary" href="' + safeHref(job.url) +
+      '" target="_blank" rel="noopener noreferrer">' + esc(t("Open the ad ↗")) + "</a>" : "") +
+    aimButton(job, "button") +
+    '<button type="button" data-closed="' + id + '">' + esc(t("Expired, remove it")) + "</button>" +
+    '<button type="button" data-dup="' + id + '">' + esc(t("Duplicate of another offer…")) + "</button></div></div>";
+}
+
+// Asked right after a 1 or a 2: the reasons are the best signal the sieve
+// learns from, and buried in the panel they were rarely given.
+function askWhyHTML(job) {
+  if (askWhy !== job.id || job.rating == null || job.rating > 2) return "";
+  var chosen = job.reasons || [];
+  return '<div class="ask-why" role="group" aria-label="' + esc(t("Why this rating?")) + '">' +
+    '<span class="muted">' + esc(t("Rated {n}. Why?", { n: job.rating })) + "</span>" +
+    REASONS.map(function (r) {
+      return '<button type="button" data-why="' + r[0] + '" data-id="' + esc(job.id) +
+        '" aria-pressed="' + (chosen.indexOf(r[0]) >= 0) + '">' + esc(r[1]) + "</button>";
+    }).join("") +
+    '<button type="button" class="ask-skip" data-why-skip>' + esc(t(chosen.length ? "Done" : "Skip")) + "</button></div>";
+}
+
+// The panel's three tabs. The workbench opens on the application, the
+// triage on the offer; a tab chosen stays chosen from one offer to the next.
+var panelTab = null;
+var TABS = [["offer", t("The offer")], ["app", t("Application")], ["prep", t("Prepare")]];
+function currentTab() { return panelTab || (state.mode === "etabli" ? "app" : "offer"); }
+
+// What the Prepare tab shows, read from the opportunity workspace once per
+// offer: null while loading, false when the offer has no preparation.
+var prepData = {};
+function loadPrep(id) {
+  if (prepData[id] !== undefined) return;
+  prepData[id] = null;
+  fetch("/board/api/opportunities/job/" + encodeURIComponent(id), { headers: { Accept: "application/json" } })
+    .then(function (r) { return r.ok ? r.json() : false; })
+    .catch(function () { return false; })
+    .then(function (d) { prepData[id] = d; if (state.sel === id) paint(); });
+}
+
+function prepHTML(job) {
+  var d = prepData[job.id];
+  if (d === undefined) { loadPrep(job.id); d = null; }
+  if (d === null) return skelLines(3);
+  var full = "/board/opportunities?kind=job&id=" + encodeURIComponent(job.id);
+  if (d === false) {
+    return '<p class="hint">' + esc(t("Rate this offer 4 or 5 to prepare it: questions to ask, proofs to show, what to watch.")) + "</p>";
+  }
+  var list = function (items) { return "<ul>" + items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; };
+  var iv = interviewOf(job.id);
+  var f = d.fit || {};
+  return '<div class="prep">' +
+    (iv ? '<div class="prep-next"><h3>' + esc(t("The next meeting")) + '</h3><p class="num">' + esc(whenLabel(iv.at)) + "</p>" +
+      (iv.place ? '<p class="hint">' + esc(iv.place) + "</p>" : "") +
+      '<p class="quick"><a class="go ghost" href="/board/api/jobs/' + encodeURIComponent(job.id) + '/interview.ics">' + esc(t("Add to my calendar")) + "</a></p></div>" : "") +
+    (d.preparation && d.preparation.pitch ? "<div><h3>" + esc(t("Positioning")) + "</h3><p>" + esc(d.preparation.pitch) + "</p></div>" : "") +
+    ((f.missing_skills || []).length ? "<div><h3>" + esc(t("To qualify")) + '</h3><span class="chips">' +
+      f.missing_skills.map(function (x) { return '<span class="chip warn">' + esc(x) + "</span>"; }).join("") + "</span></div>" : "") +
+    ((d.proofs || []).length ? "<div><h3>" + esc(t("Two proofs to open the discussion")) + "</h3>" +
+      d.proofs.slice(0, 2).map(function (p) {
+        return '<div class="prep-proof"><strong>' + esc(p.titre) + "</strong>" + (p.resultat ? "<span>" + esc(p.resultat) + "</span>" : "") + "</div>";
+      }).join("") + "</div>" : "") +
+    ((d.unknowns || []).length ? "<div><h3>" + esc(t("Questions for the next conversation")) + "</h3>" + list(d.unknowns) + "</div>" : "") +
+    ((f.risks || []).length ? "<div><h3>" + esc(t("Reservations from the ad's analysis")) + "</h3>" + list(f.risks) + "</div>" : "") +
+    '<p class="quick"><a class="go" href="/board/api/opportunities/job/' + encodeURIComponent(job.id) + '/preparation.md">' + esc(t("Download the interview preparation")) + "</a>" +
+    '<a class="go ghost" href="' + full + '">' + esc(t("The full preparation notebook →")) + "</a></p>" +
+    "</div>";
 }
 
 function panelHTML(job, detail) {
@@ -884,27 +1045,30 @@ function panelHTML(job, detail) {
     notes.push(block);
   }
 
+  var tab = currentTab();
+  var tabs = '<div class="tabs" role="tablist" aria-label="' + esc(t("Offer details")) + '">' + TABS.map(function (x) {
+    return '<button type="button" role="tab" data-tab="' + x[0] + '" aria-selected="' + (tab === x[0]) + '">' + esc(x[1]) + "</button>";
+  }).join("") + "</div>";
+  var body;
+  if (tab === "app") body = applicationHTML(job);
+  else if (tab === "prep") body = prepHTML(job);
+  else body = '<p class="sum">' + (detail ? esc(detail.summary || t("No summary.")) : skelLines(3)) + "</p>" +
+    '<div class="axes"><h3>' + esc(t("The five axes of the score")) + "</h3>" + axes + "</div>" +
+    '<div class="notes">' + notes.join("") + "</div>" +
+    '<a class="go ghost" href="' + safeHref(job.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t("Open the ad on {source} ↗", { source: job.source })) + "</a>";
   return '<button type="button" class="sheet-close" data-close>' + esc(t("← Back to the list")) + "</button>" +
     "<h2>" + (job.company
       ? '<a class="co-link" data-feature="company_sheet" href="/board/company?name=' + encodeURIComponent(job.company) + '" title="' +
         esc(t("Everything about {company}", { company: job.company })) + '">' + esc(job.company) + "</a>"
       : "") + " — " + esc(job.title || "") + "</h2>" +
+    followHTML(job) +
     '<p class="sub">' + esc(job.location || t("location not published")) +
     (job.tier && job.tier !== "C" ? " · " + esc(t("tier {tier}", { tier: job.tier })) : "") +
     " · " + esc(job.contract === "contractor" ? t("mission") : t("Permanent")) +
     " · " + esc(payLabel(job)) + " · " + esc(ageLabel(job)) + "</p>" +
-    // The ad within reach without scrolling the panel down (2026-11-29).
-    (job.url ? '<p class="quick"><a class="go" href="' + safeHref(job.url) +
-      '" target="_blank" rel="noopener noreferrer">' + esc(t("Open the ad ↗")) + "</a></p>" : "") +
-    '<p class="sum">' + esc(detail ? (detail.summary || t("No summary."))
-                                   : t("Loading…")) + "</p>" +
-    '<div class="axes"><h3>' + esc(t("The five axes of the score")) + "</h3>" + axes + "</div>" +
-    '<div class="notes">' + notes.join("") + "</div>" +
-    applicationHTML(job) +
-    '<p><a class="go" href="/board/opportunities?kind=job&id=' +
-    encodeURIComponent(job.id) + '">' + esc(t("Qualify and prepare an interview →")) + "</a></p>" +
-    '<a class="go" href="' + safeHref(job.url) +
-    '" target="_blank" rel="noopener noreferrer">' + esc(t("Open the ad on {source} ↗", { source: job.source })) + "</a>";
+    // The ad and what to do with it, within reach without scrolling.
+    offerToolsHTML(job) +
+    tabs + body;
 }
 
 /* ---------- the application ---------- */
@@ -912,7 +1076,7 @@ function panelHTML(job, detail) {
 function applicationHTML(job) {
   var info = appInfo[job.id];
   var head = '<div class="app"><h3>' + esc(t("Application")) + "</h3>";
-  if (!info) return head + '<p class="hint">' + esc(t("Loading…")) + "</p></div>";
+  if (!info) return head + skelLines(2) + "</div>";
   var app = info.application;
   var current = app ? app.status : null;
   var id = esc(job.id);
@@ -929,6 +1093,7 @@ function applicationHTML(job) {
       (waitingReply && app.follow_ups_done < 2
         ? '<button type="button" data-followed="' + id + '">' + esc(t("I followed up")) + "</button>" : "") +
       (waitingReply ? '<p class="hint">' + esc(reminderLine(app)) + "</p>" : "") + "</div>" +
+      (TALKS[current] || (roundsOf[job.id] || []).length ? roundsHTML(job.id) : "") +
       interviewHTML(job.id, app)
     : "";
 
@@ -940,8 +1105,16 @@ function applicationHTML(job) {
       }).join("") + "</ol>"
     : "";
 
+  // The file as it went, one copy per sending day (kept when the status
+  // moves to "sent").
+  var sentCopies = (info.sent || []).length
+    ? '<div class="sent-copies"><h3>' + esc(t("What you sent")) + "</h3>" + info.sent.map(function (c) {
+        return '<a class="go ghost" href="/board/api/jobs/' + encodeURIComponent(job.id) + "/sent/" + esc(c.day) + '">' +
+          esc(t("Application file sent on {date}", { date: shortDate(c.day) })) + "</a>";
+      }).join("") + "</div>"
+    : "";
   return head + '<div class="why steps" role="group" aria-label="' + esc(t("Status")) + '">' +
-    steps + "</div>" + follow + history + dossierHTML(job, info, current) + "</div>";
+    steps + "</div>" + follow + sentCopies + history + dossierHTML(job, info, current) + "</div>";
 }
 
 // Where the reminders stand, in one sentence.
@@ -1102,14 +1275,14 @@ function answer(r) {
   });
 }
 
-function moveApplication(id, status) {
+function moveApplication(id, status, dragged) {
   var job = byId[id];
   if (!job) return;
   var info = appInfo[id];
   var current = info && info.application ? info.application.status : job.status;
   if (current === status) return;
   var force = isBackward(current, status);
-  if (force && !window.confirm(t("Move this application back to “{status}”? It is a correction: the history keeps both.",
+  if (force && !dragged && !window.confirm(t("Move this application back to “{status}”? It is a correction: the history keeps both.",
                                  { status: STATUS_WORDS[status] }))) return;
   send(id, function (j) { j.status = status; },
     function () {
@@ -1224,27 +1397,183 @@ function filtered() {
 function emptyMessage() {
   if (!jobs.length) return t("No offers yet: the next collection will bring the first ones.");
   if (filtered()) return t("Nothing with these filters.");
-  if (state.mode === "etabli") return t("Nothing in the workbench: switch to Sorting and say yes to something.");
+  if (state.mode === "etabli") return t("Nothing in the workbench: in Sorting, press “To apply” on an offer you are going for.");
   if (state.filter === "todo") return t("All judged: new offers arrive with the next collection.");
   if (state.filter === "gaps") return t("No gap left: your ratings and the score agree.");
   return t("No offer in this state yet.");
 }
 
 // The workbench reads as the pipeline: a heading each time the stage changes.
+// The workbench as columns, one per stage: where each application stands
+// reads at a glance, as on a wall of cards.
 function withStages(rows) {
-  var out = [], last = null;
-  rows.forEach(function (job) {
-    var stage = stageOf(job);
-    if (stage !== last) {
-      out.push('<h3 class="stage">' + esc(STAGES[stage]) + "</h3>");
-      last = stage;
+  return STAGE_ORDER.map(function (stage) {
+    var inStage = rows.filter(function (job) { return stageOf(job) === stage; });
+    return '<section class="stage-col" data-stage="' + stage + '" aria-label="' + esc(STAGES[stage]) + '"><h3 class="lane-head">' + esc(STAGES[stage]) +
+      '<span class="num">' + inStage.length + "</span></h3>" +
+      (inStage.length ? inStage.map(tileHTML).join("") : '<p class="lane-empty">' + esc(t("Nothing here yet.")) + "</p>") +
+      "</section>";
+  }).join("") +
+    // Shown while a card is dragged: the two ways out.
+    '<div class="stage-exits" aria-hidden="true"><div class="stage-exit" data-stage="rejected">' + esc(STATUS_WORDS.rejected) +
+    '</div><div class="stage-exit" data-stage="withdrawn">' + esc(STATUS_WORDS.withdrawn) + "</div></div>";
+}
+
+function tileHTML(job) {
+  return '<div class="tile' + (state.sel === job.id ? " on" : "") + (busy[job.id] ? " busy" : "") +
+    '" data-row="' + esc(job.id) + '" draggable="true" style="--lane:' + lane(job) + '">' +
+    '<button type="button" class="pick" data-pick="' + esc(job.id) + '">' +
+    '<span class="tile-top"><span class="ti">' + esc(job.title || t("Untitled")) + "</span>" +
+    '<span class="sc sm' + (isGold(job) ? " gold" : "") + (job.score == null ? " none" : "") + '">' + (job.score == null ? "—" : job.score) + "</span></span>" +
+    '<span class="me"><span class="co">' + esc(job.company || t("unknown company")) + "</span>" +
+    (job.location ? " · " + esc(job.location) : "") + "</span>" + roundLine(job) + chipsFor(job) + "</button></div>";
+}
+
+/* ---------- interview rounds (2026-12-04) ----------
+
+   Each application in talks keeps its own process: a first call, a
+   technical interview, a case study… edited in the "Application" tab, and
+   added by an invitation read in the mailbox. */
+var roundsOf = {};
+var ROUND_WORDS = {
+  hr: t("First call (HR)"), manager: t("Manager interview"), technical: t("Technical interview"),
+  "case": t("Test / case study"), team: t("Team"), "final": t("Final interview"), interview: t("Interview")
+};
+var ROUND_PRESETS = ["hr", "manager", "technical", "case", "team", "final"];
+function roundLabel(r) { return r.kind === "custom" ? r.label : (r.label || ROUND_WORDS[r.kind] || t("Interview")); }
+function roundLine(job) {
+  var list = roundsOf[job.id] || [];
+  if (!list.length) return "";
+  var at = 0;
+  while (at < list.length - 1 && list[at].done) at++;
+  var r = list[at], done = list.filter(function (x) { return x.done; }).length;
+  return '<span class="round-line"><span class="round-dots" aria-hidden="true">' + list.map(function (x, i) {
+      return '<i class="' + (x.done ? "done" : i === at ? "now" : "") + '"></i>';
+    }).join("") + "</span>" + esc(roundLabel(r)) + (r.at ? " · " + esc(shortDate(r.at)) : "") +
+    '<span class="sr-only"> — ' + esc(t("{done} of {count} rounds done", { done: done, count: list.length })) + "</span></span>";
+}
+function roundsHTML(id) {
+  var list = roundsOf[id] || [];
+  var items = list.map(function (r, i) {
+    return '<li class="round' + (r.done ? " done" : "") + '">' +
+      '<button type="button" class="round-check" data-round-done="' + i + '" data-id="' + esc(id) + '" aria-pressed="' + !!r.done + '" title="' + esc(t("Done")) + '">✓</button>' +
+      '<span class="round-name">' + esc(roundLabel(r)) + (r.source === "mail" ? ' <small class="muted">' + esc(t("from an email")) + "</small>" : "") + "</span>" +
+      '<input type="datetime-local" data-round-at="' + i + '" data-id="' + esc(id) + '" value="' + esc(localInput(r.at)) + '" aria-label="' + esc(t("Date and time")) + '">' +
+      '<button type="button" class="round-del" data-round-del="' + i + '" data-id="' + esc(id) + '" aria-label="' + esc(t("Remove")) + '">×</button></li>';
+  }).join("");
+  return '<div class="rounds"><h3>' + esc(t("The process")) + "</h3>" +
+    (items ? '<ol class="round-list">' + items + "</ol>"
+           : '<p class="hint">' + esc(t("Add the steps as they come: an invitation read in your mailbox adds them by itself.")) + "</p>") +
+    '<div class="round-add">' + ROUND_PRESETS.map(function (k) {
+      return '<button type="button" class="chip-btn" data-round-add="' + k + '" data-id="' + esc(id) + '">+ ' + esc(ROUND_WORDS[k]) + "</button>";
+    }).join("") +
+    '<span class="round-custom"><input type="text" maxlength="60" data-round-custom="' + esc(id) + '" placeholder="' + esc(t("Another step…")) + '">' +
+    '<button type="button" class="chip-btn" data-round-add="custom" data-id="' + esc(id) + '">' + esc(t("Add")) + "</button></span></div></div>";
+}
+function saveRounds(id, list) {
+  var before = roundsOf[id];
+  roundsOf[id] = list;
+  paint();
+  post("/jobs/" + encodeURIComponent(id) + "/rounds", { rounds: list })
+    .then(answer)
+    .then(function (d) {
+      roundsOf[id] = d.rounds;
+      interviews = interviews.filter(function (i) { return i.job_id !== id; });
+      if (d.interview_at) {
+        interviews.push({ job_id: id, at: d.interview_at });
+        interviews.sort(function (a, b) { return a.at < b.at ? -1 : 1; });
+      }
+      if (appInfo[id] && appInfo[id].application && d.interview_at !== undefined && list.some(function (r) { return r.at; })) {
+        appInfo[id].application.interview_at = d.interview_at;
+      }
+    })
+    .catch(function (e) {
+      roundsOf[id] = before;
+      flash(t("The process was not saved ({error}).", { error: e.message }));
+    })
+    .then(paint);
+}
+function roundAction(b) {
+  var id = b.getAttribute("data-id"), list = (roundsOf[id] || []).map(function (r) { return Object.assign({}, r); });
+  if (b.hasAttribute("data-round-add")) {
+    var kind = b.getAttribute("data-round-add"), label = "";
+    if (kind === "custom") {
+      var input = el.panel.querySelector('[data-round-custom="' + CSS.escape(id) + '"]');
+      label = input ? input.value.trim() : "";
+      if (!label) { if (input) input.focus(); return; }
     }
-    out.push(rowHTML(job));
-  });
-  return out.join("");
+    list.push({ kind: kind, label: label, at: null, done: false, source: "web" });
+  } else if (b.hasAttribute("data-round-done")) {
+    var i = Number(b.getAttribute("data-round-done"));
+    list[i].done = !list[i].done;
+  } else if (b.hasAttribute("data-round-del")) {
+    list.splice(Number(b.getAttribute("data-round-del")), 1);
+  } else return false;
+  saveRounds(id, list);
+  return true;
+}
+document.addEventListener("change", function (e) {
+  var input = e.target.closest && e.target.closest("[data-round-at]");
+  if (!input) return;
+  var id = input.getAttribute("data-id"), list = (roundsOf[id] || []).map(function (r) { return Object.assign({}, r); });
+  var i = Number(input.getAttribute("data-round-at"));
+  if (!list[i]) return;
+  var parsed = input.value ? new Date(input.value) : null;
+  list[i].at = parsed && !isNaN(parsed) ? parsed.toISOString() : null;
+  saveRounds(id, list);
+});
+
+/* ---------- drag a card to another column ---------- */
+var STAGE_STATUS = { todo: "prepared", sent: "sent", talks: "interview", offer: "offer",
+                     rejected: "rejected", withdrawn: "withdrawn" };
+var dragged = null;
+el.rows.addEventListener("dragstart", function (e) {
+  var tile = e.target.closest && e.target.closest(".tile[data-row]");
+  if (!tile) return;
+  dragged = tile.getAttribute("data-row");
+  e.dataTransfer.effectAllowed = "move";
+  try { e.dataTransfer.setData("text/plain", dragged); } catch (err) { /* old browsers */ }
+  document.body.classList.add("dragging");
+  tile.classList.add("lifted");
+});
+function endDrag() {
+  dragged = null;
+  document.body.classList.remove("dragging");
+  el.rows.querySelectorAll(".lifted, .drop-on").forEach(function (n) { n.classList.remove("lifted", "drop-on"); });
+}
+el.rows.addEventListener("dragend", endDrag);
+el.rows.addEventListener("dragover", function (e) {
+  var zone = dragged && e.target.closest && e.target.closest("[data-stage]");
+  if (!zone) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = "move";
+  el.rows.querySelectorAll(".drop-on").forEach(function (n) { if (n !== zone) n.classList.remove("drop-on"); });
+  zone.classList.add("drop-on");
+});
+el.rows.addEventListener("drop", function (e) {
+  var zone = dragged && e.target.closest && e.target.closest("[data-stage]");
+  if (!zone) return;
+  e.preventDefault();
+  var id = dragged, stage = zone.getAttribute("data-stage"), job = byId[id];
+  endDrag();
+  if (!job || (STAGE_ORDER.indexOf(stage) >= 0 && stageOf(job) === stage)) return;
+  // A drag is a deliberate gesture: moving back needs no extra question.
+  moveApplication(id, STAGE_STATUS[stage], true);
+});
+
+// The shape of a text not read yet: a few grey lines, no "Loading…".
+function skelLines(n) {
+  var widths = ["92%", "78%", "85%", "60%"], out = "";
+  for (var i = 0; i < n; i++) out += '<span class="skel skel-line" aria-hidden="true" style="width:' + widths[i % widths.length] + '"></span>';
+  return out;
 }
 
 function paint() {
+  // Before the first list (cached or not), the placeholders stay: an
+  // "no offers yet" here would show for a split second, then jump.
+  if (!lastPayload) return;
+  el.rows.removeAttribute("aria-busy");
+  document.body.classList.toggle("has-sel", !!state.sel);
   paintCounts();
   paintNotices();
   paintFiltersToggle();
@@ -1258,10 +1587,12 @@ function paint() {
   if (setup) setup.hidden = prefsSaved;
 
   if (!rows.length) {
+    el.rows.classList.remove("pipeline");
     el.rows.innerHTML = '<p class="empty">' + esc(emptyMessage()) + "</p>" +
       (filtered() ? '<button type="button" class="more" data-reset>' + esc(t("Clear the filters")) + "</button>" : "");
   } else {
     el.rows.innerHTML = state.mode === "etabli" ? withStages(shown) : shown.map(rowHTML).join("");
+    el.rows.classList.toggle("pipeline", state.mode === "etabli");
   }
 
   el.tally.innerHTML = esc(tn(rows.length, "{count} ad", "{count} ads", { count: "\u0000" }))
@@ -1269,9 +1600,12 @@ function paint() {
     (shown.length < rows.length ? " — " + esc(t("{count} shown", { count: nf(shown.length) })) : "");
   el.hint.innerHTML = rows.length
     ? "<kbd>J</kbd> <kbd>K</kbd> " + esc(t("move")) + " · <kbd>1</kbd>…<kbd>5</kbd> " + esc(t("rate")) + " · " +
+      "<kbd>S</kbd> " + esc(t("to apply")) + " · " +
       "<kbd>P</kbd> " + esc(t("applied")) + " · <kbd>O</kbd> " + esc(t("open the ad")) + " · " +
       "<kbd>U</kbd> " + esc(t("undo")) + " · <kbd>?</kbd> " + esc(t("all keys"))
     : "";
+
+  paintCuts(rows.length);
 
   var swipeHelp = document.getElementById("swipe-help");
   if (swipeHelp) swipeHelp.hidden = !rows.length || state.mode === "etabli";
@@ -1303,6 +1637,118 @@ function paint() {
   }
 }
 var panelShown = null;
+
+/* ---------- a followed company ----------
+
+   One star on the company: its offers come up (liked, +10; favourite,
+   +20), its new offers are worth an alert whatever their score, and it can
+   become a prospecting target. It writes into the lists that already exist
+   (`companies_liked`, `companies_watch`, the prospecting accounts). */
+var followDoc = null, followTargets = null, followOpen = false, followBusy = false, followAsked = false;
+function followKey(map, company) {
+  var name = (company || "").toLowerCase();
+  return Object.keys(map).filter(function (k) { return k && (name === k || name.indexOf(k + " ") === 0); })[0];
+}
+function loadFollow(again) {
+  // Once per page (or after a failed save): a server without these routes
+  // must not be asked again at every repaint.
+  if (followDoc || followBusy || (followAsked && !again)) return;
+  followAsked = true;
+  followBusy = true;
+  Promise.all([
+    fetch("/board/api/preferences", { headers: { Accept: "application/json" } }).then(function (r) { return r.ok ? r.json() : null; }),
+    fetch("/board/api/outreach/accounts", { headers: { Accept: "application/json" } }).then(function (r) { return r.ok ? r.json() : null; })
+  ]).then(function (got) {
+    followDoc = got[0] && got[0].preferences;
+    var accounts = got[1] && (got[1].accounts || got[1]);
+    followTargets = Array.isArray(accounts) ? accounts.map(function (a) { return (a.name || "").toLowerCase(); }) : [];
+    followBusy = false;
+    paint();
+  }).catch(function () { followBusy = false; });
+}
+function followState(company) {
+  if (!followDoc) return null;
+  var liked = followKey(followDoc.companies_liked || {}, company);
+  var watch = followKey((followDoc.companies_watch || []).reduce(function (m, k) { m[k] = 1; return m; }, {}), company);
+  return { liked: liked, points: liked ? followDoc.companies_liked[liked] : 0, watch: watch,
+           target: (followTargets || []).indexOf((company || "").toLowerCase()) >= 0 };
+}
+function followHTML(job) {
+  if (!job.company) return "";
+  var st = followState(job.company);
+  if (!st) { loadFollow(); return ""; }
+  var on = !!(st.liked || st.watch || st.target);
+  return '<div class="follow-co"><button type="button" class="follow-star" data-follow-toggle aria-expanded="' + followOpen + '" aria-pressed="' + on + '">' +
+    (on ? "★ " + esc(t("Followed")) : "☆ " + esc(t("Follow {company}", { company: job.company }))) + "</button>" +
+    (followOpen ? '<div class="follow-pop" role="group" aria-label="' + esc(t("What following does")) + '">' +
+      '<label><input type="checkbox" data-follow-co="liked"' + (st.liked ? " checked" : "") + "> " + esc(t("Bring its offers up")) +
+        ' <small>' + esc(st.points >= 20 ? t("favourite, +20") : t("+10 to the score")) + "</small></label>" +
+      '<label><input type="checkbox" data-follow-co="watch"' + (st.watch ? " checked" : "") + "> " + esc(t("Alert me as soon as it publishes")) +
+        " <small>" + esc(t("even below your alert threshold")) + "</small></label>" +
+      '<label><input type="checkbox" data-follow-co="target"' + (st.target ? " checked disabled" : "") + "> " + esc(t("Prospect it")) +
+        " <small>" + esc(st.target ? t("already in Prospecting") : t("contacts and next action, without waiting for an offer")) + "</small></label>" +
+      "</div>" : "") + "</div>";
+}
+function savePrefsDoc() {
+  return fetch("/board/api/preferences", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(followDoc) })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (d) { followDoc = d.preferences; });
+}
+function followChange(job, what, checked) {
+  var name = (job.company || "").toLowerCase();
+  var st = followState(job.company);
+  var done;
+  if (what === "liked") {
+    followDoc.companies_liked = followDoc.companies_liked || {};
+    if (checked) followDoc.companies_liked[name] = 10; else delete followDoc.companies_liked[st.liked];
+    done = savePrefsDoc();
+  } else if (what === "watch") {
+    followDoc.companies_watch = (followDoc.companies_watch || []).filter(function (k) { return k !== st.watch; });
+    if (checked) followDoc.companies_watch.push(name);
+    done = savePrefsDoc();
+  } else {
+    done = post("/outreach/accounts", { name: job.company, city: job.location || null,
+      lane: job.contract === "contractor" ? "freelance" : "cdi", segment: "data_tech", priority: "P1",
+      status: "a_rechercher", reason: t("Followed from an offer.") })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); followTargets.push(name); });
+  }
+  done.then(function () { flash(t("Saved.")); paint(); })
+      .catch(function (e) { flash(t("Not saved ({error}).", { error: e.message })); followDoc = null; loadFollow(true); });
+}
+
+/* "Why so few?": with fewer than five offers to sort, the preview of the
+   saved expectations says what sets the most aside. Asked once per page. */
+var cutsData = window.TJCache ? window.TJCache.get("cuts") : null, cutsAsked = false;
+var CUT_WORDS = { famille: t("excluded family"), pays: t("country"), titre: t("excluded word in the title"),
+  entreprise: t("blocked company"), contrat: t("contract"), esn: t("IT consultancy"), zone: t("location"),
+  langue: t("language"), niveau: t("excluded level"), remote: t("full remote required") };
+function loadCuts() {
+  if (cutsAsked) return;
+  cutsAsked = true;
+  fetch("/board/api/preferences", { headers: { Accept: "application/json" } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d) return null;
+      return fetch("/board/api/preferences/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d.preferences) });
+    })
+    .then(function (r) { return r && r.ok ? r.json() : null; })
+    .then(function (p) { cutsData = p; if (window.TJCache) window.TJCache.set("cuts", p); paint(); })
+    .catch(function () { /* a bonus */ });
+}
+function paintCuts(count) {
+  var box = document.getElementById("cuts");
+  if (!box) return;
+  var wanted = state.mode !== "etabli" && prefsSaved && count < 5 && !filtered();
+  if (!wanted) { box.hidden = true; return; }
+  loadCuts();
+  var reasons = cutsData ? Object.keys(cutsData.excluded || {}).sort(function (a, b) { return cutsData.excluded[b] - cutsData.excluded[a]; }) : [];
+  if (!reasons.length) { box.hidden = true; return; }
+  box.innerHTML = "<h3>" + esc(t("Why so few?")) + '</h3><p class="hint">' + esc(t("Of the offers read lately, here is what sets the most aside. Nothing changes without your click.")) + "</p>" +
+    reasons.slice(0, 4).map(function (kind) {
+      return '<div class="cut"><span>' + esc(CUT_WORDS[kind] || kind) + '</span><span class="num">−' + esc(cutsData.excluded[kind]) + "</span></div>";
+    }).join("") + '<p><a class="go ghost" href="/board/preferences">' + esc(t("Widen in My expectations")) + "</a></p>";
+  box.hidden = false;
+}
 
 // The sheet: on a narrow screen the panel covers the list while an offer is
 // open, and the page behind it stops scrolling. Closing gives the focus back
@@ -1375,10 +1821,19 @@ if (noticesBox) noticesBox.addEventListener("click", function (e) {
 
 el.rows.addEventListener("click", function (e) {
   if (e.target.closest("[data-reset]")) { resetFilters(); return; }
+  if (e.target.closest("[data-why-skip]")) { askWhy = null; paint(); return; }
+  var why = e.target.closest("button[data-why]");
+  if (why) { toggleReason(why.getAttribute("data-id"), why.getAttribute("data-why")); return; }
   var target = e.target.closest("button[data-rate],button[data-post-btn]," +
-                                "button[data-pick]");
+                                "button[data-pick],button[data-aim]");
   if (!target) return;
-  if (target.hasAttribute("data-rate")) {
+  if (dupFrom && target.hasAttribute("data-pick")) {
+    reportDuplicate(dupFrom, target.getAttribute("data-pick"));
+    return;
+  }
+  if (target.hasAttribute("data-aim")) {
+    toggleShortlist(target.getAttribute("data-aim"));
+  } else if (target.hasAttribute("data-rate")) {
     setRating(target.getAttribute("data-rate"), Number(target.getAttribute("data-n")));
   } else if (target.hasAttribute("data-post-btn")) {
     toggleApplied(target.getAttribute("data-post-btn"));
@@ -1388,10 +1843,33 @@ el.rows.addEventListener("click", function (e) {
 });
 
 el.panel.addEventListener("click", function (e) {
-  if (e.target.closest("button[data-close]")) { closeSheet(); return; }
+  if (e.target.closest("button[data-close]")) {
+    closeSheet();
+    // On the Workbench, closing the card gives the board its width back.
+    if (state.mode === "etabli") { state.sel = null; paint(); }
+    return;
+  }
   var b = e.target.closest("button");
   if (!b) return;
-  if (b.hasAttribute("data-why")) toggleReason(b.getAttribute("data-id"), b.getAttribute("data-why"));
+  if (b.hasAttribute("data-tab")) { panelTab = b.getAttribute("data-tab"); paint(); return; }
+  if (b.hasAttribute("data-follow-toggle")) {
+    var fj = byId[state.sel], fs = fj && followState(fj.company);
+    // A first star follows at once (bonus and alert); after that it opens the detail.
+    if (fs && !fs.liked && !fs.watch && !fs.target) {
+      followDoc.companies_liked = followDoc.companies_liked || {};
+      followDoc.companies_liked[(fj.company || "").toLowerCase()] = 10;
+      followDoc.companies_watch = (followDoc.companies_watch || []).concat([(fj.company || "").toLowerCase()]);
+      savePrefsDoc().then(function () { flash(t("Followed: its offers come up and alert you.")); followOpen = true; paint(); })
+        .catch(function (e) { flash(t("Not saved ({error}).", { error: e.message })); followDoc = null; loadFollow(true); });
+      return;
+    }
+    followOpen = !followOpen; paint(); return;
+  }
+  if (b.closest(".rounds") && roundAction(b)) return;
+  if (b.hasAttribute("data-aim")) toggleShortlist(b.getAttribute("data-aim"));
+  else if (b.hasAttribute("data-closed")) markClosed(b.getAttribute("data-closed"));
+  else if (b.hasAttribute("data-dup")) startDuplicate(b.getAttribute("data-dup"));
+  else if (b.hasAttribute("data-why")) toggleReason(b.getAttribute("data-id"), b.getAttribute("data-why"));
   else if (b.hasAttribute("data-status")) moveApplication(b.getAttribute("data-id"), b.getAttribute("data-status"));
   else if (b.hasAttribute("data-gen")) generateDossier(b.getAttribute("data-gen"));
   else if (b.hasAttribute("data-blank")) { dossierDrafts[b.getAttribute("data-blank")] = ""; paint(); }
@@ -1419,6 +1897,8 @@ el.panel.addEventListener("input", function (e) {
 });
 
 el.panel.addEventListener("change", function (e) {
+  var fbox = e.target.closest("input[data-follow-co]");
+  if (fbox && byId[state.sel]) { followChange(byId[state.sel], fbox.getAttribute("data-follow-co"), fbox.checked); return; }
   var target = e.target.closest("input[data-follow]");
   if (target) setFollowUp(target.getAttribute("data-follow"), target.value);
 });
@@ -1662,11 +2142,14 @@ var STAGE_WORDS = [["proposed", t("Proposed")], ["rated", t("Rated")], ["sent", 
                    ["interview", t("Interviews")], ["offer", t("stage|Offers")]];
 
 function loadFunnel() {
-  return fetch(API + "/funnel").then(function (r) {
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    return r.json();
-  }).then(function (d) { funnelData = d && d.available === false ? null : d; paintFunnel(); })
-    .catch(function () { funnelData = null; paintFunnel(); });
+  var show = function (d) { funnelData = d && d.available === false ? null : d; paintFunnel(); };
+  if (!window.TJCache) {
+    return fetch(API + "/funnel").then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(show).catch(function () { show(null); });
+  }
+  return window.TJCache.fetchJSON("funnel", API + "/funnel", show).catch(function () { show(null); });
 }
 
 function weekLabel(monday) { return shortDate(monday); }
@@ -1705,8 +2188,18 @@ function funnelChart(weeks, goal) {
     grid.join("") + bars + goalLine + "</svg>";
 }
 
+// Drawn again only when its figures change: every repaint used to rebuild
+// it, closing what the reader had just opened. Open or closed is kept.
+var funnelDrawn = "";
+var funnelBox = document.getElementById("funnel");
+if (funnelBox) {
+  try { funnelBox.open = window.localStorage.getItem("tj-funnel-open") === "1"; } catch (e) { /* closed */ }
+  funnelBox.addEventListener("toggle", function () {
+    try { window.localStorage.setItem("tj-funnel-open", funnelBox.open ? "1" : "0"); } catch (e) { /* this page only */ }
+  });
+}
 function paintFunnel() {
-  var box = document.getElementById("funnel");
+  var box = funnelBox;
   if (!box) return;
   box.hidden = state.mode !== "etabli" || !funnelData;
   if (box.hidden) return;
@@ -1714,6 +2207,12 @@ function paintFunnel() {
   var head = d.goal
     ? t("This week: {sent} of {goal} applications.", { sent: d.this_week, goal: d.goal })
     : t("This week: {sent} applications sent. Set a weekly goal under My expectations.", { sent: d.this_week });
+  var drawn = JSON.stringify(d);
+  if (drawn === funnelDrawn) return;
+  funnelDrawn = drawn;
+  document.getElementById("funnel-sum").textContent = d.goal
+    ? t("{sent} of {goal} this week", { sent: d.this_week, goal: d.goal })
+    : t("{sent} sent this week", { sent: d.this_week });
   var table = '<table class="funnel-table"><thead><tr><th scope="col">' + esc(t("Week of")) + "</th>" +
     STAGE_WORDS.map(function (s) { return '<th scope="col">' + esc(s[1]) + "</th>"; }).join("") +
     "</tr></thead><tbody>" + weeks.slice().reverse().map(function (w) {
@@ -1746,12 +2245,15 @@ function paintMode() {
   if (title) title.textContent = state.mode === "etabli" ? t("My workbench") : t("Offers");
   document.title = (state.mode === "etabli" ? t("My workbench") : t("Offers")) + " — " + t("My board");
   if (window.JobboardShell) window.JobboardShell.setMode(state.mode);
+  // The Workbench takes a lighter filter bar (board.css).
+  document.body.setAttribute("data-board-mode", state.mode);
   if (state.mode === "etabli" && !funnelData) loadFunnel(); else paintFunnel();
 }
 
 document.querySelectorAll(".modes button").forEach(function (btn) {
   btn.addEventListener("click", function () {
     state.mode = btn.getAttribute("data-mode");
+    panelTab = null;
     state.limit = PAGE;
     kept = {};
     paintMode();
@@ -1767,6 +2269,7 @@ paintMode();
 document.addEventListener("keydown", function (e) {
   if (document.body.classList.contains("menu-open")) return;
   if (keysDialog && keysDialog.open) return;
+  if (focusDialog && focusDialog.open) return;
   var tag = (e.target.tagName || "").toLowerCase();
   if (tag === "input" || tag === "select" || tag === "textarea") return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1776,8 +2279,10 @@ document.addEventListener("keydown", function (e) {
     e.preventDefault(); closeSheet(); return;
   }
   if (e.key === "?") { e.preventDefault(); openKeys(); return; }
+  if (k === "escape" && dupFrom) { e.preventDefault(); stopDuplicate(true); return; }
   if (k === "u") { e.preventDefault(); undoRating(); return; }
-  if (["j", "k", "p", "o", "1", "2", "3", "4", "5"].indexOf(k) < 0) return;
+  if (k === "t") { e.preventDefault(); openFocus(); return; }
+  if (["j", "k", "p", "o", "s", "d", "1", "2", "3", "4", "5"].indexOf(k) < 0) return;
 
   var rows = sortRows(select()).slice(0, state.limit);
   if (!rows.length) return;
@@ -1805,6 +2310,11 @@ document.addEventListener("keydown", function (e) {
     return;
   }
   if (k === "p") toggleApplied(rows[at].id);
+  else if (k === "s") toggleShortlist(rows[at].id);
+  else if (k === "d") {
+    if (dupFrom && dupFrom !== rows[at].id) reportDuplicate(dupFrom, rows[at].id);
+    else startDuplicate(rows[at].id);
+  }
   else setRating(rows[at].id, Number(k));
 });
 
@@ -1897,17 +2407,131 @@ if (el.rows) {
 
 // No U key on a phone: the confirmation carries its own undo.
 function flashUndo(message) {
+  flashAction(message, t("Undo"), undoRating);
+}
+
+// A banner with one button. `sticky`: it stays until something replaces it
+// (choosing a duplicate takes longer than six seconds).
+function flashAction(message, label, action, sticky) {
   flash(message);
-  var undo = document.createElement("button");
-  undo.type = "button";
-  undo.className = "flash-undo";
-  undo.textContent = t("Undo");
-  undo.addEventListener("click", function () {
+  if (sticky) window.clearTimeout(flash._t);
+  var button = document.createElement("button");
+  button.type = "button";
+  button.className = "flash-undo";
+  button.textContent = label;
+  button.addEventListener("click", function () {
     el.flash.hidden = true;
-    undoRating();
+    action();
   });
   el.flash.appendChild(document.createTextNode(" "));
-  el.flash.appendChild(undo);
+  el.flash.appendChild(button);
+}
+
+/* ---------- to apply, expired, duplicates (2026-12-04) ---------- */
+
+function toggleShortlist(id) {
+  if (!byId[id] || busy[id]) return;
+  var on = !shortlisted[id];
+  if (on) shortlisted[id] = true; else delete shortlisted[id];
+  kept[id] = true;
+  busy[id] = true;
+  paint();
+  fetch(API + "/jobs/" + encodeURIComponent(id) + "/shortlist", { method: on ? "POST" : "DELETE" })
+    .then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      flash(on ? t("In the Workbench, under “To prepare”.") : t("Out of the Workbench."));
+    })
+    .catch(function (e) {
+      if (on) delete shortlisted[id]; else shortlisted[id] = true;
+      flash(t("“{what}” was not saved ({error}). The row is back as it was.", { what: t("to apply"), error: e.message }));
+    })
+    .then(function () { delete busy[id]; paint(); });
+}
+
+// Offers the reader just set aside (expired, duplicate): gone from the list
+// at once, before the server answers; back if it refuses.
+var goneNow = {};
+
+function markClosed(id, reopen) {
+  if (!reopen) {
+    goneNow[id] = true;
+    if (state.sel === id) { state.sel = null; closeSheet(); }
+    paint();
+  }
+  fetch(API + "/jobs/" + encodeURIComponent(id) + "/closed", { method: reopen ? "DELETE" : "POST" })
+    .then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      if (reopen) delete goneNow[id];
+      return load();
+    })
+    .then(function () {
+      if (reopen) { flash(t("The offer is back on the board.")); return; }
+      flashAction(t("Marked as expired: it leaves the board, for every reader."),
+                  t("Undo"), function () { markClosed(id, true); });
+    })
+    .catch(function (e) {
+      delete goneNow[id];
+      paint();
+      flash(t("The offer was not updated ({error}).", { error: e.message }));
+    });
+}
+
+function startDuplicate(id) {
+  if (!byId[id]) return;
+  dupFrom = id;
+  document.body.classList.add("dup-picking");
+  closeSheet();
+  flashAction(t("Now pick, in the list, the offer that “{title}” duplicates.",
+                { title: byId[id].title || t("Untitled") }),
+              t("Cancel"), function () { stopDuplicate(false); }, true);
+  paint();
+}
+
+function stopDuplicate(say) {
+  dupFrom = null;
+  document.body.classList.remove("dup-picking");
+  if (say) flash(t("No duplicate reported."));
+  paint();
+}
+
+function reportDuplicate(from, other) {
+  if (from === other) { flash(t("Pick another offer than the first one.")); return; }
+  stopDuplicate(false);
+  // The one pointed at first is the copy, most of the time: it leaves now;
+  // the server's answer says which one it really kept.
+  goneNow[from] = true;
+  if (state.sel === from) state.sel = other;
+  paint();
+  post("/jobs/" + encodeURIComponent(from) + "/duplicate", { of: other })
+    .then(function (r) {
+      if (!r.ok) return r.text().then(function (text) { throw new Error(text || "HTTP " + r.status); });
+      return r.json();
+    })
+    .then(function (body) {
+      delete goneNow[from];
+      goneNow[body.hidden] = true;
+      state.sel = body.kept;
+      return load().then(function () {
+        flashAction(t("One offer kept, the other hidden. The detection learns from it."),
+                    t("Undo"), function () { undoDuplicate(body.hidden); });
+      });
+    })
+    .catch(function (e) {
+      delete goneNow[from];
+      paint();
+      flash(t("The duplicate was not saved ({error}).", { error: e.message }));
+    });
+}
+
+function undoDuplicate(hidden) {
+  delete goneNow[hidden];
+  fetch(API + "/jobs/" + encodeURIComponent(hidden) + "/duplicate", { method: "DELETE" })
+    .then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return load();
+    })
+    .then(function () { flash(t("Both offers are back.")); })
+    .catch(function (e) { flash(t("The duplicate was not undone ({error}).", { error: e.message })); });
 }
 
 // "?": every key in one dialog, rather than a hint line that cannot hold
@@ -1918,6 +2542,157 @@ function openKeys() {
 }
 if (keysDialog && typeof keysDialog.showModal === "function") {
   keysDialog.querySelector("[data-close]").addEventListener("click", function () { keysDialog.close(); });
+}
+
+/* ---------- quick sort ----------
+
+   One offer at a time, large, the five ratings under the hand: a rating
+   moves on to the next offer by itself. The list it walks is the one on
+   screen, as filtered and sorted when the dialog opened. */
+var focusDialog = document.getElementById("focus-dialog");
+var focusIds = [];
+var focusAt = 0;
+var FOCUS_WORDS = [t("Not for me"), t("rating|Meh"), t("Why not"), t("Interesting"), t("I'm going for it")];
+
+function openFocus() {
+  if (!focusDialog || typeof focusDialog.showModal !== "function") return;
+  focusIds = sortRows(select()).map(function (j) { return j.id; });
+  if (!focusIds.length) { flash(t("No offer to sort with these filters.")); return; }
+  var start = focusIds.indexOf(state.sel);
+  focusAt = start < 0 ? 0 : start;
+  if (!focusDialog.open) focusDialog.showModal();
+  paintFocus();
+}
+
+function focusMove(step) {
+  focusAt = Math.max(0, Math.min(focusIds.length - 1, focusAt + step));
+  paintFocus();
+}
+
+function paintFocus() {
+  var body = document.getElementById("focus-body");
+  var id = focusIds[focusAt];
+  var job = byId[id];
+  if (!body || !job) return;
+  var detail = details[id];
+  if (!detail) loadDetail(id).then(function () { if (focusIds[focusAt] === id) paintFocus(); });
+  document.getElementById("focus-progress").textContent = t("{at} / {total}", { at: focusAt + 1, total: focusIds.length });
+  var meter = document.getElementById("focus-meter");
+  if (meter) meter.style.width = Math.round(100 * (focusAt + 1) / focusIds.length) + "%";
+  var axes = AXES.filter(function (a) { return job[a[1]] != null; }).map(function (a) {
+    return '<div class="ax"><span>' + a[0] + '</span><i><b style="width:' + pct(job[a[1]]) + '%"></b></i><span class="v">' + job[a[1]] + "</span></div>";
+  }).join("");
+  var risks = detail && detail.risks && detail.risks.length
+    ? "<div><h3>" + esc(t("The model's reservations")) + "</h3><ul>" + detail.risks.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul></div>"
+    : "";
+  body.innerHTML =
+    '<article class="focus-card">' +
+    '<header class="focus-head"><span class="sc' + (isGold(job) ? " gold" : "") + (job.score == null ? " none" : "") + '">' + (job.score == null ? "—" : job.score) + "</span>" +
+    "<div><p class=\"eyebrow\">" + esc([job.company || t("unknown company"), job.location, payLabel(job)].filter(Boolean).join(" · ")) + "</p>" +
+    '<h2 id="focus-title">' + esc(job.title || t("Untitled")) + "</h2></div></header>" +
+    chipsFor(job) +
+    '<p class="sum">' + (detail ? esc(detail.summary || t("No summary.")) : skelLines(3)) + "</p>" +
+    '<div class="focus-facts"><div class="axes"><h3>' + esc(t("The five axes of the score")) + "</h3>" + axes + "</div>" + risks + "</div>" +
+    '<div class="focus-rate" role="group" aria-label="' + esc(t("Rate this offer")) + '">' +
+    NOTES.map(function (n) {
+      return '<button type="button" data-focus-rate="' + n + '" aria-pressed="' + (job.rating === n) + '"><b>' + n + "</b><small>" + esc(FOCUS_WORDS[n - 1]) + "</small><kbd>" + n + "</kbd></button>";
+    }).join("") + "</div>" +
+    '<p class="focus-keys"><span><kbd>→</kbd> ' + esc(t("next")) + "</span><span><kbd>←</kbd> " + esc(t("previous")) + "</span>" +
+    "<span><kbd>O</kbd> " + esc(t("open the ad")) + "</span><span><kbd>U</kbd> " + esc(t("undo")) + "</span>" +
+    "<span><kbd>P</kbd> " + esc(t("applied")) + "</span>" +
+    (job.url ? '<a class="button" href="' + safeHref(job.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t("Open the ad ↗")) + "</a>" : "") +
+    "</p></article>";
+}
+
+function focusRate(n) {
+  var id = focusIds[focusAt];
+  if (!id) return;
+  setRating(id, n);
+  // The next offer comes after a short beat, so the pressed rating is seen.
+  window.setTimeout(function () {
+    if (focusAt < focusIds.length - 1) focusMove(1); else paintFocus();
+  }, 220);
+}
+
+if (focusDialog && typeof focusDialog.showModal === "function") {
+  focusDialog.querySelector("[data-close]").addEventListener("click", function () { focusDialog.close(); });
+  focusDialog.addEventListener("close", function () {
+    var id = focusIds[focusAt];
+    if (id && byId[id]) { kept[id] = true; pick(id); }
+  });
+  focusDialog.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-focus-rate]");
+    if (b) focusRate(Number(b.getAttribute("data-focus-rate")));
+  });
+  focusDialog.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key.toLowerCase();
+    if (["1", "2", "3", "4", "5"].indexOf(k) >= 0) { e.preventDefault(); focusRate(Number(k)); }
+    else if (k === "arrowright" || k === "j") { e.preventDefault(); focusMove(1); }
+    else if (k === "arrowleft" || k === "k") { e.preventDefault(); focusMove(-1); }
+    else if (k === "u") { e.preventDefault(); undoRating(); window.setTimeout(paintFocus, 300); }
+    else if (k === "p") { e.preventDefault(); toggleApplied(focusIds[focusAt]); }
+    else if (k === "o") {
+      e.preventDefault();
+      var job = byId[focusIds[focusAt]];
+      if (job && safeHref(job.url) !== "#") window.open(job.url, "_blank", "noopener");
+    }
+  });
+}
+var quickSort = document.getElementById("quick-sort");
+if (quickSort) quickSort.addEventListener("click", openFocus);
+
+/* ---------- what the sieve learned ----------
+
+   The Pro weight suggestions, one at a time, above the list: what the
+   reader's ratings argue for, applied in one click or set aside for good.
+   Without the extension the call answers an empty list and nothing shows. */
+var learnBox = document.getElementById("learn");
+var learnShown = null;
+function learnKey(change) { return "tj-learn-" + JSON.stringify(change); }
+function loadLearning() {
+  if (!learnBox) return;
+  var show = function (d) {
+      var next = (d.suggestions || []).filter(function (x) {
+        try { return !window.localStorage.getItem(learnKey(x.change)); } catch (e) { return true; }
+      })[0];
+      learnShown = next || null;
+      if (!next) { learnBox.hidden = true; return; }
+      learnBox.innerHTML = '<span><b>' + esc(t("The sieve learned from your ratings:")) + "</b> " + esc(next.text) + "</span>" +
+        '<span class="learn-actions"><button type="button" class="primary" data-learn="apply">' + esc(t("Apply")) + "</button>" +
+        '<a class="button" href="/board/preferences">' + esc(t("See the detail")) + "</a>" +
+        '<button type="button" data-learn="dismiss">' + esc(t("No thanks")) + "</button></span>";
+      learnBox.hidden = false;
+  };
+  if (window.TJCache) {
+    window.TJCache.fetchJSON("learn", "/board/api/preferences/suggestions", show)
+      .catch(function () { show({ suggestions: [] }); });
+    return;
+  }
+  fetch("/board/api/preferences/suggestions", { headers: { Accept: "application/json" } })
+    .then(function (r) { return r.ok ? r.json() : { suggestions: [] }; })
+    .then(show)
+    .catch(function () { learnBox.hidden = true; });
+}
+if (learnBox) {
+  learnBox.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-learn]");
+    if (!b || !learnShown) return;
+    if (b.getAttribute("data-learn") === "dismiss") {
+      try { window.localStorage.setItem(learnKey(learnShown.change), "1"); } catch (err) { /* this page only */ }
+      learnBox.hidden = true;
+      return;
+    }
+    b.disabled = true;
+    post("/preferences/suggestions/apply", { change: learnShown.change })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        flash(t("Applied: the scores follow tonight."));
+        loadLearning();
+      })
+      .catch(function (err) { b.disabled = false; flash(t("Not applied ({error}).", { error: err.message })); });
+  });
+  loadLearning();
 }
 
 /* The stock moves while we look elsewhere: the bot collects every six hours.

@@ -56,8 +56,11 @@ class WorkdaySource(BaseSource):
     takes_terms = True
 
     def __init__(self, tenant: str, site: str, theme: str, dc: str = "wd1",
-                 search_terms: list[str] | None = None, title_filter=None):
+                 search_terms: list[str] | None = None, title_filter=None,
+                 countries: list[str] | None = None):
         self.tenant = tenant
+        # ISO2 codes: the tenant is searched only there (see `_country_facets`).
+        self.countries = {c.upper() for c in countries or []}
         self.site = site
         self.dc = dc
         self.theme = theme
@@ -77,8 +80,11 @@ class WorkdaySource(BaseSource):
         by_path: dict[str, Job] = {}
         failures = 0
 
+        facets = await self._country_facets() if self.countries else {}
         for term in self._search_terms:
             body = {"limit": _PAGE_SIZE, "offset": 0, "searchText": term}
+            if facets:
+                body["appliedFacets"] = facets
             try:
                 await _pace()
                 try:
@@ -109,6 +115,55 @@ class WorkdaySource(BaseSource):
                 break
             await self._polite_pause(_DETAIL_PAUSE_S)
         return jobs
+
+    async def _country_facets(self) -> dict[str, list[str]]:
+        """{facet parameter: [ids]} restricting the search to `countries`.
+
+        A global tenant (HP, Novartis, Pfizer...) answers a term with its top
+        twenty worldwide: its Spanish hub never showed (0 to 4 offers in Spain
+        out of 40, 2026-11-30). Workday lists the countries as a
+        `locationCountry` facet, nested under `locationMainGroup` on some
+        tenants; the ids are read from the tenant rather than hard-coded. No
+        facet found: the world, as before, and a warning.
+        """
+        try:
+            await _pace()
+            payload = await self._post_json(
+                f"{self._base}/jobs", {"limit": 1, "offset": 0, "searchText": ""})
+        except RuntimeError as e:
+            logger.warning("workday %s: facets unavailable (%s)", self.tenant, e)
+            return {}
+        by_country: dict[str, list[str]] = {}
+        by_site: dict[str, list[str]] = {}
+
+        def walk(facets) -> None:
+            for facet in facets or []:
+                if not isinstance(facet, dict):
+                    continue
+                parameter = facet.get("facetParameter") or ""
+                kind = parameter.lower()
+                for value in facet.get("values") or []:
+                    if not isinstance(value, dict):
+                        continue
+                    if "facetParameter" in value:
+                        walk([value])
+                        continue
+                    target = by_country if "country" in kind else \
+                        by_site if kind == "locations" else None
+                    if target is None:
+                        continue
+                    code = infer_country(str(value.get("descriptor") or ""))
+                    if code in self.countries and value.get("id"):
+                        target.setdefault(parameter, []).append(value["id"])
+
+        walk(payload.get("facets"))
+        # AstraZeneca, Roche or Nike only list their sites ("Spain -
+        # Barcelona", "Madrid"): the sites in the country stand in for it.
+        found = by_country or by_site
+        if not found:
+            logger.warning("workday %s: no country facet for %s, searching "
+                           "the whole tenant", self.tenant, sorted(self.countries))
+        return found
 
     def _detail_order(self, jobs: list[Job]) -> list[Job]:
         """Postings worth describing first, listing order kept within groups."""

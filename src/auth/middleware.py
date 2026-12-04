@@ -34,8 +34,12 @@ PUBLIC_PATHS = frozenset({"/board/login", "/board/forgot", "/board/i18n.js",
                           "/board/manifest.webmanifest", "/board/sw.js",
                           "/board/offline", "/board/icon-192.png",
                           "/board/icon-512.png", "/board/icon-maskable-512.png",
-                          "/board/apple-touch-icon.png", "/board/favicon-32.png"})
-PUBLIC_PREFIXES = ("/board/invitation/", "/board/reset/", "/board/auth/",
+                          "/board/apple-touch-icon.png", "/board/favicon-32.png",
+                          # The fonts, for the sign-in pages: type, no data.
+                          "/board/InterVariable.woff2", "/board/SpaceGrotesk.woff2",
+                          "/board/JetBrainsMono.woff2"})
+PUBLIC_PREFIXES = ("/board/invitation/", "/board/reset/", "/board/verify/",
+                   "/board/auth/",
                    "/board/language/")
 WRITE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 

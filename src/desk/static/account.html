@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{My account}} — {{My board}}</title>
-<link rel="manifest" href="/board/manifest.webmanifest"><link rel="icon" href="/board/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/board/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Job hunter">
+<link rel="manifest" href="/board/manifest.webmanifest"><link rel="icon" href="/board/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/board/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Tamis Jobs">
 <link rel="stylesheet" href="/board/design-system.css">
 <script src="/board/i18n.js" defer></script>
 <script src="/board/shell.js" defer></script>
@@ -12,16 +12,32 @@
 <script src="/board/session-banner.js" defer></script>
 <style>
 body[data-page="account"] .account-grid { display: grid; gap: 18px; max-width: 760px; }
-body[data-page="account"] .card { border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: #fff; padding: 22px; display: grid; gap: 14px; }
+body[data-page="account"] .card { border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--surface); padding: 22px; display: grid; gap: 14px; }
 body[data-page="account"] .card h2 { margin: 0; font-size: 18px; font-weight: 500; }
-body[data-page="account"] .card p { margin: 0; color: #555; font-size: 14px; line-height: 1.6; }
+body[data-page="account"] .card p { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.6; }
+body[data-page="account"] .llm-total b { font-size: 30px; letter-spacing: -.02em; }
+body[data-page="account"] .llm-meter { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
+body[data-page="account"] .llm-meter b { display: block; height: 100%; background: var(--gold); }
+body[data-page="account"] .llm-meter.near b { background: var(--status-warning-text); }
+body[data-page="account"] .llm-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+body[data-page="account"] .llm-table th { text-align: left; font-weight: 400; color: var(--ink-2); padding: 4px 0; }
+body[data-page="account"] .llm-table td { text-align: right; padding: 4px 0; font-family: var(--font-mono); }
 body[data-page="account"] .card form { display: grid; gap: 12px; max-width: 420px; }
 body[data-page="account"] .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 body[data-page="account"] .status { font-size: 14px; }
+body[data-page="account"] .mail-buttons:not(:has(> :not([hidden]))) { display: none; }
+body[data-page="account"] .mail-other { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+body[data-page="account"] .mail-other > summary, body[data-page="account"] .mail-server > summary { cursor: pointer; color: var(--ink-2); font-size: 14px; }
+body[data-page="account"] .mail-other form { display: grid; gap: 12px; margin-top: 12px; max-width: 460px; }
+body[data-page="account"] .mail-server > summary { font-size: 13px; color: var(--muted); }
+body[data-page="account"] .mail-server .field { margin-top: 8px; }
+body[data-page="account"] #imap-help { margin: -4px 0 0; font-size: 13px; }
+body[data-page="account"] .check-line { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+body[data-page="account"] .check-line input { width: 16px; height: 16px; accent-color: var(--ink); }
 body[data-page="account"] .status.error { color: var(--status-danger-text); }
 body[data-page="account"] .status.ok { color: var(--status-success-text); }
 body[data-page="account"] .danger { border-color: var(--status-danger-bg); }
-body[data-page="account"] button.delete { background: var(--status-danger-text); border-color: var(--status-danger-text); color: white; }
+body[data-page="account"] button.delete { background: var(--status-danger-text); border-color: var(--status-danger-text); color: var(--color-on-dark); }
 </style>
 </head>
 <body data-page="account">
@@ -34,13 +50,51 @@ body[data-page="account"] button.delete { background: var(--status-danger-text);
       <div class="breadcrumb"><span class="breadcrumb-panel" data-icon="panel" aria-hidden="true"></span><span class="breadcrumb-section">{{My space}}</span><span data-icon="chevron-right"></span><strong>{{My account}}</strong></div>
     </header>
     <main class="app-content" id="main-content">
-      <div class="page-heading"><div><p class="eyebrow">{{MY ACCOUNT}}</p><h1>{{Your account, in your hands.}}</h1><p class="page-description" id="who"></p></div></div>
+      <div class="page-heading"><div><p class="eyebrow">{{MY ACCOUNT}}</p><h1>{{Your account, in your hands.}}</h1><p class="page-description" id="who"><span class="skel skel-line" style="width:220px" aria-hidden="true"></span></p></div></div>
       <div class="account-grid">
+        <section class="card" aria-labelledby="h-email">
+          <h2 id="h-email">{{Email address}}</h2>
+          <p class="status" id="email-status" role="status"><span class="skel skel-line" style="width:60%" aria-hidden="true"></span></p>
+          <div class="actions"><button type="button" id="email-verify" hidden>{{Send me a confirmation link}}</button></div>
+        </section>
         <section class="card" aria-labelledby="h-gmail">
           <h2 id="h-gmail">{{Follow-up by email}}</h2>
-          <p>{{Connect your Gmail box: acknowledgements, interview invitations and refusals move your applications forward on their own. Read-only access; the emails' text is never stored.}}</p>
-          <p class="status" id="gmail-status" role="status"></p>
-          <div class="actions"><a class="button primary" id="gmail-connect" href="/board/account/gmail/connect" hidden>{{Connect Gmail}}</a><button type="button" id="gmail-disconnect" hidden>{{Disconnect Gmail}}</button></div>
+          <p>{{Connect your mailbox: acknowledgements, interview invitations and refusals move your applications forward on their own. Read-only access; the emails' text is never stored.}}</p>
+          <p class="status" id="mail-off" role="status" hidden></p>
+          <p class="status" id="gmail-status" role="status" hidden></p>
+          <p class="status" id="imap-status" role="status" hidden></p>
+          <div class="actions mail-buttons">
+            <a class="button primary" id="gmail-connect" href="/board/account/gmail/connect" hidden>{{Sign in with Google}}</a>
+            <a class="button primary" id="ms-connect" href="/board/account/microsoft/connect" hidden>{{Sign in with Microsoft}}</a>
+            <button type="button" id="gmail-disconnect" hidden>{{Disconnect Gmail}}</button>
+            <button type="button" id="imap-disconnect" hidden>{{Disconnect this box}}</button>
+          </div>
+          <details class="mail-other" id="imap-block" hidden>
+            <summary id="h-imap">{{Another box (iCloud, Yahoo, Orange, Free…)}}</summary>
+            <form id="imap-form" aria-labelledby="h-imap">
+              <div class="field"><label for="imap-user">{{Address}}</label><input id="imap-user" name="username" type="email" autocomplete="email" required></div>
+              <p class="muted" id="imap-help" aria-live="polite">{{Type your address: we tell you what this box asks for.}}</p>
+              <div class="field"><label for="imap-pass" id="imap-pass-label">{{Application password}}</label><input id="imap-pass" name="password" type="password" autocomplete="off" required></div>
+              <details class="mail-server"><summary>{{Server (filled in for you)}}</summary>
+                <div class="field"><label for="imap-host">{{IMAP server}}</label><input id="imap-host" name="host" autocomplete="off" placeholder="imap.example.com"></div>
+              </details>
+              <div class="actions"><button type="submit" class="primary">{{Connect this box}}</button></div>
+            </form>
+          </details>
+        </section>
+        <section class="card" aria-labelledby="h-recap" id="recap-card" hidden>
+          <h2 id="h-recap">{{Sunday recap on Telegram}}</h2>
+          <p>{{Once a week, on Sunday: the nuggets of the week, the applications sent, the replies, and what is ahead.}}</p>
+          <label class="check-line" for="weekly-recap"><input type="checkbox" id="weekly-recap"> {{Send me the recap}}</label>
+          <p class="status" id="recap-status" role="status"></p>
+        </section>
+        <section class="card" aria-labelledby="h-llm" id="llm-card" hidden>
+          <h2 id="h-llm">{{Your use of the model}}</h2>
+          <p>{{The model reads the offers for you, refines their score and prepares your files. Here is what it cost this month; the count starts again on the 1st.}}</p>
+          <p class="llm-total"><b class="num" id="llm-spent"></b> <span class="muted" id="llm-of"></span></p>
+          <div class="llm-meter" aria-hidden="true"><b id="llm-bar"></b></div>
+          <table class="llm-table"><tbody id="llm-rows"></tbody></table>
+          <p class="muted" id="llm-note"></p>
         </section>
         <section class="card" aria-labelledby="h-password">
           <h2 id="h-password">{{Change my password}}</h2>

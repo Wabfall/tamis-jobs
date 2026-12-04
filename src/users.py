@@ -55,6 +55,8 @@ class User:
     budget_exempt: bool = False
     # The interface language ("fr", "en"), or None while not chosen.
     language: str | None = None
+    # When the account proved it receives mail at `email` (migration 52).
+    email_verified_at: str | None = None
 
 
 def _now() -> str:
@@ -86,6 +88,8 @@ def _row_to_user(row) -> User:
         created_at=row["created_at"], last_login_at=row["last_login_at"],
         budget_exempt=bool(row["budget_exempt"]),
         language=row["language"] if "language" in row.keys() else None,
+        email_verified_at=(row["email_verified_at"]
+                           if "email_verified_at" in row.keys() else None),
     )
 
 
@@ -169,6 +173,20 @@ class UserRepository:
                 min=MIN_PASSWORD_LENGTH))
         self._write("UPDATE users SET password_hash = ? WHERE id = ?",
                     (hash_password(password), user_id))
+
+    def mark_email_verified(self, user_id: int, email: str) -> bool:
+        """Records that the account receives mail at `email`. Only if that is
+        still its address: a link sent before a change proves nothing about
+        the new one. Returns whether the account is now confirmed."""
+        with self._db._conn() as conn:
+            conn.execute(
+                """UPDATE users SET email_verified_at = COALESCE(email_verified_at, ?)
+                   WHERE id = ? AND email = ?""",
+                (_now(), user_id, normalise_email(email)))
+            row = conn.execute(
+                "SELECT email_verified_at FROM users WHERE id = ? AND email = ?",
+                (user_id, normalise_email(email))).fetchone()
+        return bool(row and row["email_verified_at"])
 
     def set_active(self, user_id: int, active: bool) -> None:
         self._write("UPDATE users SET is_active = ? WHERE id = ?",
@@ -260,6 +278,10 @@ def ensure_owner(db: Database, env) -> str:
                 # when the following UPDATE would touch 0 rows.
                 return (f"account no. 1: the row id={OWNER_USER_ID} no longer "
                         "exists — nobody can sign in to account no. 1")
+            # A new address has proved nothing yet.
+            conn.execute(
+                """UPDATE users SET email_verified_at = NULL
+                   WHERE id = ? AND email != ?""", (OWNER_USER_ID, email))
             conn.execute(
                 """UPDATE users SET email = ?, password_hash = ?, is_admin = 1,
                                     is_active = 1
