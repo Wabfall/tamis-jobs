@@ -35,7 +35,8 @@ PUBLIC_PATHS = frozenset({"/board/login", "/board/forgot", "/board/i18n.js",
                           "/board/offline", "/board/icon-192.png",
                           "/board/icon-512.png", "/board/icon-maskable-512.png",
                           "/board/apple-touch-icon.png", "/board/favicon-32.png"})
-PUBLIC_PREFIXES = ("/board/invitation/", "/board/reset/", "/board/auth/",
+PUBLIC_PREFIXES = ("/board/invitation/", "/board/reset/", "/board/verify/",
+                   "/board/auth/",
                    "/board/language/")
 WRITE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 

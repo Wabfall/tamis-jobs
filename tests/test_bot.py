@@ -1076,3 +1076,29 @@ async def test_tracking_shows_the_user_s_own_score(db, users, owner_user,
     assert "<b>83</b>" in "\n".join(bot._notifier.texts)
 
 
+
+
+async def test_recheck_on_the_multi_user_path_spares_account_rules_and_rescores(
+        tuning_bot, db, monkeypatch):
+    """The title rule is each account's: /recheck must not apply account
+    no. 1's to everyone (2026-11-30)."""
+    import dataclasses
+    from src import personal_scoring
+
+    tuning_bot._search = dataclasses.replace(
+        tuning_bot._search, multi_user_scoring=True, esn=["nicholson"])
+    kept = make_job(url="https://example.com/rpa", title="RPA Developer",
+                    company="Nicholson SAS")
+    db.save(kept, filter_reason=None)
+    rescored = []
+    monkeypatch.setattr(personal_scoring, "rescore_user",
+                        lambda db_, user_id, finance: rescored.append(user_id) or 1)
+    monkeypatch.setattr("src.bot.user_prefs.served",
+                        lambda db_, users: list(users))
+
+    await tuning_bot.cmd_recheck(FakeUpdate(chat_id="42"), None)
+
+    assert db.get_filter_reason(kept.id) is None
+    assert db.get_by_id(kept.id).esn is True
+    assert rescored
+    assert any("ESN" in text for text in tuning_bot._notifier.texts)

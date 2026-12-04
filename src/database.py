@@ -557,7 +557,8 @@ class Database:
         with self._conn() as conn:
             conn.execute("DELETE FROM jobs WHERE id = ?", (job_id,))
 
-    def recheck_accepted(self, search, *, esn_ok_cdi: bool = False) -> dict:
+    def recheck_accepted(self, search, *, esn_ok_cdi: bool = False,
+                         multi_user: bool = False) -> dict:
         """Judges the KEPT offers again against the current rules.
 
         `forget_rule_rejections` can only propagate a widening: it takes back
@@ -568,8 +569,15 @@ class Database:
 
         Returns the count per reason. No offer is deleted: it gets its reason,
         so `/reconsider` can still bring it back if the rule loosens again.
+
+        `multi_user`: only the rules that depend on no account
+        (`passes_common_filters`), as collection applies them on that path.
+        The title, seniority and consultancy rules are each account's, judged
+        by `personal_scoring.hard_filter` at scoring time: applying account
+        no. 1's here set aside 7,562 offers other accounts wanted
+        (2026-11-30, restored from a backup).
         """
-        from src.filters import passes_mandatory_filters
+        from src.filters import passes_common_filters, passes_mandatory_filters
 
         reason_counts: dict[str, int] = {}
         with self._conn() as conn:
@@ -578,8 +586,11 @@ class Database:
             ).fetchall()
             for row in rows:
                 job = self._row_to_job(row)
-                passes, reason = passes_mandatory_filters(
-                    job, search, esn_ok_cdi=esn_ok_cdi)
+                if multi_user:
+                    passes, reason = passes_common_filters(job, search)
+                else:
+                    passes, reason = passes_mandatory_filters(
+                        job, search, esn_ok_cdi=esn_ok_cdi)
                 if passes:
                     continue
                 conn.execute(
@@ -588,6 +599,28 @@ class Database:
                 )
                 reason_counts[reason.split(":")[0]] = reason_counts.get(reason.split(":")[0], 0) + 1
         return reason_counts
+
+    def refresh_esn_flags(self, names: list[str]) -> int:
+        """Marks the kept offers the consultancy rule now recognises.
+
+        On the multi-user path the fact is computed once, at collection
+        (`Job.esn`), and each account's `hard_filter` reads it: a name added to
+        `config.yml › esn` reached only new offers. Returns how many kept
+        offers were marked. Never unmarks: a name removed from the list
+        proves nothing about the text.
+        """
+        from src.esn import is_esn
+
+        with self._conn() as conn:
+            rows = conn.execute(
+                """SELECT id, company, description FROM jobs
+                   WHERE filter_reason IS NULL AND COALESCE(esn, 0) = 0"""
+            ).fetchall()
+            hits = [row["id"] for row in rows
+                    if is_esn(row["company"], row["description"], names)]
+            conn.executemany("UPDATE jobs SET esn = 1 WHERE id = ?",
+                             [(job_id,) for job_id in hits])
+        return len(hits)
 
     def refresh_volatile(self, job: Job):
         """Refreshes the fields a new collection can correct.
@@ -685,6 +718,28 @@ class Database:
                 "SELECT * FROM jobs WHERE id = ?", (job_id,)
             ).fetchone()
         return self._row_to_job(row) if row else None
+
+    def get_stored_failures(self, *, limit: int, max_age_days: int) -> list[Job]:
+        """Offers a model failure left behind, still young enough to matter.
+
+        `error` and `llm_failed` were only retried when a source brought the
+        offer back, which a rotating search (JobSpy) rarely does: 906 offers of
+        the 2026-11-06 OpenRouter outage were still stuck three weeks later
+        (users audit, 2026-11-30). Oldest first, so a backlog drains in order.
+        `budget` and `no_description` stay with the source: the first is a
+        decision, the second needs the page again.
+        """
+        since = (datetime.now(timezone.utc) - timedelta(days=max_age_days)).isoformat()
+        with self._conn() as conn:
+            rows = conn.execute(
+                """SELECT * FROM jobs
+                   WHERE filter_reason IN ('error', 'llm_failed')
+                     AND COALESCE(posted_at, first_seen) >= ?
+                   ORDER BY first_seen
+                   LIMIT ?""",
+                (since, limit),
+            ).fetchall()
+        return [self._row_to_job(r) for r in rows]
 
     def get_recent(self, hours: int = 24) -> list[Job]:
         since = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()

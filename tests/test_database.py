@@ -1467,6 +1467,42 @@ def test_recheck_respects_the_esn_tolerance(db, search):
     assert db.recheck_accepted(search) == {"esn": 1}
 
 
+def test_recheck_on_the_multi_user_path_keeps_each_account_s_rules(db, search):
+    """2026-11-30: account no. 1's title rule set aside 7,562 offers other
+    accounts wanted. On that path only the shared rules apply."""
+    automation = make_job(url="https://example.com/rpa", title="RPA Developer")
+    old = make_job(url="https://example.com/old",
+                   posted_at=datetime.now(timezone.utc) - timedelta(days=90))
+    db.save(automation, filter_reason=None)
+    db.save(old, filter_reason=None)
+
+    assert db.recheck_accepted(search, multi_user=True) == {"stale": 1}
+    assert db.get_filter_reason(automation.id) is None
+    # The single-account path still applies its title rule.
+    assert db.recheck_accepted(search) == {"title": 1}
+
+
+def test_refresh_esn_flags_marks_kept_offers_by_name_and_text(db):
+    named = make_job(url="https://example.com/a", company="Nicholson SAS",
+                     description="Python.")
+    text = make_job(url="https://example.com/b", company="Acme",
+                    description="Mission chez l'un de nos clients.")
+    plain = make_job(url="https://example.com/c", company="Deezer",
+                     description="Python.")
+    gone = make_job(url="https://example.com/d", company="Nicholson SAS")
+    for job in (named, text, plain):
+        db.save(job, filter_reason=None)
+    db.save(gone, filter_reason="stale:60")
+
+    assert db.refresh_esn_flags(["nicholson"]) == 2
+    assert db.get_by_id(named.id).esn is True
+    assert db.get_by_id(text.id).esn is True
+    assert not db.get_by_id(plain.id).esn
+    assert not db.get_by_id(gone.id).esn
+    # Already marked: nothing to do the second time.
+    assert db.refresh_esn_flags(["nicholson"]) == 0
+
+
 # --- verdicts and applications per user (batch 1, Task 12) -------------------
 
 

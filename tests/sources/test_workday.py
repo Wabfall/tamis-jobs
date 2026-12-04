@@ -261,3 +261,82 @@ async def test_calls_are_spaced_across_tenants(monkeypatch):
     now[0] = 101.0
     await workday._pace()
     assert slept == [3.0]
+
+
+# --- country facets (2026-11-30: Spanish hubs of global tenants) -------------
+
+COUNTRY_FACETS = {"facets": [
+    {"facetParameter": "Location_Country", "values": [
+        {"descriptor": "Spain", "id": "es-id"},
+        {"descriptor": "France", "id": "fr-id"}]},
+    {"facetParameter": "locationMainGroup", "values": [
+        {"facetParameter": "locations", "values": [
+            {"descriptor": "Spain - Barcelona", "id": "bcn-site"}]}]},
+]}
+SITE_FACETS = {"facets": [
+    {"facetParameter": "locationMainGroup", "values": [
+        {"facetParameter": "locations", "values": [
+            {"descriptor": "Spain - Barcelona", "id": "bcn-site"},
+            {"descriptor": "Madrid", "id": "mad-site"},
+            {"descriptor": "Basel", "id": "basel-site"}]}]},
+]}
+
+
+async def _search_with(monkeypatch, src, facets):
+    bodies = []
+
+    async def fake_post(url, payload, timeout=30):
+        bodies.append(payload)
+        return facets if payload["searchText"] == "" else LIST
+
+    async def no_detail(url, timeout=30):
+        return {"jobPostingInfo": {}}
+
+    monkeypatch.setattr(src, "_post_json", fake_post)
+    monkeypatch.setattr(src, "_get_json", no_detail)
+    monkeypatch.setattr(src, "_polite_pause", _noop)
+    await src.fetch()
+    return [b for b in bodies if b["searchText"]]
+
+
+@pytest.mark.asyncio
+async def test_a_country_facet_restricts_every_search(monkeypatch):
+    src = source(search_terms=["data analyst"], countries=["es"])
+    searches = await _search_with(monkeypatch, src, COUNTRY_FACETS)
+    # The country facet wins over the sites.
+    assert searches[0]["appliedFacets"] == {"Location_Country": ["es-id"]}
+
+
+@pytest.mark.asyncio
+async def test_the_sites_in_the_country_stand_in_for_a_missing_country_facet(monkeypatch):
+    """AstraZeneca, Roche, Nike only list their sites."""
+    src = source(search_terms=["data analyst"], countries=["ES"])
+    searches = await _search_with(monkeypatch, src, SITE_FACETS)
+    assert searches[0]["appliedFacets"] == {"locations": ["bcn-site", "mad-site"]}
+
+
+@pytest.mark.asyncio
+async def test_no_facet_for_the_country_searches_the_world(monkeypatch):
+    src = source(search_terms=["data analyst"], countries=["PT"])
+    searches = await _search_with(monkeypatch, src, SITE_FACETS)
+    assert "appliedFacets" not in searches[0]
+
+
+@pytest.mark.asyncio
+async def test_without_countries_no_facet_call_is_made(monkeypatch):
+    src = source(search_terms=["data analyst"])
+    bodies = []
+
+    async def fake_post(url, payload, timeout=30):
+        bodies.append(payload)
+        return LIST
+
+    async def no_detail(url, timeout=30):
+        return {"jobPostingInfo": {}}
+
+    monkeypatch.setattr(src, "_post_json", fake_post)
+    monkeypatch.setattr(src, "_get_json", no_detail)
+    monkeypatch.setattr(src, "_polite_pause", _noop)
+    await src.fetch()
+    assert [b["searchText"] for b in bodies] == ["data analyst"]
+    assert "appliedFacets" not in bodies[0]

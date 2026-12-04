@@ -176,7 +176,8 @@ async def test_the_options_of_the_page_are_translated(db):
     assert english["options"]["languages"]["de"] == "German"
     assert french["options"]["skill_levels"]["working"] == "Autonome"
     assert english["options"]["skill_levels"]["working"] == "Independent"
-    assert french["options"]["levels"]["internship"] == "Stage / apprentissage"
+    assert french["options"]["levels"]["internship"] == "Stage"
+    assert french["options"]["levels"]["apprenticeship"] == "Alternance"
     assert re.match(r"^[A-Z]", english["options"]["levels"]["confirme"])
 
 

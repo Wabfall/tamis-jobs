@@ -641,6 +641,30 @@ def _m51_interviews(conn: sqlite3.Connection) -> None:
                      "INTEGER NOT NULL DEFAULT 0")
 
 
+def _m52_email_verification(conn: sqlite3.Connection) -> None:
+    """Email confirmation and reset by email (2026-11-30).
+
+    `users.email_verified_at`: when the account proved it receives mail at
+    its address, NULL until then. One-time links learn the "verify" purpose.
+    """
+    present = {row[1] for row in conn.execute("PRAGMA table_info(users)")}
+    if "email_verified_at" not in present:
+        conn.execute("ALTER TABLE users ADD COLUMN email_verified_at TEXT")
+    _rebuild(conn, "one_time_tokens", """
+        CREATE TABLE {name} (
+            token_hash TEXT PRIMARY KEY,
+            purpose TEXT NOT NULL
+                CHECK (purpose IN ('invite', 'reset', 'telegram', 'gmail',
+                                   'verify')),
+            email TEXT,
+            user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+            created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+            expires_at TEXT NOT NULL,
+            used_at TEXT
+        )""", ("token_hash", "purpose", "email", "user_id", "created_by",
+               "expires_at", "used_at"), add_owner=False)
+
+
 MIGRATIONS: list[Migration] = [
     (1, "accounts, sessions and single-use links", _m1_accounts),
     (2, "opportunities per user", _m2_opportunities),
@@ -668,6 +692,7 @@ MIGRATIONS: list[Migration] = [
     (49, "relative thresholds; fidelity per night", _m49_thresholds_and_fidelity),
     (50, "Gmail per account", _m50_user_gmail),
     (51, "applications: interview date, reminders done", _m51_interviews),
+    (52, "users: email confirmation; links: verify", _m52_email_verification),
 ]
 
 

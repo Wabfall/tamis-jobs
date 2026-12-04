@@ -253,3 +253,24 @@ async def test_the_token_carries_the_scope_the_search_endpoint_requires(monkeypa
     await src._token()
 
     assert session.bodies[0]["scope"] == "api_offresdemploiv2 o2dsoffre"
+
+
+def _offer(**fields):
+    entry = {"id": "1", "intitule": "Data Analyst (H/F)", "lieuTravail": {},
+             "entreprise": {}, "salaire": {}}
+    entry.update(fields)
+    return FranceTravailSource(client_id="a", client_secret="b")._parse(
+        {"resultats": [entry]})[0]
+
+
+def test_a_freelance_title_is_a_mission():
+    """Users audit 2026-11-30: "… - Freelance (H/F)" was filed as permanent."""
+    assert _offer(intitule="WOLD I Analytics engineer - Freelance (H/F)").contract == "contractor"
+
+
+def test_the_liberal_contract_type_is_a_mission():
+    assert _offer(typeContrat="LIB").contract == "contractor"
+
+
+def test_an_ordinary_offer_stays_permanent():
+    assert _offer(typeContrat="CDI").contract == "permanent"

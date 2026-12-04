@@ -107,6 +107,11 @@ def estimate_net_delta(job: Job, finance: FinanceConfig) -> int | None:
             logger.error("baseline city %s missing from finance config",
                          finance.baseline_city)
         return None
+    # No current pay declared: there is nothing to compare with. Counting it
+    # as 0 € made every salary a large gain — money pinned at 100 for any
+    # account that left the field empty (2026-11-30 users audit).
+    if finance.current_net_monthly <= 0:
+        return None
 
     gross, tax_rate = annual_gross_eur(job, finance)
     if gross is None:
@@ -156,7 +161,11 @@ def housing_difficulty_for(job: Job, finance: FinanceConfig) -> tuple[int | None
 
     Remote work can also imply a move. Without a chosen future residence, the
     difficulty stays unknown. In the current city, this axis does not apply.
+    Without a current city, whether the offer implies a move at all is
+    unknown: a Parisian would be charged Paris's housing hunt.
     """
+    if not finance.baseline_city:
+        return None, ""
     key = (finance.remote_residence_city if detect_work_mode(job) == "remote"
            else city_key(job.location))
     if key is None or key == finance.baseline_city:
@@ -217,7 +226,8 @@ _SENIOR = re.compile(
 )
 
 
-def effective_seniority(title: str, model_fit: str | None) -> str:
+def effective_seniority(title: str, model_fit: str | None,
+                        years_experience: int = 0) -> str:
     """The seniority verdict, corrected by the title when it is clear-cut.
 
     The prompt judged the gap on "three years of experience" while the profile
@@ -229,7 +239,13 @@ def effective_seniority(title: str, model_fit: str | None) -> str:
     fit = model_fit or "match"
     if _ABOVE_SENIOR.search(title or ""):
         return "under"
-    if fit == "under" and _SENIOR.search(title or ""):
+    senior_title = bool(_SENIOR.search(title or ""))
+    # "Senior" is fine for the owner's four years, not for a junior: below
+    # `preferences.JUNIOR_YEARS` declared years, the word itself means "above my level".
+    # 0 is the form's silence, read as no information.
+    if senior_title and 0 < years_experience < preferences.JUNIOR_YEARS:
+        return "under"
+    if fit == "under" and senior_title:
         return "match"
     return fit
 
@@ -318,7 +334,8 @@ def assemble_lines(job: Job, result: ScoreResult, money: int | None,
     replaced it. The points always add up to the total.
     """
     base = weighted_score(result, money, weights, housing)
-    fit = effective_seniority(job.title, result.seniority_fit)
+    years_experience = getattr(prefs, "years_experience", 0) if prefs else 0
+    fit = effective_seniority(job.title, result.seniority_fit, years_experience)
     mission = is_mission(job)
     lines: list[tuple[str, int]] = [("base", base)]
 
@@ -360,7 +377,8 @@ def assemble_lines(job: Job, result: ScoreResult, money: int | None,
             job, prefs.paris_tier_ladder, is_mission=mission, region=region
         ))
         penalty("role", preferences.role_points(job, prefs.role_penalty))
-        penalty("years", preferences.years_points(job, prefs.years_required_penalty))
+        penalty("years", preferences.years_points(
+            job, prefs.years_required_penalty, years_experience))
         penalty("level", preferences.level_points(
             job, getattr(prefs, "levels", None),
             getattr(prefs, "level_penalty", 0)))

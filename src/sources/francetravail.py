@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 from datetime import datetime, timezone
 
 from src.models import Job
@@ -202,6 +203,7 @@ class FranceTravailSource(BaseSource):
                     remote=looks_remote(
                         f"{place.get('libelle', '')} {entry.get('intitule', '')}"
                     ),
+                    contract=_contract(entry),
                 )
             )
         return jobs
@@ -216,3 +218,17 @@ def _parse_date(value: str | None) -> datetime | None:
         logger.warning("francetravail: unparsable date %r", value)
         return None
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
+
+# Self-employed work: the "LIB" contract type (profession libérale), or a title
+# saying so. Without it, "Analytics engineer - Freelance" was filed as a
+# permanent job (users audit, 2026-11-30).
+_FREELANCE_TITLE = re.compile(r"\b(freelance|free-lance|ind[ée]pendant|portage)\b",
+                              re.IGNORECASE)
+
+
+def _contract(entry: dict) -> str:
+    if (entry.get("typeContrat") or "").upper() == "LIB" \
+            or _FREELANCE_TITLE.search(entry.get("intitule") or ""):
+        return "contractor"
+    return "permanent"

@@ -30,6 +30,7 @@ from src.desk.telegram_api import add_routes as add_telegram_routes
 from src.auth.middleware import auth_middleware
 from src.i18n import gettext, user_language
 from src.i18n.web import language_middleware
+from src.auth.emails import MAILER
 from src.auth.pages import RESET_SENDER
 from src.auth.pages import add_routes as add_auth_routes
 from src.prospect_search import ProspectSearcher
@@ -61,7 +62,10 @@ from src.sources.avature import AvatureSource
 from src.sources.breezy import BreezySource
 from src.sources.base import BaseSource, SourceBlocked
 from src.sources.eightfold import EightfoldSource
+from src.mailer import Mailer
+from src.sources.adzuna import AdzunaSource
 from src.sources.francetravail import FranceTravailSource
+from src.sources.infojobs import InfoJobsSource
 from src.sources.greenhouse import GreenhouseSource
 from src.sources.html_site import HtmlSiteSource
 from src.sources.lever import LeverSource
@@ -233,6 +237,7 @@ def build_sources(config: Config) -> list[BaseSource]:
             _add(sources, company.tier, names=company.names, source=WorkdaySource(
                 tenant=company.tenant, site=company.site, dc=company.dc,
                 theme=company.theme, title_filter=title_filter,
+                countries=company.countries,
             ))
             continue
         _add(sources, company.tier, names=company.names,
@@ -263,6 +268,23 @@ def build_sources(config: Config) -> list[BaseSource]:
                 "francetravail enabled but FRANCE_TRAVAIL_CLIENT_ID / "
                 "_SECRET are missing — source ignored"
             )
+
+    # The national APIs (docs/sources-europe.md): same rule as France
+    # Travail, a missing key is a warning, never a failed start.
+    for section, build, secrets in (
+            (config.adzuna, lambda c: AdzunaSource(
+                max_pages=c.max_pages, max_days_old=c.max_days_old),
+             "ADZUNA_APP_ID / ADZUNA_APP_KEY"),
+            (config.infojobs, lambda c: InfoJobsSource(max_pages=c.max_pages),
+             "INFOJOBS_CLIENT_ID / INFOJOBS_CLIENT_SECRET")):
+        if not section.enabled:
+            continue
+        source = build(section)
+        if source.configured:
+            sources.append(source)
+        else:
+            logger.warning("%s enabled but %s are missing — source ignored",
+                           source.name, secrets)
 
     for factory in registry.source_factories:
         sources.extend(factory(config))
@@ -302,6 +324,9 @@ def load_profile(path: str = "config/profile.yaml") -> str:
 # read (an aggregator walking its queries) stays well under; a source can say
 # otherwise with a `fetch_timeout` attribute.
 SOURCE_TIMEOUT_S = 600
+# Stored model failures retried per cycle (`Database.get_stored_failures`):
+# four cycles a day drain an outage of a thousand offers in under two days.
+RETRY_STORED_PER_CYCLE = 150
 
 
 def plan_cycle(sources, db, settings: "search_plan.Settings",
@@ -457,6 +482,15 @@ async def run_collect_cycle(sources, db, notifier, llm, search, finance,
         if plan is not None and source.plan_sources:
             search_plan.record_runs(db, source.ran, Counter(
                 job.query for job in collected if job.query))
+    # The failures of earlier cycles, retried without waiting for a source to
+    # bring them back (see `Database.get_stored_failures`). A slice per cycle,
+    # so that an outage's backlog does not land on the model all at once.
+    fetched_ids = {job.id for job in collected}
+    for job in db.get_stored_failures(limit=RETRY_STORED_PER_CYCLE,
+                                      max_age_days=search.max_age_days):
+        if job.id not in fetched_ids:
+            collected.append(job)
+
     tracker.save()
     rhythm.save()
     # For the admin page: the last read of each source survives a restart.
@@ -1016,6 +1050,11 @@ async def main():
             language, "🔑 To choose a new password, open this link within the "
                       "hour: {url}\nNot you? Ignore this message.", url=url))
     app[RESET_SENDER] = _send_reset
+    # Reset links and address confirmations by email (SMTP_* variables);
+    # without them, resets go through Telegram as before.
+    mailer = Mailer.from_env()
+    app[MAILER] = mailer
+    logger.info(mailer.describe())
     add_board_routes(app, db, ProspectSearcher(
         openrouter, config.llm.application_model, usage_db=db,
         cost_eur=llm.cost_eur,

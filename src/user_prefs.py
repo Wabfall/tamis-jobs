@@ -328,6 +328,7 @@ class ScoringPrefs:
         """
         s = cfg.search
         location = owner_zones(cfg)
+        facts = candidate_facts(cfg, profile_text)
         return cls(
             weights=dict(s.weights),
             seniority_penalty=dict(s.seniority_penalty),
@@ -343,6 +344,7 @@ class ScoringPrefs:
                     s.preferences.role_penalty),
                 region_bonus={}, city_bonus={},
                 level_penalty=DEFAULT_LEVEL_PENALTY,
+                years_experience=facts["years_experience"],
                 zones=location["zones"],
                 remote_bonus=_remote_bonus(location["remote"],
                                            location["remote_bonus"])),
@@ -352,7 +354,7 @@ class ScoringPrefs:
             digest_threshold=s.digest_threshold,
             digest_size=s.digest_size,
             profile_text=profile_text,
-            **candidate_facts(cfg, profile_text),
+            **facts,
             **owner_search_facts(cfg),
         )
 
@@ -382,9 +384,10 @@ JOB_IDS = tuple(taxonomy.JOBS)
 
 # The version of the stored document. 1: batch 3's form (2026-09-21).
 # 2: jobs, countries, levels, companies (2026-10-09). 3: zones, instead of
-# the region and city bonuses (2026-10-09). An older document is migrated
-# when read (`migrate`).
-SCHEMA_VERSION = 3
+# the region and city bonuses (2026-10-09). 4: internship and
+# apprenticeship, lead and staff as separate levels (2026-12-04). An older
+# document is migrated when read (`migrate`).
+SCHEMA_VERSION = 4
 # Guided profile, skill levels and explicit exclusions are additive, with
 # empty defaults: old documents need no migration or score change.
 SKILL_LEVELS = ("beginner", "working", "advanced", "expert")
@@ -459,7 +462,10 @@ class UserPreferences:
     mission_terms: dict[str, int] = field(
         default_factory=lambda: _search_default("mission_terms"))
     esn_ok_cdi: bool = False
-    esn_ok_freelance: bool = True
+    # Off by default (2026-11-30 users audit): left on, consultancy missions
+    # filled the top of every account that ticked freelance. The owner keeps
+    # it on through `from_config`.
+    esn_ok_freelance: bool = False
     # Location (schema 3). Zones {place, radius_km, bonus, excluded} of the
     # gazetteer (`src/places.py`); the most precise one covering the offer
     # decides. `zones_only` sets aside what is outside the zones. `remote`
@@ -1131,6 +1137,7 @@ def to_scoring(p: UserPreferences) -> ScoringPrefs:
             paris_tier_ladder=dict(p.paris_tier_ladder),
             role_penalty=_role_penalty(p),
             years_required_penalty=dict(p.years_required_penalty),
+            years_experience=p.years_experience,
             onsite_days_penalty=dict(p.onsite_days_penalty),
             grand_ouest_ceiling=p.grand_ouest_ceiling,
             levels=list(p.levels),
@@ -1323,6 +1330,33 @@ def _migrate_v2(data: dict) -> dict:
     return out
 
 
+# Schema 3's merged levels, and the level each one gained in schema 4.
+_SPLIT_LEVELS = {"internship": "apprenticeship", "lead": "staff"}
+
+
+def _migrate_v3(data: dict) -> dict:
+    """A schema 3 document to schema 4: the split levels keep their meaning.
+
+    "internship" meant internship or apprenticeship, "lead" meant lead or
+    staff: a document that targeted or excluded one of them now names both,
+    so no offer changes side.
+    """
+    out = dict(data)
+    for name in ("levels", "excluded_levels"):
+        levels = out.get(name)
+        if not isinstance(levels, list):
+            continue
+        split = []
+        for level in levels:
+            split.append(level)
+            added = _SPLIT_LEVELS.get(level)
+            if added and added not in levels:
+                split.append(added)
+        out[name] = split
+    out["schema_version"] = 4
+    return out
+
+
 def migrate(data: dict) -> dict:
     """A stored document, brought to the current schema. Pure: no database,
     no config."""
@@ -1332,6 +1366,8 @@ def migrate(data: dict) -> dict:
         data = _migrate_v1(data)
     if data.get("schema_version") < 3:
         data = _migrate_v2(data)
+    if data.get("schema_version") < 4:
+        data = _migrate_v3(data)
     return data
 
 

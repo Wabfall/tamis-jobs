@@ -39,6 +39,10 @@ class PreferenceConfig:
     # single threshold: "senior at three or four years is fine, at ten the gap
     # is too big".
     years_required_penalty: dict[str, int] = field(default_factory=dict)
+    # The declared years of experience, which make `years_required_penalty`
+    # and the "Senior" title relative to the person. 0 = unknown: only the
+    # absolute steps apply (the config path, account no. 1's legacy scorer).
+    years_experience: int = 0
     # Points removed by days on site. Keys are integers from 0 to 5; a missing
     # key is worth zero, so 0, 1 and 2 days cost nothing.
     onsite_days_penalty: dict[int, int] = field(default_factory=dict)
@@ -207,6 +211,28 @@ class AmazonConfig:
 
 
 @dataclass
+class AdzunaConfig:
+    """The aggregator with a documented API (GB, DE, NL, IT, ES, BE).
+    Requires ADZUNA_APP_ID and ADZUNA_APP_KEY; skipped with a warning without
+    them."""
+    enabled: bool = False
+    # The free key allows 250 calls a day: 10 queries x 2 pages x 4 cycles.
+    max_queries_per_cycle: int = 10
+    max_pages: int = 2
+    max_days_old: int = 7
+
+
+@dataclass
+class InfoJobsConfig:
+    """Spain's first generalist board, official API. Requires
+    INFOJOBS_CLIENT_ID and INFOJOBS_CLIENT_SECRET; skipped with a warning
+    without them."""
+    enabled: bool = False
+    max_queries_per_cycle: int = 15
+    max_pages: int = 2
+
+
+@dataclass
 class FranceTravailConfig:
     """Exhaustive on France, but it waits for two OAuth secrets.
 
@@ -320,6 +346,9 @@ class CompanyRef:
     path: str = ""
     # SuccessFactors requires a locale: without it, HTTP 400.
     locale: str = ""
+    # Workday only: ISO2 countries a global tenant is searched in (its
+    # `locationCountry` facet). Empty: the whole world, as before.
+    countries: list[str] = field(default_factory=list)
     # Names under which the employer publishes elsewhere, when its slug does
     # not guess them: `psg` does not look like "Paris Saint-Germain".
     names: list[str] = field(default_factory=list)
@@ -335,6 +364,8 @@ class Config:
     companies: list[CompanyRef] = field(default_factory=list)
     amazon: AmazonConfig = field(default_factory=AmazonConfig)
     francetravail: FranceTravailConfig = field(default_factory=FranceTravailConfig)
+    adzuna: AdzunaConfig = field(default_factory=AdzunaConfig)
+    infojobs: InfoJobsConfig = field(default_factory=InfoJobsConfig)
     html_sites: list[HtmlSite] = field(default_factory=list)
     employers: list[Employer] = field(default_factory=list)
     mail: MailConfig = field(default_factory=MailConfig)
@@ -435,6 +466,7 @@ def load_config(path: str = "config.yml") -> Config:
             domain=entry.get("domain", ""),
             path=entry.get("path", ""),
             locale=entry.get("locale", ""),
+            countries=[str(c).upper() for c in entry.get("countries", [])],
             names=list(entry.get("names", [])),
         )
         for theme, entries in raw.get("companies", {}).items()
@@ -537,6 +569,8 @@ def load_config(path: str = "config.yml") -> Config:
         ),
         amazon=AmazonConfig(**src.get("amazon", {})),
         francetravail=FranceTravailConfig(**src.get("francetravail", {})),
+        adzuna=AdzunaConfig(**src.get("adzuna", {})),
+        infojobs=InfoJobsConfig(**src.get("infojobs", {})),
         html_sites=[HtmlSite(**entry) for entry in src.get("html_sites", [])],
         companies=companies,
         employers=[

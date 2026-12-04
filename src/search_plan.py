@@ -52,6 +52,11 @@ logger = logging.getLogger(__name__)
 FRANCE_TRAVAIL = "francetravail"
 # France Travail only serves France.
 _FT_COUNTRIES = {"FR"}
+ADZUNA = "adzuna"
+INFOJOBS = "infojobs"
+# The countries each national API serves (see their sources).
+_ADZUNA_COUNTRIES = {"GB", "DE", "NL", "IT", "ES", "BE"}
+_INFOJOBS_COUNTRIES = {"ES"}
 
 # Tiling a region or a country only keeps as centres the cities of at least
 # 20,000 inhabitants: that is where the offers are, and tiling every village
@@ -214,12 +219,37 @@ class FranceTravailPlanner(Planner):
         return out
 
 
+class NationalApiPlanner(Planner):
+    """An official API searched by term over a whole country, newest first:
+    Adzuna, InfoJobs. The accounts' zones sort what comes back; a query per
+    city would multiply calls a free quota counts."""
+
+    def __init__(self, source: str, countries: set[str], cfg=None):
+        self.source = source
+        self.countries = countries
+        self.cfg = cfg
+
+    def quotas(self) -> dict[str, int]:
+        section = getattr(self.cfg, self.source, None)
+        if section is None or not section.enabled:
+            return {}
+        return {self.source: section.max_queries_per_cycle}
+
+    def plan(self, term_text, cc, askers, principal, active) -> list[Query]:
+        if self.source not in active or cc not in self.countries or not askers:
+            return []
+        return [Query(self.source, term_text, cc, contracts=contracts_of(askers),
+                      users=ids_of(askers))]
+
+
 def default_planners(cfg=None) -> tuple:
     """The core's planner and every extension's, built from `cfg` (or with
     their defaults)."""
     from src import extensions
 
     return (FranceTravailPlanner(cfg),
+            NationalApiPlanner(ADZUNA, _ADZUNA_COUNTRIES, cfg),
+            NationalApiPlanner(INFOJOBS, _INFOJOBS_COUNTRIES, cfg),
             *(factory(cfg) for factory in extensions.current().planner_factories))
 
 

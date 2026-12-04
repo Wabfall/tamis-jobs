@@ -601,6 +601,18 @@ sources:
     max_pages: 4
     enabled: true
     max_queries_per_cycle: 20
+  # National job APIs with a free key (see .env.example): Adzuna serves GB,
+  # DE, NL, IT, ES and BE, InfoJobs Spain. Skipped with a warning when on
+  # without their keys.
+  adzuna:
+    enabled: false
+    max_queries_per_cycle: 10
+    max_pages: 2
+    max_days_old: 7
+  infojobs:
+    enabled: false
+    max_queries_per_cycle: 15
+    max_pages: 2
   html_sites: []
 mail:
   senders:

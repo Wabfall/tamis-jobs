@@ -391,8 +391,10 @@ countries:
 
 # The levels a person can target.
 levels:
-  internship: Internship / apprenticeship
+  internship: Internship
+  apprenticeship: Apprenticeship / work-study
   junior: Junior (0-2 years)
   confirme: Mid-level (2-5 years)
   senior: Senior (5+ years)
-  lead: Lead / staff
+  lead: Lead / head
+  staff: Staff / principal

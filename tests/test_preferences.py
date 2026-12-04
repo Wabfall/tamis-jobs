@@ -317,7 +317,7 @@ def test_a_ceiling_of_zero_disables_the_rule():
 # --- batch 6 of open preferences: place from reference data, levels, liked
 # companies -------------------------------------------------------------------
 
-from src.preferences import level_of, level_points, liked_points, place_region
+from src.preferences import level_of, level_points, levels_of, liked_points, place_region
 
 
 def test_the_referential_gives_the_same_classes_as_the_regexes():
@@ -348,7 +348,10 @@ def test_the_ladder_and_the_ceiling_take_the_class_they_are_given():
 
 def test_the_title_says_the_level_first():
     assert level_of(make_job(title="Lead Data Engineer")) == "lead"
-    assert level_of(make_job(title="Staff Engineer, Data")) == "lead"
+    assert level_of(make_job(title="Head of Data")) == "lead"
+    assert level_of(make_job(title="Staff Engineer, Data")) == "staff"
+    assert level_of(make_job(title="Principal Data Engineer")) == "staff"
+    assert level_of(make_job(title="Architecte data")) == "staff"
     assert level_of(make_job(title="Senior Data Engineer")) == "senior"
     assert level_of(make_job(title="Ingénieur data confirmé")) == "confirme"
     assert level_of(make_job(title="Junior Data Engineer")) == "junior"
@@ -382,3 +385,18 @@ def test_a_liked_company_is_recognised_by_its_leading_words():
     assert liked_points(make_job(company="Oxylane Decathlon"), liked_ones) == 0
     assert liked_points(make_job(company="Algolia"), liked_ones) == 0
     assert liked_points(make_job(company="Decathlon"), {}) == 0
+
+
+def test_a_title_naming_both_levels_of_a_pair_has_both():
+    assert levels_of(make_job(title="Stage ou alternance - Data")) == \
+        ["internship", "apprenticeship"]
+    assert levels_of(make_job(title="Staff / Lead Data Engineer")) == ["lead", "staff"]
+    assert levels_of(make_job(title="Alternance data analyst")) == ["apprenticeship"]
+    assert levels_of(make_job(title="Data Engineer")) == []
+
+
+def test_a_level_penalty_spares_an_offer_if_one_of_its_levels_is_targeted():
+    both = make_job(title="Stage ou alternance - Data")
+    assert level_points(both, ["apprenticeship"], 10) == 0
+    assert level_points(both, ["senior"], 10) == 10
+    assert level_points(make_job(title="Staff Data Engineer"), ["lead"], 10) == 10

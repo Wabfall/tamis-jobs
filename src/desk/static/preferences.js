@@ -813,9 +813,11 @@ function renderExperiences() {
   });
 }
 var EXCLUSION_LEVEL_WORDS = {
-  internship: ["internship", "intern", "stage", "stagiaire", "alternance", "alternant", "alternante", "apprenticeship", "apprentice", "apprenti", "apprentie", "apprentissage", "working student", "werkstudent", "praktikum", "praktikant"],
+  internship: ["internship", "intern", "stage", "stagiaire", "praktikum", "praktikant"],
+  apprenticeship: ["alternance", "alternant", "alternante", "apprenticeship", "apprentice", "apprenti", "apprentie", "apprentissage", "working student", "werkstudent"],
   junior: ["junior", "graduate", "trainee", "entry level", "entry-level"],
-  lead: ["staff", "principal", "lead", "head of"]
+  lead: ["lead", "head of"],
+  staff: ["staff", "principal"]
 };
 function exclusionLevel(word) {
   return Object.keys(EXCLUSION_LEVEL_WORDS).filter(function (level) { return EXCLUSION_LEVEL_WORDS[level].indexOf(fold(word)) >= 0; })[0];

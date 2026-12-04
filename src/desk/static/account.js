@@ -57,8 +57,36 @@
     }
   }
 
+  function paintEmail(me) {
+    var button = $("email-verify");
+    var back = new URLSearchParams(window.location.search).get("email");
+    if (me.email_verified_at) {
+      button.hidden = true;
+      say("email-status", back === "verified"
+        ? t("Address confirmed. Thank you!")
+        : t("{email}, confirmed on {when}.", { email: me.email, when: me.email_verified_at.slice(0, 10) }), true);
+    } else if (!me.mail_available) {
+      button.hidden = true;
+      say("email-status", t("{email}, not confirmed yet. Email is not available on this server.", { email: me.email }), false);
+    } else {
+      button.hidden = false;
+      say("email-status", t("{email}, not confirmed yet.", { email: me.email }), false);
+    }
+  }
+
+  $("email-verify").addEventListener("click", function () {
+    $("email-verify").disabled = true;
+    send("/verify-email").then(function (b) {
+      say("email-status", b.already ? t("Address already confirmed.")
+        : t("Link sent: open it from your inbox within two days (check your spam)."), true);
+    }).catch(function (e) {
+      say("email-status", e.message, false);
+    }).then(function () { $("email-verify").disabled = false; });
+  });
+
   fetch(API).then(function (r) { return r.json(); }).then(function (me) {
     $("who").textContent = t("Signed in as {email}.", { email: me.email });
+    paintEmail(me);
     paintGmail(me.gmail);
     var word = window.I18N.lang === "en" ? "DELETE" : "SUPPRIMER";
     $("d-confirm-label").textContent = t("Type {word} to confirm", { word: word });

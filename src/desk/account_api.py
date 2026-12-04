@@ -14,6 +14,7 @@ from pathlib import Path
 
 from aiohttp import web
 
+from src.auth import emails
 from src.auth.guards import current_user
 from src.auth.passwords import MIN_PASSWORD_LENGTH
 from src.auth.sessions import (SessionStore,
@@ -82,10 +83,44 @@ async def account_handler(request):
         gmail = gmail_accounts.GmailAccounts(_db(request), app).get(user.id)
     return web.json_response({
         "email": user.email, "display_name": user.display_name,
+        "email_verified_at": user.email_verified_at,
+        "mail_available": emails.mailer_of(request.app) is not None,
         "telegram_linked": bool(user.telegram_chat_id),
         "is_owner": user.id == OWNER_USER_ID,
         "gmail": {"available": app is not None, "connection": gmail},
     })
+
+
+# --- email confirmation --------------------------------------------------------
+
+# One confirmation email per account every few minutes: the button must not
+# become a way to flood an inbox.
+VERIFY_COOLDOWN = timedelta(minutes=5)
+_LAST_VERIFY_SENT: dict[int, datetime] = {}
+
+
+async def verify_email_handler(request):
+    """Sends the account a link confirming its address."""
+    user = current_user(request)
+    if user.email_verified_at:
+        return web.json_response({"already": True})
+    if emails.mailer_of(request.app) is None:
+        return web.json_response(
+            {"error": tr("Email is not available on this server.")}, status=503)
+    now = datetime.now(timezone.utc)
+    last = _LAST_VERIFY_SENT.get(user.id)
+    if last is not None and now - last < VERIFY_COOLDOWN:
+        return web.json_response(
+            {"error": tr("A link was sent a moment ago: check your inbox and spam.")},
+            status=429)
+    _LAST_VERIFY_SENT[user.id] = now
+    sent = await emails.send_verification(
+        request.app, OneTimeTokens(_db(request)), user, emails.link_base(request))
+    if not sent:
+        _LAST_VERIFY_SENT.pop(user.id, None)
+        return web.json_response(
+            {"error": tr("The email could not be sent. Try again later.")}, status=502)
+    return web.json_response({"sent": True})
 
 
 # --- password ------------------------------------------------------------------
@@ -284,6 +319,7 @@ def add_routes(app: web.Application, *, gmail_app=None,
     app.router.add_get("/board/account.js", script)
     app.router.add_get("/board/api/account", account_handler)
     app.router.add_post("/board/api/account/password", password_handler)
+    app.router.add_post("/board/api/account/verify-email", verify_email_handler)
     app.router.add_get("/board/api/account/export", export_handler)
     app.router.add_post("/board/api/account/delete", delete_handler)
     app.router.add_get("/board/account/gmail/connect", gmail_connect)

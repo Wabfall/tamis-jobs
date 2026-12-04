@@ -36,6 +36,11 @@ body[data-page="account"] button.delete { background: var(--status-danger-text);
     <main class="app-content" id="main-content">
       <div class="page-heading"><div><p class="eyebrow">{{MY ACCOUNT}}</p><h1>{{Your account, in your hands.}}</h1><p class="page-description" id="who"></p></div></div>
       <div class="account-grid">
+        <section class="card" aria-labelledby="h-email">
+          <h2 id="h-email">{{Email address}}</h2>
+          <p class="status" id="email-status" role="status"></p>
+          <div class="actions"><button type="button" id="email-verify" hidden>{{Send me a confirmation link}}</button></div>
+        </section>
         <section class="card" aria-labelledby="h-gmail">
           <h2 id="h-gmail">{{Follow-up by email}}</h2>
           <p>{{Connect your Gmail box: acknowledgements, interview invitations and refusals move your applications forward on their own. Read-only access; the emails' text is never stored.}}</p>

@@ -9,14 +9,15 @@
     short: t("Password too short: at least 12 characters."),
     name: t("Enter the name to display."),
     reset: t("Password changed. You can sign in."),
-    sent: t("If this address has an account linked to Telegram, a link to choose a new password has just been sent there. It is valid for one hour. Otherwise, ask the administrator.")
+    sent: t("If this address has an account, a link to choose a new password has just been sent to it by email (or on Telegram). It is valid for one hour. Nothing within a few minutes? Check your spam, or ask the administrator."),
+    verified: t("Address confirmed. You can sign in.")
   };
   var params = new URLSearchParams(window.location.search);
   var code = params.get("error");
   var box = document.getElementById("message");
   if (box && code && Object.prototype.hasOwnProperty.call(MESSAGES, code)) {
     box.textContent = MESSAGES[code];
-    box.className = code === "reset" || code === "sent" ? "info" : "error";
+    box.className = code === "reset" || code === "sent" || code === "verified" ? "info" : "error";
     box.hidden = false;
   }
   // A failed sign-in comes back through a redirect, which empties the form.

@@ -7,7 +7,7 @@ import pytest
 from src.config import load_config
 from src.database import Database
 from src.main import load_profile
-from src.user_prefs import (PreferencesError, UserPreferences, ensure_owner_preferences,
+from src.user_prefs import (SCHEMA_VERSION, PreferencesError, UserPreferences, ensure_owner_preferences,
                             from_config, load, save, saved_at, validate)
 from src.users import OWNER_USER_ID, UserRepository
 from tests.conftest import EXAMPLE_CONFIG
@@ -198,13 +198,23 @@ def _store_raw(db, user_id, data):
             (user_id, json.dumps(data)))
 
 
+def test_a_stored_v3_document_splits_its_levels(db, alice):
+    _store_raw(db, alice.id, {"schema_version": 3,
+                              "excluded_levels": ["internship", "lead"]})
+
+    p = load(db, alice.id)
+
+    assert p.schema_version == SCHEMA_VERSION
+    assert p.excluded_levels == ["internship", "apprenticeship", "lead", "staff"]
+
+
 def test_a_stored_v1_document_is_read_as_v2(db, alice):
     _store_raw(db, alice.id, {"wanted_families": ["data_eng"],
                               "digest_size": 8})
 
     p = load(db, alice.id)
 
-    assert p.schema_version == 3
+    assert p.schema_version == SCHEMA_VERSION
     assert p.digest_size == 8
     assert "data_engineer" in p.jobs
     assert p.countries == ["FR"]
@@ -223,7 +233,7 @@ def test_a_stored_v2_document_gets_zones(db, alice):
 
     p = load(db, alice.id)
 
-    assert p.schema_version == 3
+    assert p.schema_version == SCHEMA_VERSION
     zones = {z["place"]: (z["bonus"], z["excluded"]) for z in p.zones}
     assert zones["fr:country:fr"] == (5, False)
     assert zones["fr:region:bretagne"] == (18, False)

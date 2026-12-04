@@ -7,6 +7,7 @@ from urllib.parse import urlencode
 
 from aiohttp import web
 
+from src.auth import emails
 from src.auth.limiter import LoginLimiter
 from src.auth.middleware import SESSIONS
 from src.auth.passwords import MIN_PASSWORD_LENGTH
@@ -130,6 +131,10 @@ async def invitation_submit(request):
                                        str(form["password"]))
     except ValueError:
         return _see_other("/board/login?error=exists")
+    # The invitation may have travelled by any channel: the address still
+    # has to prove it receives mail.
+    await emails.send_verification(request.app, tokens, user,
+                                   emails.link_base(request))
     return _signed_in(_see_other(AFTER_INVITATION), request, user.id)
 
 
@@ -169,12 +174,13 @@ async def forgot_page(request):
 
 
 async def forgot_submit(request):
-    """Sends a reset link to the account's Telegram, if it is linked.
+    """Sends a reset link to the account's address by email when outgoing
+    mail is configured, otherwise to its Telegram if linked.
 
     The answer is the same whatever happens — unknown address, inactive
-    account, no Telegram, sending failed: the page must not tell a stranger
+    account, no channel, sending failed: the page must not tell a stranger
     which addresses have an account. The limiter, shared with sign-in,
-    keeps the page from becoming a way to flood someone's Telegram.
+    keeps the page from becoming a way to flood someone's inbox.
     """
     form = await request.post()
     email = normalise_email(str(form.get("email", "")))
@@ -183,20 +189,46 @@ async def forgot_submit(request):
     if limiter.blocked(ip, email):
         return _see_other("/board/login?error=throttled")
     limiter.failure(ip, email)
-    sender = request.app.get(RESET_SENDER)
     user = request.app[USERS].get_by_email(email) if email else None
-    if sender is not None and user is not None and user.is_active \
-            and user.telegram_chat_id:
-        token = request.app[TOKENS].issue("reset", email=user.email,
-                                          user_id=user.id, ttl=RESET_TTL)
-        origin = request.headers.get("Origin")
-        base = origin.rstrip("/") if origin else f"{request.scheme}://{request.host}"
-        try:
-            await sender(user, f"{base}/board/reset/{token}")
+    if user is None or not user.is_active:
+        return _see_other("/board/login?error=sent")
+    mailer = emails.mailer_of(request.app)
+    sender = request.app.get(RESET_SENDER)
+    if mailer is None and (sender is None or not user.telegram_chat_id):
+        return _see_other("/board/login?error=sent")
+    token = request.app[TOKENS].issue("reset", email=user.email,
+                                      user_id=user.id, ttl=RESET_TTL)
+    url = f"{emails.link_base(request)}/board/reset/{token}"
+    try:
+        if mailer is not None:
+            subject, body = emails.reset_message(user, url)
+            await mailer.send(user.email, subject, body)
+            logger.info("reset link emailed to account %s", user.id)
+        else:
+            await sender(user, url)
             logger.info("reset link sent on Telegram to account %s", user.id)
-        except Exception:
-            logger.exception("reset link not sent to account %s", user.id)
+    except Exception as e:
+        logger.warning("reset link not sent to account %s: %s", user.id, e)
     return _see_other("/board/login?error=sent")
+
+
+async def verify_page(request):
+    """Opens a confirmation link: the account receives mail at its address.
+
+    Works signed in or not — the link is the proof. The address must still be
+    the account's: a link sent before a change confirms nothing.
+    """
+    row = request.app[TOKENS].consume(request.match_info["token"], "verify")
+    if row is None:
+        raise web.HTTPFound("/board/login?error=expired")
+    confirmed = await asyncio.to_thread(
+        request.app[USERS].mark_email_verified, row["user_id"], row["email"] or "")
+    if not confirmed:
+        raise web.HTTPFound("/board/login?error=expired")
+    logger.info("email confirmed for account %s", row["user_id"])
+    if request.get("user") is not None:
+        raise web.HTTPFound("/board/account?email=verified")
+    raise web.HTTPFound("/board/login?error=verified")
 
 
 def add_routes(app: web.Application, db) -> None:
@@ -213,6 +245,7 @@ def add_routes(app: web.Application, db) -> None:
     app.router.add_post("/board/forgot", forgot_submit)
     app.router.add_get("/board/reset/{token}", reset_page)
     app.router.add_post("/board/reset/{token}", reset_submit)
+    app.router.add_get("/board/verify/{token}", verify_page)
     app.router.add_get("/board/auth/auth.js",
                        _static("auth.js", "application/javascript; charset=utf-8"))
     app.router.add_get("/board/auth/auth.css",

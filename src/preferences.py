@@ -175,9 +175,11 @@ def zone_points(job, zones, remote_bonus: int = 0) -> int:
 # The level an offer targets, read from its title first: "Lead", "Staff",
 # "Head"... are one notch above "Senior", as in `scorer.effective_seniority`.
 # "Confirme" is the French market's intermediate level (2 to 5 years), not a
-# synonym of senior.
-_LEAD_TITLE = re.compile(
-    r"\b(staff|principal|distinguished|head|lead|architecte?)\b", re.I)
+# synonym of senior. Lead (manages people: lead, head) and staff (senior
+# individual contributor: staff, principal, architect) are two levels since
+# 2026-12-04, as are internship and apprenticeship (work-study, alternance).
+_LEAD_TITLE = re.compile(r"\b(head|lead)\b", re.I)
+_STAFF_TITLE = re.compile(r"\b(staff|principal|distinguished|architecte?)\b", re.I)
 _SENIOR_ONLY_TITLE = re.compile(r"\b(senior|sr\.?|exp[ée]riment[ée]e?s?)\b", re.I)
 _MID_TITLE = re.compile(r"\b(confirm[ée]e?s?|mid[- ]level|intermediate)\b", re.I)
 _JUNIOR_TITLE = re.compile(
@@ -186,38 +188,60 @@ _JUNIOR_TITLE = re.compile(
 
 
 _INTERNSHIP_TITLE = re.compile(
-    r"\b(internships?|intern|stages?|stagiaires?|alternance|alternant(?:e)?s?|"
-    r"apprenticeships?|apprentices?|apprentis?|apprenties?|apprentissage|"
-    r"working student|werkstudent(?:en|in)?|praktik(?:um|ant(?:in)?))\b", re.I)
+    r"\b(internships?|intern|stages?|stagiaires?|praktik(?:um|ant(?:in)?))\b", re.I)
+# Working while studying: the French alternance, apprenticeships, the German
+# Werkstudent.
+_APPRENTICESHIP_TITLE = re.compile(
+    r"\b(alternance|alternant(?:e)?s?|apprenticeships?|apprentices?|apprentis?|"
+    r"apprenties?|apprentissage|working student|werkstudent(?:en|in)?)\b", re.I)
+
+
+def levels_of(job) -> list[str]:
+    """Every level the offer may target, most likely first; empty when nothing
+    says.
+
+    Usually one. Two when the title names both levels of a pair: "Stage ou
+    alternance" is internship AND apprenticeship, "Staff / Lead Engineer" is
+    staff AND lead. Filters and penalties then read the offer as acceptable
+    if either level is.
+    """
+    title = job.title or ""
+    found = [level for level, pattern in (("internship", _INTERNSHIP_TITLE),
+                                          ("apprenticeship", _APPRENTICESHIP_TITLE))
+             if pattern.search(title)]
+    if found:
+        return found
+    found = [level for level, pattern in (("lead", _LEAD_TITLE), ("staff", _STAFF_TITLE))
+             if pattern.search(title)]
+    if found:
+        return found
+    if _SENIOR_ONLY_TITLE.search(title):
+        return ["senior"]
+    if _MID_TITLE.search(title):
+        return ["confirme"]
+    if _JUNIOR_TITLE.search(title):
+        return ["junior"]
+    years = getattr(job, "years_required", None)
+    if years is None:
+        return []
+    if years < 2:
+        return ["junior"]
+    if years < 5:
+        return ["confirme"]
+    return ["senior"]
 
 
 def level_of(job) -> str | None:
-    """internship | junior | confirme | senior | lead, or None when nothing says.
+    """The most likely level of `levels_of`: internship | apprenticeship |
+    junior | confirme | senior | lead | staff, or None when nothing says.
 
     The title decides; failing that, the years required read by annotation
     (0-1: junior, 2-4: confirme, 5 and more: senior — the bounds of
-    `config/taxonomy.yaml › levels`). A "lead" is never inferred from the
-    years: ten years required do not make a management job.
+    `config/taxonomy.yaml › levels`). A "lead" or "staff" is never inferred
+    from the years: ten years required do not make a management job.
     """
-    job_title = job.title or ""
-    if _INTERNSHIP_TITLE.search(job_title):
-        return "internship"
-    if _LEAD_TITLE.search(job_title):
-        return "lead"
-    if _SENIOR_ONLY_TITLE.search(job_title):
-        return "senior"
-    if _MID_TITLE.search(job_title):
-        return "confirme"
-    if _JUNIOR_TITLE.search(job_title):
-        return "junior"
-    years = getattr(job, "years_required", None)
-    if years is None:
-        return None
-    if years < 2:
-        return "junior"
-    if years < 5:
-        return "confirme"
-    return "senior"
+    levels = levels_of(job)
+    return levels[0] if levels else None
 
 
 def level_points(job, levels, penalty: int) -> int:
@@ -225,12 +249,12 @@ def level_points(job, levels, penalty: int) -> int:
 
     No declared level, or a level the offer does not state: nothing. A penalty
     and not a filter: the level is guessed, and a guess must not set an offer
-    aside for good.
+    aside for good. An offer naming two levels costs nothing if one is targeted.
     """
     if not levels or not penalty:
         return 0
-    level = level_of(job)
-    if level is None or level in levels:
+    found = levels_of(job)
+    if not found or any(level in levels for level in found):
         return 0
     return penalty
 
@@ -278,21 +302,54 @@ def role_points(job, penalty) -> int:
     return penalty.get(taxonomy.LEGACY.get(family, ""), 0)
 
 
-def years_points(job, penalty) -> int:
+# The relative experience rule of `years_points`, for juniors only (fewer than
+# `JUNIOR_YEARS` declared): a stretch of up to two years is normal and free;
+# from three, each missing year costs. Above, the absolute steps the form sets
+# say it all — they were measured on a four-year profile.
+JUNIOR_YEARS = 3
+EXPERIENCE_STRETCH = 3
+EXPERIENCE_GAP_POINTS = 6
+EXPERIENCE_GAP_CAP = 36
+# An ad that gives no number but says "Senior" asks, on the French market,
+# about five years: for a junior that is the requirement read (`years_points`).
+SENIOR_IMPLIED_YEARS = 5
+_SENIOR_WORD = re.compile(r"\b(senior|sr|lead|staff|principal)\b", re.IGNORECASE)
+
+
+def years_points(job, penalty, years_experience: int = 0) -> int:
     """Points removed by the years of experience required.
 
     Distinct from `title_points`, which hits the word "Senior" for its
     banality: here the real gap is what costs. A "Senior" asking for four years
     costs nothing, a "Senior" asking for ten costs full price. An ad that gives
     no number costs nothing — a silence is not a requirement.
+
+    Two rules, the larger wins. The absolute thresholds (`at_least_7`,
+    `at_least_9`) are the form's. The relative one reads the gap with the
+    declared experience: the thresholds were set for a profile with four
+    years, and let a "5 years required" mission through at 97 for someone with
+    one (2026-11-30 users audit). For a junior, from `EXPERIENCE_STRETCH`
+    missing years, each one costs `EXPERIENCE_GAP_POINTS`, up to
+    `EXPERIENCE_GAP_CAP`.
     """
-    if not penalty or job.years_required is None:
+    junior = 0 < years_experience < JUNIOR_YEARS
+    required = job.years_required
+    if required is None and junior and _SENIOR_WORD.search(job.title or ""):
+        required = SENIOR_IMPLIED_YEARS
+    if required is None:
         return 0
-    if job.years_required >= 9:
-        return penalty.get("at_least_9", 0)
-    if job.years_required >= 7:
-        return penalty.get("at_least_7", 0)
-    return 0
+    absolute = 0
+    if penalty:
+        if required >= 9:
+            absolute = penalty.get("at_least_9", 0)
+        elif required >= 7:
+            absolute = penalty.get("at_least_7", 0)
+    relative = 0
+    if junior:
+        gap = required - years_experience
+        if gap >= EXPERIENCE_STRETCH:
+            relative = min(EXPERIENCE_GAP_CAP, EXPERIENCE_GAP_POINTS * gap)
+    return max(absolute, relative)
 
 
 def _midpoint(low, high) -> float | None:
