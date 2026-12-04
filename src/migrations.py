@@ -665,6 +665,105 @@ def _m52_email_verification(conn: sqlite3.Connection) -> None:
                "expires_at", "used_at"), add_owner=False)
 
 
+def _m53_shortlist_closed_duplicates(conn: sqlite3.Connection) -> None:
+    """The rating no longer says "I will apply"; the reader closes and
+    merges offers by hand (2026-12-04).
+
+    `shortlist`: the offers this user intends to apply to. Until now a rating
+    of 3 or more sent an offer to the Workbench, so a 4 given to an offer one
+    likes without wanting it filled the pipeline. The backfill takes every
+    verdict the Workbench showed (`up` and `meh`), so that it opens on the
+    same list the day after the deployment.
+
+    `jobs.closed_at` / `closed_by`: an offer the reader saw closed. An
+    aggregator's silence proves nothing (`LISTING_MAX_DAYS`), the reader's
+    "this ad is gone" does.
+
+    `duplicate_reports`: two offers the reader said are one. The hidden one
+    gets `filter_reason = 'duplicate:<kept>'`; the report keeps who said it
+    and lets the detection learn (`dedup.learned_aliases`). No foreign key on
+    `job_id`, as in `feedback` and `applications`: `Database.forget` deletes
+    an offer to have it judged again.
+    """
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS shortlist (
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            job_id TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            PRIMARY KEY (user_id, job_id)
+        )""")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_shortlist_job_id "
+                 "ON shortlist(job_id)")
+    conn.execute("""
+        INSERT OR IGNORE INTO shortlist (user_id, job_id, created_at)
+        SELECT user_id, job_id, created_at FROM feedback
+        WHERE vote IN ('up', 'meh')""")
+
+    present = {row[1] for row in conn.execute("PRAGMA table_info(jobs)")}
+    if "closed_at" not in present:
+        conn.execute("ALTER TABLE jobs ADD COLUMN closed_at TEXT")
+    if "closed_by" not in present:
+        conn.execute("ALTER TABLE jobs ADD COLUMN closed_by INTEGER")
+    # The employer spelled one way (`dedup.company_key`), indexed: the
+    # near-twin search of `Database.find_twin` reads one employer at a time.
+    if "company_key" not in present:
+        conn.execute("ALTER TABLE jobs ADD COLUMN company_key TEXT")
+    from src.dedup import company_key
+    rows = conn.execute(
+        "SELECT id, company FROM jobs WHERE company_key IS NULL").fetchall()
+    conn.executemany("UPDATE jobs SET company_key = ? WHERE id = ?",
+                     [(company_key(company), job_id) for job_id, company in rows])
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_company_key "
+                 "ON jobs(company_key)")
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS duplicate_reports (
+            job_id TEXT PRIMARY KEY,
+            twin_id TEXT NOT NULL,
+            user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+            created_at TEXT NOT NULL
+        )""")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_duplicate_reports_twin "
+                 "ON duplicate_reports(twin_id)")
+
+
+def _m54_user_imap(conn: sqlite3.Connection) -> None:
+    """Any mailbox through IMAP and an application password (2026-12-04).
+
+    The password is encrypted with the Gmail tokens' key
+    (`src/mail/imap.py`); `last_error` = "revoked" (login refused) stops the
+    reading until the account saves a new one.
+    """
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS user_imap (
+            user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+            host TEXT NOT NULL,
+            port INTEGER NOT NULL DEFAULT 993,
+            username TEXT NOT NULL,
+            password_enc TEXT NOT NULL,
+            connected_at TEXT NOT NULL,
+            last_ok_at TEXT,
+            last_error TEXT
+        )""")
+
+
+def _m55_imap_auth(conn: sqlite3.Connection) -> None:
+    """How an IMAP box signs in: an application password, or Microsoft's
+    consent (2026-12-04). The secret stays in `password_enc`, encrypted."""
+    present = {row[1] for row in conn.execute("PRAGMA table_info(user_imap)")}
+    if "auth" not in present:
+        conn.execute("ALTER TABLE user_imap ADD COLUMN auth TEXT NOT NULL "
+                     "DEFAULT 'password'")
+
+
+def _m56_application_rounds(conn: sqlite3.Connection) -> None:
+    """The rounds of an application's interview process, as JSON
+    (`src/rounds.py`, 2026-12-04)."""
+    present = {row[1] for row in conn.execute("PRAGMA table_info(applications)")}
+    if "rounds" not in present:
+        conn.execute("ALTER TABLE applications ADD COLUMN rounds TEXT")
+
+
 MIGRATIONS: list[Migration] = [
     (1, "accounts, sessions and single-use links", _m1_accounts),
     (2, "opportunities per user", _m2_opportunities),
@@ -693,6 +792,11 @@ MIGRATIONS: list[Migration] = [
     (50, "Gmail per account", _m50_user_gmail),
     (51, "applications: interview date, reminders done", _m51_interviews),
     (52, "users: email confirmation; links: verify", _m52_email_verification),
+    (53, "shortlist, closed offers, duplicate reports",
+     _m53_shortlist_closed_duplicates),
+    (54, "IMAP mailbox per account", _m54_user_imap),
+    (55, "IMAP: sign-in by password or Microsoft", _m55_imap_auth),
+    (56, "applications: interview rounds", _m56_application_rounds),
 ]
 
 

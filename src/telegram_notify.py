@@ -16,6 +16,7 @@ from src import budget, thresholds
 from src.i18n import gettext, localise, user_language
 from src.notifier import UserChannel
 from src.pause import is_paused
+from src.preferences import company_followed
 from src.user_prefs import load as load_prefs, saved_at, to_scoring
 from src.users import OWNER_USER_ID
 
@@ -128,6 +129,13 @@ async def send_personal_alerts(db, notifier, users, scores, *,
         fresh = [(job, row) for job, row
                  in scores.pending_alerts(user.id, applied.alert)
                  if _utc(job.first_seen) >= horizon]
+        # A followed company's new offer is news whatever its score.
+        watched = load_prefs(db, user.id).companies_watch
+        if watched:
+            seen = {job.id for job, _ in fresh}
+            fresh += [(job, row) for job, row in scores.pending_alerts(user.id, 0)
+                      if job.id not in seen and _utc(job.first_seen) >= horizon
+                      and company_followed(job, watched)]
         # A rank always lets something through: capped per day, so that a
         # busy cycle does not turn the alert into a second digest.
         left = thresholds.alerts_left(db, user.id, applied.mode)
@@ -331,4 +339,56 @@ async def send_goal_reminders(db, notifier, users, *, today=None) -> list[int]:
             told.append(user.id)
         except Exception as exc:
             _log_failure(user, "goal reminder", exc)
+    return told
+
+
+
+def weekly_recap(db, user, *, now=None) -> dict:
+    """The week of one account, for Sunday's message: nuggets that arrived,
+    applications sent, replies received, interviews and reminders ahead."""
+    from datetime import datetime, timedelta, timezone
+
+    from src import reminders, thresholds, user_prefs
+    from src.personal_scoring import UserScores
+
+    now = now or datetime.now(timezone.utc)
+    since = (now - timedelta(days=7)).isoformat()
+    prefs = load_prefs(db, user.id)
+    alert = thresholds.effective(db, user.id, user_prefs.to_scoring(prefs), now=now).alert
+    nuggets = 0
+    for job, _verdict, _status in UserScores(db).board(user.id):
+        first = job.first_seen.isoformat() if job.first_seen else ""
+        if first >= since and job.score is not None and job.score >= alert:
+            nuggets += 1
+    with db._conn() as conn:
+        rows = conn.execute(
+            "SELECT status, COUNT(*) FROM application_events WHERE user_id = ? AND at >= ? GROUP BY status",
+            (user.id, since)).fetchall()
+    moves = {row[0]: row[1] for row in rows}
+    replies = sum(moves.get(s, 0) for s in ("acknowledged", "interview", "answered", "offer", "rejected"))
+    ahead = db.get_interviews(user_id=user.id, since=now.isoformat())
+    # Reminders falling due within the next three days.
+    due = [r for r in reminders.reminders(db, user.id, (now + timedelta(days=3)).date()).values()
+           if r.get("late")]
+    return {"nuggets": nuggets, "sent": moves.get("sent", 0), "replies": replies,
+            "interviews": len(ahead), "reminders": len(due)}
+
+
+async def send_weekly_recaps(db, notifier, users, *, now=None) -> list[int]:
+    """Sunday's recap, to the accounts that asked for it (`weekly_recap`)."""
+    told: list[int] = []
+    for user in linked_users(users):
+        if is_paused(db, user.id) or not load_prefs(db, user.id).weekly_recap:
+            continue
+        week = weekly_recap(db, user, now=now)
+        try:
+            await notifier.send_text(user.telegram_chat_id, gettext(
+                user_language(user),
+                "🗓 Your week: {nuggets} nugget(s), {sent} application(s) sent, "
+                "{replies} reply(ies). Ahead: {interviews} interview(s), "
+                "{reminders} reminder(s) to send. The board has the detail.",
+                **week))
+            told.append(user.id)
+        except Exception as exc:
+            _log_failure(user, "weekly recap", exc)
     return told

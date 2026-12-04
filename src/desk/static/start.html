@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5f0">
+<title>{{Getting started}} — {{My board}}</title>
+<link rel="manifest" href="/board/manifest.webmanifest"><link rel="icon" href="/board/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/board/apple-touch-icon.png">
+<link rel="stylesheet" href="/board/design-system.css">
+<link rel="stylesheet" href="/board/start.css">
+<script src="/board/i18n.js" defer></script>
+<script src="/board/start.js" defer></script>
+<script src="/board/session-banner.js" defer></script>
+</head>
+<body data-page="start">
+<a class="skip-link" href="#step">{{Skip to content}}</a>
+<div class="ob">
+  <header class="ob-top">
+    <a class="app-brand" href="/board"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M5 9.5h14M3.8 13h16.4M5.2 16.5h13.6"/></svg><span>Tamis Jobs</span></a>
+    <div class="ob-progress"><span class="progress-dots" id="dots" aria-hidden="true"></span><span id="step-count" aria-live="polite"></span></div>
+    <a class="ob-skip" href="/board">{{Skip, I will set it later}}</a>
+  </header>
+  <main class="ob-main"><div class="ob-col" id="step" tabindex="-1"><span class="skel skel-line skel-h1" style="width:60%" aria-hidden="true"></span><span class="skel skel-line" style="width:90%" aria-hidden="true"></span><span class="skel skel-line" style="width:70%" aria-hidden="true"></span><span class="skel skel-row" aria-hidden="true"></span></div></main>
+</div>
+<p class="flash" id="flash" role="status" hidden></p>
+</body>
+</html>

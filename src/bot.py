@@ -293,6 +293,9 @@ class JobBot:
 
         if action in ("up", "down"):
             self._db.record_feedback(job_id, action, user_id=user.id)
+            # The thumb has no scale: on Telegram 👍 still means "I want
+            # it", so it fills the Workbench as before; 👎 takes it out.
+            self._db.set_shortlisted(job_id, action == "up", user_id=user.id)
             await query.answer(gettext(lang, "👍 noted") if action == "up"
                                else gettext(lang, "👎 noted"))
             return

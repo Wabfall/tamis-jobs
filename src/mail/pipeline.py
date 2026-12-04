@@ -23,6 +23,8 @@ logger = logging.getLogger(__name__)
 
 # The incremental window, in the `state` table.
 SYNC_KEY = "gmail_last_sync"
+# The IMAP box's own window (`src/mail/imap.py`).
+IMAP_SYNC_KEY = "imap_last_sync"
 
 # Pages fetched at most in one cycle. At 50 emails per page, a cycle catches up
 # 250 emails; beyond that it stops and the window does not move, rather than
@@ -69,14 +71,15 @@ class MailOutcome:
     gmail_error: int | None = None
 
 
-def _since(db, catchup_days: int, *, user_id: int) -> datetime:
+def _since(db, catchup_days: int, *, user_id: int,
+           window: str = SYNC_KEY) -> datetime:
     """The window's lower edge: the last synchronisation, or the catch-up.
 
     An unreadable value must not prevent the cycle: it falls back to the
     catch-up window, at the cost of reading again a few emails already recorded
     — which costs nothing, idempotency sets them aside.
     """
-    raw = db.get_state(user_state_key(user_id, SYNC_KEY), "")
+    raw = db.get_state(user_state_key(user_id, window), "")
     if raw:
         try:
             return datetime.fromisoformat(raw)
@@ -159,13 +162,18 @@ def _older_page(query: str, batch: list) -> str:
 
 async def run_mail_cycle(db, gmail, llm, senders: list[str],
                          catchup_days: int = 3,
-                         limit: int = 50, *, user_id: int) -> MailOutcome:
-    """A complete round: what Gmail has that is new, and what is done with it."""
+                         limit: int = 50, *, user_id: int,
+                         window: str = SYNC_KEY) -> MailOutcome:
+    """A complete round: what Gmail has that is new, and what is done with it.
+
+    `window` names the state key of the reading window: one per mailbox, so
+    an account reading both Gmail and an IMAP box moves each on its own.
+    """
     outcome = MailOutcome()
     if not getattr(gmail, "configured", False):
         return outcome
 
-    since = _since(db, catchup_days, user_id=user_id)
+    since = _since(db, catchup_days, user_id=user_id, window=window)
     query = build_query(db, senders, since, user_id=user_id)
     if not query:
         logger.info("email tracking: nothing to search for, no query sent")
@@ -245,7 +253,7 @@ async def run_mail_cycle(db, gmail, llm, senders: list[str],
             MAX_PAGES, since.isoformat(),
         )
     else:
-        db.set_state(user_state_key(user_id, SYNC_KEY),
+        db.set_state(user_state_key(user_id, window),
                      _next_window(emails, retries).isoformat())
 
     logger.info(
@@ -384,7 +392,22 @@ async def _handle(db, llm, email, candidates, by_id,
         # Doubt, one way or the other, on an email that would move things
         # forward.
         _ask()
+    if target == "interview" and sure:
+        # One more round of the process, whether the status just moved or
+        # was already "Interview": its kind guessed from the email's words.
+        _note_round(db, job_id, email, user_id=user_id)
     return True
+
+
+def _note_round(db, job_id: str, email, *, user_id: int) -> None:
+    from src import rounds
+    current = db.get_rounds(job_id, user_id=user_id)
+    if current is None:         # no application: nothing to add a round to
+        return
+    updated = rounds.add_from_mail(current, message_id=email.message_id,
+                                   text=f"{email.subject}\n{email.body[:4000]}")
+    if updated is not None:
+        db.set_rounds(job_id, updated, user_id=user_id)
 
 
 def _received(value) -> datetime | None:

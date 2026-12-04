@@ -1,15 +1,15 @@
 /* Shared shell inspired by dashboard-black-grey. */
 :root {
-  --ds-canvas: #f7f7f7;
-  --ds-panel: #fafafa;
-  --ds-surface: #ffffff;
-  --ds-text: #252525;
-  --ds-muted: #777777;
-  --ds-subtle: #b7b7b7;
-  --ds-border: #e8e8e8;
-  --ds-dark: #242424;
-  --ds-dark-end: #363636;
-  --ds-focus: #5b91aa;
+  --ds-canvas: var(--color-sunk);
+  --ds-panel: var(--color-sunk);
+  --ds-surface: var(--color-surface);
+  --ds-text: var(--color-text);
+  --ds-muted: var(--color-muted);
+  --ds-subtle: var(--color-border-strong);
+  --ds-border: var(--color-border);
+  --ds-dark: var(--color-dark);
+  --ds-dark-end: var(--color-dark);
+  --ds-focus: var(--status-info-text);
   --ds-radius-sm: 8px;
   --ds-radius-md: 16px;
   --ds-radius-lg: 24px;
@@ -23,19 +23,19 @@ body.dashboard-page {
   --bg: var(--ds-canvas);
   --surface: var(--ds-surface);
   --paper: var(--ds-surface);
-  --sunk: #f6f6f6;
+  --sunk: var(--color-sunk);
   --ink: var(--ds-text);
-  --ink-2: #4a4a4a;
+  --ink-2: var(--color-text-2);
   --muted: var(--ds-muted);
   --line: var(--ds-border);
-  --line-2: #dedede;
+  --line-2: var(--color-border);
   --accent: var(--ds-dark);
-  --danger: #b74d5a;
-  --yes: #42a87d;
-  --ok: #42a87d;
-  --flag: #d18d42;
-  --cdi: #4594c1;
-  --mission: #bd8240;
+  --danger: var(--status-danger-text);
+  --yes: var(--status-success-text);
+  --ok: var(--status-success-text);
+  --flag: var(--status-warning-text);
+  --cdi: var(--status-info-text);
+  --mission: var(--status-warning-text);
   --sans: Inter, Arial, Helvetica, sans-serif;
   --f-body: Inter, Arial, Helvetica, sans-serif;
   --mono: Inter, Arial, Helvetica, sans-serif;
@@ -121,7 +121,7 @@ body.dashboard-page > header nav a {
   transition: background 140ms ease, color 140ms ease;
 }
 body.dashboard-page > header > a.nav:hover,
-body.dashboard-page > header nav a:hover { color: var(--ds-text); background: #eeeeee; }
+body.dashboard-page > header nav a:hover { color: var(--ds-text); background: var(--color-border); }
 body.dashboard-page > header > a.nav[aria-current],
 body.dashboard-page > header nav a[aria-current] {
   border-color: var(--ds-border);
@@ -231,15 +231,15 @@ body.dashboard-page .button {
   font-weight: 500;
   transition: background 140ms ease, transform 140ms ease;
 }
-body.dashboard-page button:hover { background: #f2f2f2; }
+body.dashboard-page button:hover { background: var(--color-sunk); }
 body.dashboard-page button:active { transform: translateY(1px); }
 body.dashboard-page button.primary,
 body.dashboard-page .button--primary,
-body.dashboard-page .go { border-color: var(--ds-dark); color: #fff; background: var(--ds-dark); }
+body.dashboard-page .go { border-color: var(--ds-dark); color: var(--color-surface); background: var(--ds-dark); }
 body.dashboard-page button.primary:hover,
 body.dashboard-page .button--primary:hover,
 body.dashboard-page .go:hover { background: var(--ds-dark-end); }
-body.dashboard-page button.danger { color: #b74d5a; }
+body.dashboard-page button.danger { color: var(--status-danger-text); }
 body.dashboard-page .flash { border-radius: var(--ds-radius-md); background: var(--ds-dark); box-shadow: 0 16px 56px rgb(0 0 0 / 14%); }
 body.dashboard-page table { color: var(--ds-text); }
 body.dashboard-page td,
@@ -283,14 +283,14 @@ body.dashboard-page--opportunities aside { padding: 20px; }
 body.dashboard-page--opportunities #detail { padding: 20px; }
 body.dashboard-page--opportunities #targets { margin-top: 12px; padding: 0; box-shadow: none; }
 body.dashboard-page--opportunities .target { border-color: var(--ds-border); border-left: 1px solid var(--ds-border); background: transparent; }
-body.dashboard-page--opportunities .target[aria-pressed=true] { border-left: 3px solid var(--ds-dark); background: #f6f6f6; }
+body.dashboard-page--opportunities .target[aria-pressed=true] { border-left: 3px solid var(--ds-dark); background: var(--color-sunk); }
 body.dashboard-page--opportunities .tag { border-color: var(--ds-border); }
 
 /* Administration. */
 body.dashboard-page--admin > main > .page-heading { margin-bottom: 28px; }
 body.dashboard-page--admin .card { margin-bottom: 18px; }
 body.dashboard-page--admin .row { gap: 12px; }
-body.dashboard-page--admin pre { border-color: var(--ds-border); border-radius: var(--ds-radius-md); background: #f7f7f7; }
+body.dashboard-page--admin pre { border-color: var(--ds-border); border-radius: var(--ds-radius-md); background: var(--color-sunk); }
 
 /* Prospecting: the title and the filters share the top of the panel. */
 body.dashboard-page--prospection > .filters {
@@ -321,7 +321,7 @@ body.dashboard-page--prospection .layout { overflow: hidden; border: 1px solid v
 body.dashboard-page--prospection .list,
 body.dashboard-page--prospection .summary,
 body.dashboard-page--prospection .account { border-color: var(--ds-border); }
-body.dashboard-page--prospection .account.selected { background: #f6f6f6; }
+body.dashboard-page--prospection .account.selected { background: var(--color-sunk); }
 body.dashboard-page--prospection .chip { border-color: var(--ds-border); border-radius: var(--ds-radius-pill); }
 body.dashboard-page--prospection .detail { padding: 24px; }
 body.dashboard-page--prospection .detail .card { padding: 16px; }

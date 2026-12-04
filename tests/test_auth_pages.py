@@ -25,6 +25,7 @@ async def site(tmp_path):
     add_routes(app, db)
     app.router.add_get("/board", board)
     app.router.add_get("/board/preferences", board)
+    app.router.add_get("/board/start", board)
     async with TestClient(TestServer(app)) as client:
         origin = f"http://{client.server.host}:{client.server.port}"
         yield client, db, app, origin
@@ -113,6 +114,6 @@ async def test_invitation_creates_a_session_and_reset_revokes_old_sessions(site)
         data={"password": "un nouveau mot de passe solide",
               "password2": "un nouveau mot de passe solide"},
         headers={"Origin": origin}, allow_redirects=False)
-    assert created.headers["Location"] == "/board/preferences"
+    assert created.headers["Location"] == "/board/start"
     assert changed.headers["Location"] == "/board/login?error=reset"
     assert app[SESSIONS].resolve(old) is None

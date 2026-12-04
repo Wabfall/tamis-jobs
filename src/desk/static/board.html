@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f7f7">
+<meta name="theme-color" content="#f7f5f0">
 <title>{{Offers}} — {{My board}}</title>
-<link rel="manifest" href="/board/manifest.webmanifest"><link rel="icon" href="/board/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/board/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Job hunter">
+<link rel="manifest" href="/board/manifest.webmanifest"><link rel="icon" href="/board/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/board/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Tamis Jobs">
 <link rel="stylesheet" href="/board/design-system.css">
 <link rel="stylesheet" href="/board/board.css">
 <script src="/board/i18n.js" defer></script>
@@ -21,14 +21,14 @@
     <header class="app-topbar">
       <button class="icon-button mobile-menu" type="button" data-menu-toggle aria-label="{{Open the navigation}}" aria-controls="app-sidebar" aria-expanded="false"><span data-icon="panel"></span></button>
       <div class="breadcrumb"><span class="breadcrumb-panel" data-icon="panel" aria-hidden="true"></span><span class="breadcrumb-section">{{My space}}</span><span data-icon="chevron-right"></span><strong>{{Offers}}</strong></div>
-      <div class="topbar-meta"><span class="read-at" id="read-at"></span><span class="workspace-badge">{{Watch & applications}}</span></div>
+      
     </header>
     <main class="app-content" id="main-content">
       <div class="page-heading">
-        <div><h1 id="page-title">{{Offers}}</h1><p class="board-counts" id="counts"></p></div>
-        <div class="page-actions"><button type="button" class="button" id="add-offer"><span data-icon="plus"></span>{{Add an offer}}</button><a class="button prospect-link" href="/board/prospection">{{Explore prospecting}}<span data-icon="arrow-right"></span></a></div>
+        <div><h1 id="page-title">{{Offers}}</h1><p class="board-counts" id="counts"><span class="skel skel-line" style="width:260px" aria-hidden="true"></span></p></div>
+        <div class="page-actions"><button type="button" class="button primary" id="quick-sort">{{Quick sort}} <kbd>T</kbd></button><button type="button" class="button" id="add-offer"><span data-icon="plus"></span>{{Add an offer}}</button><a class="button prospect-link" href="/board/prospection">{{Explore prospecting}}<span data-icon="arrow-right"></span></a></div>
       </div>
-      <a class="setup-card" id="setup-card" href="/board/preferences" hidden><strong>{{Set your expectations}}</strong><span>{{Until they are saved, offers are not scored for you. It takes two minutes.}}</span><span data-icon="arrow-right"></span></a>
+      <a class="setup-card" id="setup-card" href="/board/start" hidden><strong>{{Set your expectations}}</strong><span>{{Until they are saved, offers are not scored for you. It takes two minutes.}}</span><span data-icon="arrow-right"></span></a>
       <section class="bar" aria-label="{{Offer filters}}">
         <div class="field search-field"><label class="lab" for="f-q">{{Search}}</label><input type="search" id="f-q" placeholder="{{Title, company, skill…}}"></div>
         <div class="field"><span class="lab" id="lab-mode">{{Space}}</span><div class="modes" role="group" aria-labelledby="lab-mode"><button type="button" data-mode="tri" aria-pressed="true">{{Sorting}}</button><button type="button" data-mode="etabli" aria-pressed="false">{{Workbench}}</button></div></div>
@@ -40,14 +40,16 @@
         <div class="field field-extra"><label class="lab" for="f-min">{{Minimum score}}</label><select id="f-min"><option value="0">{{score|All}}</option><option value="55">55+</option><option value="65">65+</option><option value="70">70+</option></select></div>
         <div class="field field-extra field-views"><label class="lab" for="f-view">{{Saved views}}</label><div class="views"><select id="f-view"><option value="">{{No saved view}}</option></select><button type="button" class="button" id="view-save">{{Save this view}}</button></div></div>
       </section>
+      <div class="notice learn" id="learn" data-feature="weight_suggestions" role="status" hidden></div>
       <div class="notices" id="notices" hidden></div>
-      <details class="funnel" data-feature="funnel" id="funnel" hidden open><summary>{{Steering}}</summary><div id="funnel-body"></div></details>
+      <details class="funnel" data-feature="funnel" id="funnel" hidden><summary><span>{{Steering}}</span> <span class="funnel-sum" id="funnel-sum"></span></summary><div id="funnel-body"></div></details>
       <div class="cols">
         <section class="list" aria-label="{{Job ads}}">
-          <div class="list-heading"><h2>{{The offers to explore}}</h2><p class="tally" id="tally"></p></div>
+          <div class="list-heading"><h2>{{The offers to explore}}</h2><p class="tally" id="tally"><span class="skel skel-line" style="width:80px" aria-hidden="true"></span></p></div>
           <p class="list-help" id="hint"></p>
           <p class="swipe-help" id="swipe-help" hidden>{{Swipe an offer right for 4, left for 2; further for 5 or 1.}}</p>
-          <div id="rows"></div>
+          <div id="rows" aria-busy="true"><div class="skel-rows" aria-hidden="true"><span class="skel skel-row"></span><span class="skel skel-row"></span><span class="skel skel-row"></span><span class="skel skel-row"></span></div></div>
+          <div class="cuts-card" id="cuts" hidden></div>
           <button type="button" class="more" id="more" hidden></button>
         </section>
         <section class="panel-frame" aria-label="{{Offer details}}"><h2 class="panel-heading">{{A little closer to the job}}</h2><aside class="panel" id="panel" aria-live="polite"></aside></section>
@@ -60,12 +62,19 @@
   <div class="dialog-body"><dl class="keys">
     <dt><kbd>J</kbd> <kbd>K</kbd></dt><dd>{{Next offer, previous offer}}</dd>
     <dt><kbd>1</kbd>…<kbd>5</kbd></dt><dd>{{Rate the selected offer; the same key again removes the rating}}</dd>
+    <dt><kbd>T</kbd></dt><dd>{{Quick sort: one offer at a time, large}}</dd>
     <dt><kbd>U</kbd></dt><dd>{{Undo the last rating}}</dd>
+    <dt><kbd>S</kbd></dt><dd>{{Put in the Workbench (“To apply”), or take it out}}</dd>
+    <dt><kbd>D</kbd></dt><dd>{{Report a duplicate: D on the first offer, then D on its twin}}</dd>
     <dt><kbd>P</kbd></dt><dd>{{Mark as applied, or take it back}}</dd>
     <dt><kbd>O</kbd></dt><dd>{{Open the ad in a new tab}}</dd>
     <dt><kbd>?</kbd></dt><dd>{{This help}}</dd>
     <dt><kbd>Esc</kbd></dt><dd>{{Close the offer or this help}}</dd>
   </dl></div>
+</dialog>
+<dialog id="focus-dialog" class="focus-dialog" aria-labelledby="focus-title">
+  <div class="focus-top"><strong>{{Quick sort}}</strong><span class="focus-meter" aria-hidden="true"><b id="focus-meter"></b></span><span class="focus-progress" id="focus-progress"></span><button type="button" data-close aria-label="{{Close}}">×</button></div>
+  <div class="focus-body" id="focus-body"></div>
 </dialog>
 <dialog id="add-dialog" class="add-dialog" aria-labelledby="add-dialog-title">
   <div class="dialog-head"><h2 id="add-dialog-title">{{Add an offer}}</h2><button type="button" data-close aria-label="{{Close}}">×</button></div>

@@ -12,11 +12,12 @@ import logging
 import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Optional
 from urllib.parse import urlparse
 
 from aiohttp import web
 
-from src import budget, extensions, reminders, user_prefs
+from src import applications, budget, extensions, reminders, user_prefs
 from src.auth.guards import current_user
 from src.database import (
     Database,
@@ -32,7 +33,7 @@ from src.database import (
 )
 from src.desk.serialise import board_row, job_detail, region_menu
 from src.i18n import localise
-from src.i18n.web import add_routes as add_i18n_routes
+from src.i18n.web import asset_version, add_routes as add_i18n_routes
 from src.i18n.web import page as i18n_page
 from src.i18n.web import request_language, tr
 from src.notifier import status_label
@@ -129,8 +130,16 @@ async def jobs_handler(request):
         # `board_row` would cost a join and one more value in a tuple that
         # three callers unpack by position.
         "pending_mail": db.get_pending_mail_ids(user_id=user.id),
+        # The offers this reader means to apply to: what the Workbench
+        # shows, apart from the rating (2026-12-04).
+        "shortlist": db.get_shortlist_ids(user_id=user.id),
         # Same reasoning: the reminder date belongs to the application.
         "follow_ups": db.get_follow_ups(user_id=user.id),
+        # The interview rounds of each application in talks (`src/rounds.py`).
+        "rounds": db.get_rounds_map(user_id=user.id),
+        # Where else each offer was published, and its last repost: the
+        # same opening is rated once, on one card.
+        "seen_elsewhere": db.seen_elsewhere(row["id"] for row in board),
         # Its rank (first at J+7, second at J+14) and whether it is due.
         "reminders": reminders.reminders(db, user.id, today()),
         # The interviews still ahead (from this morning on), for the strip
@@ -333,6 +342,65 @@ async def clear_verdict_handler(request):
     return web.Response(status=204)
 
 
+def _own_job_or_404(request, job_id: Optional[str] = None):
+    """`_job_or_404`, refusing an offer someone else added by hand: closing
+    or merging it would act on a lead that is not the reader's."""
+    db = _db(request)
+    job_id = job_id or request.match_info["job_id"]
+    job = db.get_by_id(job_id)
+    owner = db.added_by(job_id) if job is not None else None
+    if job is None or owner not in (None, current_user(request).id):
+        raise web.HTTPNotFound(text=tr("unknown offer"))
+    return job
+
+
+async def shortlist_handler(request):
+    """POST puts the offer on the "to apply" list, DELETE takes it off."""
+    job = _own_job_or_404(request)
+    on = request.method == "POST"
+    _db(request).set_shortlisted(job.id, on, user_id=current_user(request).id)
+    logger.info("board: %s %s the shortlist", job.id,
+                "joins" if on else "leaves")
+    return web.json_response({"shortlisted": on})
+
+
+async def closed_handler(request):
+    """POST marks the offer closed for everyone, DELETE reopens it."""
+    job = _own_job_or_404(request)
+    closed = request.method == "POST"
+    _db(request).set_closed(job.id, closed, user_id=current_user(request).id)
+    logger.info("board: %s marked %s", job.id, "closed" if closed else "open")
+    return web.json_response({"closed": closed})
+
+
+async def duplicate_handler(request):
+    """Two offers are one: `{"of": "<other id>"}`. Keeps one, hides the
+    other; says which, so that the page can follow."""
+    job = _own_job_or_404(request)
+    body = await _json_body(request)
+    other_id = body.get("of")
+    if not isinstance(other_id, str) or not other_id:
+        raise web.HTTPBadRequest(text=tr("“of”: the other offer's id expected"))
+    other = _own_job_or_404(request, other_id)
+    try:
+        kept, hidden = _db(request).report_duplicate(
+            job.id, other.id, user_id=current_user(request).id)
+    except ValueError:
+        raise web.HTTPConflict(text=tr(
+            "Both offers carry an application: neither can be hidden."))
+    logger.info("board: %s reported as a duplicate of %s", hidden, kept)
+    return web.json_response({"kept": kept, "hidden": hidden})
+
+
+async def undo_duplicate_handler(request):
+    job_id = request.match_info["job_id"]
+    twin = _db(request).undo_duplicate(job_id)
+    if twin is None:
+        raise web.HTTPNotFound(text=tr("this offer was not reported as a duplicate"))
+    logger.info("board: %s no longer a duplicate of %s", job_id, twin)
+    return web.json_response({"restored": job_id, "twin": twin})
+
+
 def _label(status, request) -> str:
     return status_label(status, request_language(request))
 
@@ -379,11 +447,35 @@ async def status_handler(request):
         raise web.HTTPBadRequest(text=tr("unknown channel: {value}",
                                          value=repr(channel)))
     db.set_application_status(job.id, status, user_id=user_id, source="web")
+    if status == "sent":
+        # The file as it went: kept for the day a recruiter calls back.
+        from src.desk.application_api import LETTERS_DIR
+        applications.snapshot_sent(db, user_id, job.id,
+                                   letters_dir=request.app.get(LETTERS_DIR, "data/letters"),
+                                   day=datetime.now(timezone.utc).date().isoformat())
     if channel is not None:
         db.set_application_channel(job.id, channel, user_id=user_id)
     logger.info("board: %s moves to %s%s", job.id, status,
                 " (correction)" if force else "")
     return web.json_response({"status": status})
+
+
+async def rounds_handler(request):
+    """The application's interview rounds, written whole:
+    `{"rounds": [{"kind", "label", "at", "done"}, ...]}`."""
+    from src import rounds as rounds_mod
+    job = _job_or_404(request)
+    body = await _json_body(request)
+    try:
+        cleaned = rounds_mod.normalise(body.get("rounds"))
+    except ValueError as e:
+        raise web.HTTPBadRequest(text=str(e)) from None
+    db = _db(request)
+    user_id = current_user(request).id
+    if not db.set_rounds(job.id, cleaned, user_id=user_id):
+        raise web.HTTPNotFound(text=tr("no application for this offer"))
+    return web.json_response({"rounds": cleaned,
+                              "interview_at": rounds_mod.next_interview(cleaned)})
 
 
 # --- prospecting -------------------------------------------------------------
@@ -824,7 +916,11 @@ _THEME_ASSETS = {
     "company.css": "text/css; charset=utf-8",
     "company.js": "application/javascript; charset=utf-8",
     "shell.js": "application/javascript; charset=utf-8",
+    "start.js": "application/javascript; charset=utf-8",
+    "start.css": "text/css; charset=utf-8",
     "InterVariable.woff2": "font/woff2",
+    "SpaceGrotesk.woff2": "font/woff2",
+    "JetBrainsMono.woff2": "font/woff2",
     # The app icons (UX phase 4), public: the browser fetches them for the
     # manifest without the session cookie.
     "icon-192.png": "image/png",
@@ -851,29 +947,29 @@ def manifest_body(language: str) -> dict:
     a `/board/` scope would leave them outside the app's window.
     """
     return {
-        "name": "Job hunter",
-        "short_name": "Job hunter",
+        "name": "Tamis Jobs",
+        "short_name": "Tamis Jobs",
         "description": tr("Job offers scored for you, rated in one gesture."),
         "lang": language,
         "start_url": "/board?source=app",
         "scope": "/board",
         "id": "/board/",
         "display": "standalone",
-        "background_color": "#f7f7f7",
-        "theme_color": "#f7f7f7",
+        "background_color": "#f7f5f0",
+        "theme_color": "#f7f5f0",
         "icons": [
-            {"src": "/board/icon-192.png", "sizes": "192x192", "type": "image/png"},
-            {"src": "/board/icon-512.png", "sizes": "512x512", "type": "image/png"},
-            {"src": "/board/icon-maskable-512.png", "sizes": "512x512",
+            {"src": "/board/icon-192.png?v=" + asset_version(), "sizes": "192x192", "type": "image/png"},
+            {"src": "/board/icon-512.png?v=" + asset_version(), "sizes": "512x512", "type": "image/png"},
+            {"src": "/board/icon-maskable-512.png?v=" + asset_version(), "sizes": "512x512",
              "type": "image/png", "purpose": "maskable"},
         ],
         "shortcuts": [
             {"name": tr("Offers to rate"), "url": "/board?f=todo",
-             "icons": [{"src": "/board/icon-192.png", "sizes": "192x192"}]},
+             "icons": [{"src": "/board/icon-192.png?v=" + asset_version(), "sizes": "192x192"}]},
             {"name": tr("My workbench"), "url": "/board?mode=etabli",
-             "icons": [{"src": "/board/icon-192.png", "sizes": "192x192"}]},
+             "icons": [{"src": "/board/icon-192.png?v=" + asset_version(), "sizes": "192x192"}]},
             {"name": tr("Opportunities"), "url": "/board/opportunities",
-             "icons": [{"src": "/board/icon-192.png", "sizes": "192x192"}]},
+             "icons": [{"src": "/board/icon-192.png?v=" + asset_version(), "sizes": "192x192"}]},
         ],
     }
 
@@ -913,7 +1009,13 @@ async def revalidate_files(request, response):
     forever. Revalidating costs a 304 through ETag/Last-Modified as long as
     the file has not changed.
     """
-    if isinstance(response, web.FileResponse):
+    if not isinstance(response, web.FileResponse):
+        return
+    if request.query.get("v") or request.path.endswith(".woff2"):
+        # A versioned URL (`i18n.web.asset_version`) never changes content:
+        # a new deploy gives a new URL. Fonts do not change at all.
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    else:
         response.headers.setdefault("Cache-Control", "no-cache")
 
 
@@ -921,7 +1023,8 @@ def add_routes(app: web.Application, db: Database, prospect_searcher=None, *,
                profile=None, cities=(), finance=None, collect=None,
                multi_user_scoring: bool = False, llm=None,
                letters_dir: str = "data/letters", search=None,
-               gmail_app=None, public_origin: str | None = None) -> None:
+               gmail_app=None, imap_cipher=None, microsoft_app=None,
+               public_origin: str | None = None) -> None:
     """Grafts the board onto an existing application.
 
     Pages, scripts and stylesheets are served by explicit routes and a
@@ -947,7 +1050,8 @@ def add_routes(app: web.Application, db: Database, prospect_searcher=None, *,
     add_manual(app, search=search)
     # Before `{asset}` below, which would take /board/account for a file.
     from src.desk.account_api import add_routes as add_account
-    add_account(app, gmail_app=gmail_app, public_origin=public_origin)
+    add_account(app, gmail_app=gmail_app, imap_cipher=imap_cipher,
+                microsoft_app=microsoft_app, public_origin=public_origin)
     # Local import, like the opportunities: `preferences_api` imports `DB`
     # from this module.
     from src.desk.preferences_api import add_routes as add_preferences
@@ -982,6 +1086,14 @@ def add_routes(app: web.Application, db: Database, prospect_searcher=None, *,
     app.router.add_delete(f"{PREFIX}/api/jobs/{{job_id}}/verdict",
                           clear_verdict_handler)
     app.router.add_post(f"{PREFIX}/api/jobs/{{job_id}}/status", status_handler)
+    app.router.add_post(f"{PREFIX}/api/jobs/{{job_id}}/rounds", rounds_handler)
+    for method in (app.router.add_post, app.router.add_delete):
+        method(f"{PREFIX}/api/jobs/{{job_id}}/shortlist", shortlist_handler)
+        method(f"{PREFIX}/api/jobs/{{job_id}}/closed", closed_handler)
+    app.router.add_post(f"{PREFIX}/api/jobs/{{job_id}}/duplicate",
+                        duplicate_handler)
+    app.router.add_delete(f"{PREFIX}/api/jobs/{{job_id}}/duplicate",
+                          undo_duplicate_handler)
     app.router.add_get(f"{PREFIX}/api/outreach/accounts",
                        outreach_accounts_handler)
     app.router.add_get(f"{PREFIX}/api/outreach/discover/defaults",

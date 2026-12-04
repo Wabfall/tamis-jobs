@@ -381,8 +381,12 @@ function clickRating(n) {
   const REJECTED = fresh({ id: "refus", score: 75, rating: 5, vote: "up",
                        status: "rejected" });
   const FREE = fresh({ id: "libre", score: 70, rating: 5, vote: "up" });
-  board = { read_at: "2026-09-19T11:10:00+00:00", count: 4,
-              jobs: [ACKED, INTERVIEW, REJECTED, FREE], pending_mail: [] };
+  // Rated 5 and not marked "To apply": a good offer one is not going for
+  // (2026-12-04). The rating no longer decides the workbench.
+  const LIKED = fresh({ id: "aimee", score: 65, rating: 5, vote: "up" });
+  board = { read_at: "2026-09-19T11:10:00+00:00", count: 5,
+              jobs: [ACKED, INTERVIEW, REJECTED, FREE, LIKED], pending_mail: [],
+              shortlist: ["libre"] };
   fireGlobal("window", "focus");
   await after(80);
 
@@ -413,6 +417,18 @@ function clickRating(n) {
   // applications under way by stage. The refusal is an exit and leaves it.
   check("the workbench reads as the pipeline, exits left out",
           names() === "libre,accuse,entretien", names());
+  check("a 5 without “To apply” stays out of the workbench",
+          names().indexOf("aimee") < 0, names());
+
+  // "To apply" from the keyboard puts it in, and says so to the server.
+  click(modes.find((b) => b.attrs["data-mode"] === "tri"));
+  await after(60);
+  const sent = network.length;
+  const aimed = clickOn("data-aim");
+  await after(60);
+  check("“To apply” is sent on its own route",
+          aimed && network.slice(sent).some((l) => /POST \/jobs\/.+\/shortlist/.test(l)),
+          aimed ? network.slice(sent).join(" | ") : "no button");
 
   console.log(failures ? "\n" + failures + " CHECK(S) FAILED" : "\nALL PASSED");
   process.exit(failures ? 1 : 0);

@@ -300,6 +300,10 @@ class ScoringPrefs:
     current_net_monthly: int = 0
     baseline_city: str = ""
     remote_residence_city: str | None = None
+    # Where the reader lives (a place id) and the longest commute they accept,
+    # one way: the commute axis replaces the housing one once a home is set.
+    home_place: str | None = None
+    commute_max_minutes: int = 45
     # Schema v2 (2026-10-09). Jobs and excluded words serve collection and
     # the pre-LLM gate (batches 4 and 5); countries, excluded words and
     # blocked companies already play in `hard_filter`. Empty = no constraint:
@@ -496,6 +500,10 @@ class UserPreferences:
     current_net_monthly: int = 0
     baseline_city: str = ""
     remote_residence_city: str | None = None
+    # Where the reader lives (a place id) and the longest commute they accept,
+    # one way: the commute axis replaces the housing one once a home is set.
+    home_place: str | None = None
+    commute_max_minutes: int = 45
     # Importances, as raw weights: see `importance_of`.
     weights: dict[str, int] = field(default_factory=lambda: dict(DEFAULT_WEIGHTS))
     languages: list[str] = field(default_factory=lambda: list(DEFAULT_LANGUAGES))
@@ -518,6 +526,10 @@ class UserPreferences:
     # Companies: folded name -> passion bonus; and blocked names.
     companies_liked: dict[str, int] = field(default_factory=dict)
     companies_blocked: list[str] = field(default_factory=list)
+    # Followed companies whose new offers are worth an alert even below the
+    # threshold (the star on a company: `companies_liked` gives the bonus,
+    # this the alert). Additive, empty by default.
+    companies_watch: list[str] = field(default_factory=list)
     schema_version: int = SCHEMA_VERSION
     # Thresholds. "relative" by default: a new account's scores do not
     # reach 74 until everything is set, and its Telegram stayed silent
@@ -529,6 +541,9 @@ class UserPreferences:
     # Applications to send per week; 0 = no goal. Shown in the workbench's
     # funnel, recalled on Friday's digest when it is not met.
     weekly_goal: int = 0
+    # Sunday's recap on Telegram (the week's nuggets, applications, replies,
+    # what is ahead). Opt-in: the bot does not nag.
+    weekly_recap: bool = False
     # Pre-score above which stage 3 refines the offer. By default, the
     # digest threshold: refining what would not get in is useless.
     refine_threshold: int = 55
@@ -578,6 +593,17 @@ def _int(name, value, low, high, *, optional=False):
         raise PreferencesError(name, lazy(
             "must be between {low} and {high}, not {value}.",
             low=low, high=high, value=value))
+    return value
+
+
+def _home_place(name, value):
+    """A place of the gazetteer with coordinates, or None."""
+    if value is None or value == "":
+        return None
+    from src import places
+    place = places.PLACES.get(value) if isinstance(value, str) else None
+    if place is None or place.lat is None:
+        raise PreferencesError(name, lazy("Unknown place: {value}.", value=repr(value)))
     return value
 
 
@@ -736,9 +762,9 @@ def _zones(name, value):
     for i, zone in enumerate(value):
         path = f"{name}.{i}"
         if not isinstance(zone, dict) or "place" not in zone \
-                or set(zone) - {"place", "radius_km", "bonus", "excluded"}:
+                or set(zone) - {"place", "radius_km", "bonus", "excluded", "modes"}:
             raise PreferencesError(path, lazy(
-                "object expected: place, radius_km, bonus, excluded."))
+                "object expected: place, radius_km, bonus, excluded, modes."))
         place = places.PLACES.get(zone["place"]) \
             if isinstance(zone["place"], str) else None
         if place is None:
@@ -754,11 +780,22 @@ def _zones(name, value):
             raise PreferencesError(path, lazy("“{place}” appears twice.",
                                               place=place.label))
         seen.add((place.id, radius))
-        out.append({"place": place.id, "radius_km": radius,
-                    "bonus": _int(f"{path}.bonus", zone.get("bonus", 0), 0,
-                                  MAX_POINTS),
-                    "excluded": _bool(f"{path}.excluded",
-                                      zone.get("excluded", False))})
+        kept = {"place": place.id, "radius_km": radius,
+                "bonus": _int(f"{path}.bonus", zone.get("bonus", 0), 0,
+                              MAX_POINTS),
+                "excluded": _bool(f"{path}.excluded",
+                                  zone.get("excluded", False))}
+        # The work modes accepted in this zone ("Paris, full remote only").
+        # Absent or all three: no restriction, and the key is left out so
+        # documents without it stay as they were.
+        modes = zone.get("modes")
+        if modes is not None:
+            modes = _choices(f"{path}.modes", modes, WORK_MODES)
+            if not modes:
+                raise PreferencesError(f"{path}.modes", lazy("at least one work mode."))
+            if set(modes) != set(WORK_MODES):
+                kept["modes"] = modes
+        out.append(kept)
     return out
 
 
@@ -1012,6 +1049,8 @@ _CHECKS = {
     "current_net_monthly": lambda n, v: _int(n, v, 0, MAX_NET_MONTHLY),
     "baseline_city": _city,
     "remote_residence_city": lambda n, v: _city(n, v, optional=True),
+    "home_place": _home_place,
+    "commute_max_minutes": lambda n, v: _int(n, v, 10, 240),
     # A missing axis weighs zero: that is what `weighted_score` already does.
     "weights": lambda n, v: _points(
         n, v, WEIGHT_AXES, base={axis: 0 for axis in WEIGHT_AXES}),
@@ -1023,6 +1062,7 @@ _CHECKS = {
     "digest_threshold": lambda n, v: _int(n, v, 0, 100),
     "digest_size": lambda n, v: _int(n, v, 1, 30),
     "weekly_goal": lambda n, v: _int(n, v, 0, 50),
+    "weekly_recap": _bool,
     "refine_threshold": lambda n, v: _int(n, v, 0, 100),
     "jobs": lambda n, v: _choices(n, v, JOB_IDS),
     "custom_jobs": _custom_jobs,
@@ -1034,6 +1074,7 @@ _CHECKS = {
     "companies_liked": lambda n, v: _pairs(n, v, high=MAX_COMPANY_BONUS,
                                            max_pairs=_MAX_LIKED),
     "companies_blocked": _words,
+    "companies_watch": _words,
     "schema_version": _schema_version,
 }
 
@@ -1170,6 +1211,8 @@ def to_scoring(p: UserPreferences) -> ScoringPrefs:
         current_net_monthly=p.current_net_monthly,
         baseline_city=p.baseline_city,
         remote_residence_city=p.remote_residence_city,
+        home_place=p.home_place,
+        commute_max_minutes=p.commute_max_minutes,
         jobs=list(p.jobs),
         custom_jobs=[dict(j, keywords=list(j["keywords"])) for j in p.custom_jobs],
         title_exclude=list(p.title_exclude),

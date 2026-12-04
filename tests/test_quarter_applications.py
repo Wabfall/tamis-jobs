@@ -239,3 +239,41 @@ async def test_another_account_never_sees_my_file(tmp_path):
         payload = await (await client.get(
             f"/board/api/jobs/{job.id}/application")).json()
     assert payload["dossier"] is None and payload["application"] is None
+
+
+# --- the file as sent ----------------------------------------------------------
+
+def test_sending_keeps_a_copy_of_the_file_as_it_went(db, tmp_path):
+    job = _saved(db)
+    letters = str(tmp_path / "letters")
+    applications.save(db, 1, job, "Version envoyée", letters_dir=letters)
+    copy = applications.snapshot_sent(db, 1, job.id, letters_dir=letters, day="2026-11-26")
+    applications.save(db, 1, job, "Version retouchée après", letters_dir=letters)
+    # Sending again the same day keeps the first copy.
+    applications.snapshot_sent(db, 1, job.id, letters_dir=letters, day="2026-11-26")
+    assert copy is not None and copy.read_text(encoding="utf-8") == "Version envoyée"
+    assert applications.sent_copies(db, 1, job.id, letters_dir=letters) == [
+        {"day": "2026-11-26", "chars": len("Version envoyée")}]
+    assert applications.read_sent(db, 1, job.id, "2026-11-26", letters_dir=letters) == "Version envoyée"
+    assert applications.read_sent(db, 1, job.id, "../../etc", letters_dir=letters) is None
+
+
+def test_no_file_no_copy(db, tmp_path):
+    job = _saved(db)
+    assert applications.snapshot_sent(db, 1, job.id, letters_dir=str(tmp_path), day="2026-11-26") is None
+    assert applications.sent_copies(db, 1, job.id, letters_dir=str(tmp_path)) == []
+
+
+async def test_moving_to_sent_on_the_board_keeps_the_copy(board, tmp_path):
+    client, db, _ = board
+    job = _saved(db)
+    resp = await client.put(f"/board/api/jobs/{job.id}/dossier", json={"text": "Ma lettre"})
+    assert resp.status == 200
+    resp = await client.post(f"/board/api/jobs/{job.id}/status", json={"status": "sent"})
+    assert resp.status == 200
+    payload = await (await client.get(f"/board/api/jobs/{job.id}/application")).json()
+    assert len(payload["sent"]) == 1
+    day = payload["sent"][0]["day"]
+    resp = await client.get(f"/board/api/jobs/{job.id}/sent/{day}")
+    assert resp.status == 200 and await resp.text() == "Ma lettre"
+    assert (await client.get(f"/board/api/jobs/{job.id}/sent/2000-01-01")).status == 404

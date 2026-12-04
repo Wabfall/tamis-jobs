@@ -42,10 +42,11 @@ def test_the_french_page_is_french_and_the_english_one_english():
 
 
 def test_translations_are_escaped():
-    board = ROOT / "src" / "desk" / "static" / "board.html"
+    page = ROOT / "src" / "desk" / "static" / "preferences.html"
 
-    assert "Veille &amp; candidatures" in render_page(board, "fr")
-    assert "Watch &amp; applications" in render_page(board, "en")
+    assert "Alerts &amp; email" in render_page(page, "en")
+    assert "&amp;" in render_page(page, "fr")
+    assert "{{" not in render_page(page, "fr")
 
 
 async def _client(app):

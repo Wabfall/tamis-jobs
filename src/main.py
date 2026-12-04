@@ -20,7 +20,7 @@ from src.bot import JobBot
 from src.calibration import measure_bias_by_market, run_calibration_pass
 from src.config import Config, load_config
 from src.database import PURGE_REJECTED_AFTER_DAYS, RETRYABLE_REASONS, Database
-from src.dedup import deduplicate
+from src.dedup import learned_aliases, split_duplicates
 from src.desk.api import add_routes as add_board_routes
 from src.desk.admin_api import add_routes as add_admin_routes
 from src.desk.session_api import add_routes as add_session_routes
@@ -39,6 +39,8 @@ from src.esn import is_esn
 from src.filters import passes_common_filters, passes_mandatory_filters
 from src.llm import LLMClient
 from src.mail.accounts import OAuthApp, adopt_environment_token
+from src.mail.imap import cipher_from_env
+from src.mail.microsoft import MicrosoftApp
 from src.mail.gmail import GmailClient
 from src.mail.pipeline import MailOutcome, run_mail_cycle
 from src.notifier import TelegramNotifier
@@ -48,7 +50,7 @@ from src.personal_scoring import UserScores, apply_annotation
 from src.telegram_link import seed_owner_chat_id
 from src.telegram_notify import (CycleChannel, multi_user_enabled,
                                  owner_channel, run_digest,
-                                 send_goal_reminders, send_personal_alerts)
+                                 send_goal_reminders, send_weekly_recaps, send_personal_alerts)
 from src.scheduler import build_scheduler
 from src.scorer import apply_score, to_eur
 from src.source_health import DEAD, RECOVERED, SourceHealth
@@ -527,7 +529,11 @@ async def run_collect_cycle(sources, db, notifier, llm, search, finance,
     # What each query of the plan brings: new ones, through the gate.
     new, passed = Counter(), Counter()
 
-    for job in deduplicate(collected):
+    # The employer spellings readers' duplicate reports taught: read once,
+    # used by both the in-cycle merge and the search across cycles.
+    aliases = learned_aliases(db.duplicate_report_companies())
+    kept_jobs, also_seen = split_duplicates(collected, aliases)
+    for job in kept_jobs:
         if db.exists(job.id):
             if db.get_filter_reason(job.id) not in RETRYABLE_REASONS:
                 db.update_last_seen(job.id)
@@ -545,7 +551,7 @@ async def run_collect_cycle(sources, db, notifier, llm, search, finance,
         # The same opening, already read on another board in an earlier
         # cycle: kept once, the twin's freshness renewed. Saved with its
         # reason so that the next cycles skip it at `db.exists`.
-        twin = db.find_twin(job)
+        twin = db.find_twin(job, aliases)
         if twin is not None:
             db.update_last_seen(twin)
             db.save(job, filter_reason=f"duplicate:{twin}")
@@ -635,6 +641,15 @@ async def run_collect_cycle(sources, db, notifier, llm, search, finance,
             except Exception:
                 logger.exception("could not record the failure for %s", job.url)
             continue
+
+    # The same openings on other boards within this cycle: recorded against
+    # the offer kept, so the board can say where else it was seen.
+    for job in also_seen:
+        if db.exists(job.id):
+            continue
+        twin = db.find_twin(job, aliases)
+        if twin is not None:
+            db.save(job, filter_reason=f"duplicate:{twin}")
 
     if plan is not None:
         search_plan.record_outcomes(db, new, passed)
@@ -817,8 +832,49 @@ async def run_mail_sync_all(db, gmail_app, llm, notifier, users, mail_config):
             accounts.mark(user_id, error=None)
 
 
+async def run_imap_sync_all(db, cipher, llm, notifier, users, mail_config,
+                            microsoft_app=None):
+    """The same cycle for the mailboxes read through IMAP.
+
+    A refused login stops that box until the account saves a new
+    application password, and the account is told once.
+    """
+    from src.mail.imap import REFUSED, ImapAccounts
+    from src.mail.pipeline import IMAP_SYNC_KEY
+    from src.notifier import UserChannel
+
+    accounts = ImapAccounts(db, cipher, microsoft_app)
+    for user_id in accounts.connected_ids():
+        user = users.get(user_id)
+        if user is None or not user.is_active or is_paused(db, user_id):
+            continue
+        client = accounts.client_for(user_id)
+        if client is None:      # undecryptable: the key changed
+            accounts.mark(user_id, error="revoked")
+            continue
+        channel = UserChannel(notifier, user.telegram_chat_id, user_language(user))
+        try:
+            outcome = await run_mail_sync(db, client, llm, channel, mail_config,
+                                          paused=False, user_id=user_id,
+                                          window=IMAP_SYNC_KEY)
+        except Exception:
+            logger.exception("IMAP tracking failed for account %s", user_id)
+            continue
+        error = outcome.gmail_error
+        if error == REFUSED:
+            if accounts.mark(user_id, error="revoked") and user.telegram_chat_id:
+                await _tell(channel.send_text, gettext(
+                    user_language(user),
+                    "📭 Your mailbox no longer gives access: reconnect it "
+                    "under My account on the board."))
+        elif error is not None:
+            accounts.mark(user_id, error="unavailable")
+        else:
+            accounts.mark(user_id, error=None)
+
+
 async def run_mail_sync(db, gmail, llm, notifier, mail_config, paused: bool,
-                        *, user_id: int = OWNER_USER_ID):
+                        *, user_id: int = OWNER_USER_ID, window: str | None = None):
     """One email tracking cycle, and what must be said about it at once.
 
     The split is the spec's: what calls for an action goes out immediately — an
@@ -840,7 +896,7 @@ async def run_mail_sync(db, gmail, llm, notifier, mail_config, paused: bool,
     outcome = await run_mail_cycle(
         db, gmail, llm, senders=mail_config.senders,
         catchup_days=mail_config.catchup_days, limit=mail_config.batch_size,
-        user_id=user_id,
+        user_id=user_id, **({"window": window} if window else {}),
     )
     for entry in outcome.applied:
         if entry["status"] == "interview":
@@ -951,6 +1007,10 @@ async def main():
     # Account no. 1's environment token then joins the table, and a single
     # loop reads every connected box.
     gmail_app = OAuthApp.from_env()
+    # IMAP boxes need only the encryption key, not Google's client.
+    imap_cipher = cipher_from_env()
+    # "Sign in with Microsoft" (Outlook, Hotmail, Live): its own app.
+    microsoft_app = MicrosoftApp.from_env() if imap_cipher is not None else None
     if gmail_app is not None:
         adopt_environment_token(db, gmail_app)
 
@@ -1010,6 +1070,12 @@ async def main():
                 await send_goal_reminders(db, notifier, users)
             except Exception:
                 logger.exception("weekly goal reminders failed")
+        # Sunday: the week's recap, for those who asked for it.
+        if datetime.now(ZoneInfo("Europe/Paris")).weekday() == 6:
+            try:
+                await send_weekly_recaps(db, notifier, users)
+            except Exception:
+                logger.exception("weekly recaps failed")
 
     async def _health():
         # The pause is judged admin by admin, in CycleChannel.
@@ -1025,6 +1091,12 @@ async def main():
             logger.exception("nightly fidelity measurement failed")
 
     async def _mail():
+        if imap_cipher is not None:
+            try:
+                await run_imap_sync_all(db, imap_cipher, llm, notifier, users,
+                                        config.mail, microsoft_app=microsoft_app)
+            except Exception:
+                logger.exception("IMAP tracking failed")
         if gmail_app is not None:
             await run_mail_sync_all(db, gmail_app, llm, notifier, users,
                                     config.mail)
@@ -1062,7 +1134,8 @@ async def main():
         profile=yaml.safe_load(profile), cities=tuple(config.finance.cities),
         finance=config.finance, collect=collect_settings,
         multi_user_scoring=config.search.multi_user_scoring, llm=llm,
-        search=config.search, gmail_app=gmail_app,
+        search=config.search, gmail_app=gmail_app, imap_cipher=imap_cipher,
+        microsoft_app=microsoft_app,
         public_origin=os.getenv("BOARD_PUBLIC_URL"))
     if register_scoring_hooks(app, db, config):
         logger.info("multi-user scoring on: the form recomputes stage 2 on "
@@ -1117,7 +1190,7 @@ async def main():
 
     # Email tracking exists when there is a mailbox to read: account no. 1's
     # environment token, or connected accounts (Gmail per account on).
-    mail_on = gmail.configured or gmail_app is not None
+    mail_on = gmail.configured or gmail_app is not None or imap_cipher is not None
     scheduler = build_scheduler(_collect, _digest, _health, _calibration,
                                 _mail if mail_on else None,
                                 mail_hours=config.mail.sync_hours,

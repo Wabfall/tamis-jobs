@@ -40,6 +40,9 @@ class DossierRefused(Exception):
         self.code = code
 
 
+_DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+
+
 def pack():
     """The generator of application files, or None on a bare core."""
     return extensions.current().service(PACK_SERVICE)
@@ -95,3 +98,47 @@ def save(db, user_id: int, job: Job, text: str, *, letters_dir) -> Path:
     path.write_text(text, encoding="utf-8")
     db.record_application(job.id, str(path), user_id=user_id, source="web")
     return path
+
+
+# The file as it was sent: kept beside the working copy, one per sending
+# day, so a recruiter calling back weeks later can be answered with the
+# version they read, whatever was edited since.
+def _sent_name(path: Path, day: str) -> Path:
+    return path.with_name(f"{path.stem}-sent-{day}.md")
+
+
+def snapshot_sent(db, user_id: int, job_id: str, *, letters_dir, day: str) -> Path | None:
+    """Copies the application file as sent on `day` (YYYY-MM-DD); None when
+    there is no file. Sending twice the same day keeps the first copy."""
+    application = db.get_application(job_id, user_id=user_id)
+    path = _owned(letters_dir, user_id, application and application["letter_path"])
+    if path is None or not path.is_file():
+        return None
+    copy = _sent_name(path, day)
+    if not copy.exists():
+        copy.write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
+    return copy
+
+
+def sent_copies(db, user_id: int, job_id: str, *, letters_dir) -> list[dict]:
+    """The copies kept when the application was sent, oldest first:
+    `[{"day": "2026-11-26", "chars": 2310}]`."""
+    application = db.get_application(job_id, user_id=user_id)
+    path = _owned(letters_dir, user_id, application and application["letter_path"])
+    if path is None:
+        return []
+    found = []
+    for copy in sorted(path.parent.glob(f"{path.stem}-sent-*.md")):
+        day = copy.stem.rsplit("-sent-", 1)[-1]
+        found.append({"day": day, "chars": len(copy.read_text(encoding="utf-8"))})
+    return found
+
+
+def read_sent(db, user_id: int, job_id: str, day: str, *, letters_dir) -> str | None:
+    """The copy sent on `day`, or None."""
+    application = db.get_application(job_id, user_id=user_id)
+    path = _owned(letters_dir, user_id, application and application["letter_path"])
+    if path is None or not _DAY.fullmatch(day or ""):
+        return None
+    copy = _sent_name(path, day)
+    return copy.read_text(encoding="utf-8") if copy.is_file() else None

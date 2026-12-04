@@ -38,7 +38,7 @@ self.addEventListener("fetch", function (event) {
   // The offline page's own icon: from the network, else the copy kept.
   if (KEEP.indexOf(new URL(request.url).pathname) > 0) {
     event.respondWith(fetch(request).catch(function () {
-      return caches.match(request, { cacheName: VERSION }).then(function (kept) {
+      return caches.match(request, { cacheName: VERSION, ignoreSearch: true }).then(function (kept) {
         return kept || Response.error();
       });
     }));

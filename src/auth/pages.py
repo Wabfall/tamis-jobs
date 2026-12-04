@@ -26,7 +26,8 @@ LIMITER = web.AppKey("login_limiter", LoginLimiter)
 
 STATIC = Path(__file__).parent / "static"
 DEFAULT_NEXT = "/board"
-AFTER_INVITATION = "/board/preferences"
+# A new account starts with the guided questionnaire, not the full form.
+AFTER_INVITATION = "/board/start"
 
 
 def safe_next(value: str | None) -> str:

@@ -51,7 +51,21 @@ def _payload(request, job) -> dict:
                                      letters_dir=_letters(request)),
         "can_generate": (request.app.get(LLM) is not None
                          and applications.pack() is not None),
+        "sent": applications.sent_copies(db, user.id, job.id,
+                                         letters_dir=_letters(request)),
     }
+
+
+async def sent_handler(request):
+    """The application file as it was sent on a given day, as Markdown."""
+    job = _job_or_404(request)
+    user = current_user(request)
+    text = applications.read_sent(_db(request), user.id, job.id,
+                                  request.match_info["day"], letters_dir=_letters(request))
+    if text is None:
+        raise web.HTTPNotFound(text=tr("no file sent that day"))
+    return web.Response(text=text, content_type="text/markdown", charset="utf-8",
+                        headers={"Content-Disposition": f'attachment; filename="sent-{request.match_info["day"]}.md"'})
 
 
 async def application_handler(request):
@@ -230,5 +244,6 @@ def add_routes(app: web.Application, *, llm=None,
     app.router.add_post(f"{base}/follow-up/done", follow_up_done_handler)
     app.router.add_post(f"{base}/interview", interview_handler)
     app.router.add_get(f"{base}/interview.ics", interview_ics_handler)
+    app.router.add_get(f"{base}/sent/{{day}}", sent_handler)
     app.router.add_get("/board/api/interviews.ics", interviews_ics_handler)
     app.router.add_get("/board/api/funnel", funnel_handler)

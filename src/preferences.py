@@ -277,6 +277,14 @@ def liked_points(job, liked) -> int:
                default=0)
 
 
+def company_followed(job, names) -> bool:
+    """Whether the employer is one of `names`, matched as liked companies are
+    (meaningful words, at the start of the name)."""
+    words = employers.tokens(job.company or "")
+    return bool(words) and any((key := employers.tokens(name)) and words[:len(key)] == key
+                               for name in names or ())
+
+
 def title_points(job, penalty) -> int:
     """Points to remove for a banal title; 0 if the title stands out."""
     if not penalty:

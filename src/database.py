@@ -5,7 +5,8 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from src import migrations
-from src.dedup import content_fingerprint
+from src.dedup import (SOURCE_PRIORITY, company_key, content_fingerprint,
+                       same_opening)
 from src.i18n import lazy
 from src.models import FeedbackExample, Job, Verdict
 from src.salary import MAX_ANNUAL, MIN_ANNUAL
@@ -44,9 +45,14 @@ _PLACEHOLDERS = ",".join("?" * len(_BOARD_SOURCES))
 # True for an offer one can still believe open. Aggregators went through
 # unconditionally: a LinkedIn ad seen once stayed at the top of /top until it
 # left its window, withdrawn or not.
+#
+# An offer a reader marked closed is not open, whatever its source says: an
+# aggregator's ad stays listed for two weeks after the job is filled, and a
+# career page can keep a filled role online for months.
 _STILL_OPEN = (
-    f"((source IN ({_PLACEHOLDERS}) AND last_seen >= ?)"
+    f"(((source IN ({_PLACEHOLDERS}) AND last_seen >= ?)"
     f" OR (source NOT IN ({_PLACEHOLDERS}) AND first_seen >= ?))"
+    " AND closed_at IS NULL)"
 )
 
 logger = logging.getLogger(__name__)
@@ -522,24 +528,99 @@ class Database:
             # Apart from the INSERT, so that its 54 columns stay as they
             # are; same connection, same transaction.
             conn.execute(
-                "UPDATE jobs SET fingerprint = ? WHERE id = ? AND fingerprint IS NULL",
-                (content_fingerprint(job), job.id))
+                """UPDATE jobs SET fingerprint = COALESCE(fingerprint, ?),
+                                   company_key = COALESCE(company_key, ?)
+                   WHERE id = ?""",
+                (content_fingerprint(job), company_key(job.company), job.id))
 
-    def find_twin(self, job: Job) -> Optional[str]:
+    # How far back a near twin is looked for: an opening reposted after two
+    # months is, for the reader, a new one.
+    _TWIN_WINDOW_DAYS = 60
+
+    def find_twin(self, job: Job,
+                  aliases: Optional[dict[str, str]] = None) -> Optional[str]:
         """The id of a retained offer with the same content, read before.
 
         The same opening published on another board, or under another URL:
         `dedup.deduplicate` catches it within a cycle, this across cycles
         (audit bug 11). Only a retained offer counts: a twin set aside for a
         retryable reason must not block the one that may pass.
+
+        Three tries, the cheapest first: the exact fingerprint; the
+        fingerprint of an offer a reader hid as a duplicate (the same ad
+        published again leads to the offer it was merged into); then the
+        same employer's recent offers through `dedup.same_opening`.
+        `aliases` are the spellings readers' reports taught
+        (`dedup.learned_aliases`).
         """
+        fingerprint = content_fingerprint(job)
         with self._conn() as conn:
             row = conn.execute(
                 """SELECT id FROM jobs WHERE fingerprint = ? AND id != ?
                      AND filter_reason IS NULL
                    ORDER BY first_seen LIMIT 1""",
-                (content_fingerprint(job), job.id)).fetchone()
-        return row["id"] if row else None
+                (fingerprint, job.id)).fetchone()
+            if row:
+                return row["id"]
+            row = conn.execute(
+                """SELECT k.id FROM jobs h JOIN jobs k
+                          ON h.filter_reason = 'duplicate:' || k.id
+                   WHERE h.fingerprint = ? AND h.id != ?
+                     AND k.filter_reason IS NULL
+                   ORDER BY k.first_seen LIMIT 1""",
+                (fingerprint, job.id)).fetchone()
+            if row:
+                return row["id"]
+            key = company_key(job.company, aliases)
+            if not key:
+                return None
+            spellings = {key} | {k for k, v in (aliases or {}).items() if v == key}
+            since = (datetime.now(timezone.utc)
+                     - timedelta(days=self._TWIN_WINDOW_DAYS)).isoformat()
+            marks = ",".join("?" * len(spellings))
+            candidates = conn.execute(
+                f"""SELECT * FROM jobs
+                    WHERE company_key IN ({marks}) AND id != ?
+                      AND filter_reason IS NULL AND first_seen >= ?
+                    ORDER BY first_seen LIMIT 200""",
+                (*sorted(spellings), job.id, since)).fetchall()
+        for candidate in candidates:
+            if same_opening(self._row_to_job(candidate), job, aliases):
+                return candidate["id"]
+        return None
+
+    def seen_elsewhere(self, job_ids) -> dict:
+        """For each offer, the other boards that published it and when it was
+        last put back online: `{id: {"sources": [...], "reposted_at": iso}}`.
+
+        Twins are rows kept with `filter_reason = "duplicate:<id>"`, in the
+        same cycle (`dedup.split_duplicates`) or a later one (`find_twin`).
+        A twin first seen two weeks after the offer counts as a repost.
+        """
+        wanted = set(job_ids)
+        if not wanted:
+            return {}
+        out: dict = {}
+        with self._conn() as conn:
+            rows = conn.execute(
+                """SELECT d.filter_reason AS reason, d.source AS source,
+                          d.first_seen AS seen, o.first_seen AS original
+                     FROM jobs d JOIN jobs o ON o.id = substr(d.filter_reason, 11)
+                    WHERE d.filter_reason LIKE 'duplicate:%'""").fetchall()
+        for row in rows:
+            job_id = row["reason"][len("duplicate:"):]
+            if job_id not in wanted:
+                continue
+            entry = out.setdefault(job_id, {"sources": [], "reposted_at": None})
+            if row["source"] and row["source"] not in entry["sources"]:
+                entry["sources"].append(row["source"])
+            try:
+                later = (datetime.fromisoformat(row["seen"]) - datetime.fromisoformat(row["original"])).days >= 14
+            except (TypeError, ValueError):
+                later = False
+            if later and (entry["reposted_at"] is None or row["seen"] > entry["reposted_at"]):
+                entry["reposted_at"] = row["seen"]
+        return out
 
     def get_filter_reason(self, job_id: str) -> Optional[str]:
         with self._conn() as conn:
@@ -1313,6 +1394,152 @@ class Database:
             conn.execute("DELETE FROM feedback WHERE user_id = ? AND job_id = ?",
                          (user_id, job_id))
 
+    # --- shortlist ------------------------------------------------------------
+
+    def set_shortlisted(self, job_id: str, on: bool, *, user_id: int):
+        """Puts an offer on this user's "to apply" list, or takes it off.
+
+        Separate from the rating on purpose: a 4 says the offer is good, not
+        that one will write to them. Idempotent both ways.
+        """
+        with self._conn() as conn:
+            if on:
+                conn.execute(
+                    """INSERT OR IGNORE INTO shortlist (user_id, job_id, created_at)
+                       VALUES (?, ?, ?)""",
+                    (user_id, job_id, datetime.now(timezone.utc).isoformat()))
+            else:
+                conn.execute(
+                    "DELETE FROM shortlist WHERE user_id = ? AND job_id = ?",
+                    (user_id, job_id))
+
+    def get_shortlist_ids(self, *, user_id: int) -> list[str]:
+        with self._conn() as conn:
+            rows = conn.execute(
+                "SELECT job_id FROM shortlist WHERE user_id = ? ORDER BY created_at",
+                (user_id,)).fetchall()
+        return [row["job_id"] for row in rows]
+
+    def added_by(self, job_id: str) -> Optional[int]:
+        """Who added this offer by hand, None for a collected one."""
+        with self._conn() as conn:
+            row = conn.execute("SELECT added_by FROM jobs WHERE id = ?",
+                               (job_id,)).fetchone()
+        return row["added_by"] if row else None
+
+    # --- closed offers --------------------------------------------------------
+
+    def set_closed(self, job_id: str, closed: bool, *, user_id: int) -> bool:
+        """Marks an offer closed (gone, filled, expired), or open again.
+
+        For everyone: an ad that is gone is gone for every reader. Closing
+        keeps the first date and author; reopening clears both. Returns
+        whether the offer exists.
+        """
+        with self._conn() as conn:
+            if closed:
+                cursor = conn.execute(
+                    """UPDATE jobs SET closed_at = COALESCE(closed_at, ?),
+                                       closed_by = COALESCE(closed_by, ?)
+                       WHERE id = ?""",
+                    (datetime.now(timezone.utc).isoformat(), user_id, job_id))
+            else:
+                cursor = conn.execute(
+                    "UPDATE jobs SET closed_at = NULL, closed_by = NULL WHERE id = ?",
+                    (job_id,))
+        return cursor.rowcount > 0
+
+    # --- duplicates reported by hand -----------------------------------------
+
+    def _weight_for_keeping(self, conn, job_id: str) -> tuple:
+        """What makes an offer the one to keep of a pair: what people already
+        did on it, then the canonical source, then the elder."""
+        applications = conn.execute(
+            "SELECT COUNT(*) FROM applications WHERE job_id = ?",
+            (job_id,)).fetchone()[0]
+        touched = conn.execute(
+            """SELECT (SELECT COUNT(*) FROM feedback WHERE job_id = ?)
+                    + (SELECT COUNT(*) FROM shortlist WHERE job_id = ?)""",
+            (job_id, job_id)).fetchone()[0]
+        row = conn.execute("SELECT source, first_seen FROM jobs WHERE id = ?",
+                           (job_id,)).fetchone()
+        priority = SOURCE_PRIORITY.get(row["source"], 9)
+        return applications, touched, -priority
+
+    def report_duplicate(self, job_id: str, twin_id: str, *,
+                         user_id: int) -> tuple[str, str]:
+        """Two offers a reader says are the same: keeps one, hides the other.
+
+        Returns (kept, hidden). The hidden one gets `duplicate:<kept>`, the
+        same reason the cycle writes, so every list already leaves it out and
+        the next collections skip it at `exists`. Raises ValueError when both
+        carry an application: hiding one would make someone's follow-up
+        vanish from their board.
+        """
+        if job_id == twin_id:
+            raise ValueError("same offer")
+        with self._conn() as conn:
+            a = self._weight_for_keeping(conn, job_id)
+            b = self._weight_for_keeping(conn, twin_id)
+            if a[0] and b[0]:
+                raise ValueError("both offers carry an application")
+            if a == b:
+                # Even: the elder stays, its id is the one people may have
+                # shared or bookmarked.
+                seen = dict(conn.execute(
+                    "SELECT id, first_seen FROM jobs WHERE id IN (?, ?)",
+                    (job_id, twin_id)).fetchall())
+                first = seen.get(job_id) or ""
+                second = seen.get(twin_id) or ""
+                a_wins = first <= second
+            else:
+                a_wins = a > b
+            kept, hidden = (job_id, twin_id) if a_wins else (twin_id, job_id)
+            conn.execute(
+                "UPDATE jobs SET filter_reason = ? WHERE id = ?",
+                (f"duplicate:{kept}", hidden))
+            conn.execute(
+                """INSERT OR REPLACE INTO duplicate_reports
+                       (job_id, twin_id, user_id, created_at)
+                   VALUES (?, ?, ?, ?)""",
+                (hidden, kept, user_id, datetime.now(timezone.utc).isoformat()))
+            # A verdict given to the hidden twin follows it to the kept one
+            # when the kept one has none: the reader judged the job, not the
+            # URL.
+            for table in ("feedback", "shortlist"):
+                conn.execute(
+                    f"""UPDATE OR IGNORE {table} SET job_id = ?
+                        WHERE job_id = ?""", (kept, hidden))
+        return kept, hidden
+
+    def undo_duplicate(self, job_id: str) -> Optional[str]:
+        """Shows again an offer hidden by a report. Returns the twin it was
+        merged into, None when it was not hidden by hand."""
+        with self._conn() as conn:
+            row = conn.execute(
+                "SELECT twin_id FROM duplicate_reports WHERE job_id = ?",
+                (job_id,)).fetchone()
+            if row is None:
+                return None
+            conn.execute(
+                """UPDATE jobs SET filter_reason = NULL
+                   WHERE id = ? AND filter_reason = ?""",
+                (job_id, f"duplicate:{row['twin_id']}"))
+            conn.execute("DELETE FROM duplicate_reports WHERE job_id = ?",
+                         (job_id,))
+        return row["twin_id"]
+
+    def duplicate_report_companies(self) -> list[tuple[str, str]]:
+        """(hidden company, kept company) of every report, for the detection
+        to learn which spellings name one employer."""
+        with self._conn() as conn:
+            rows = conn.execute(
+                """SELECT h.company AS hidden, k.company AS kept
+                   FROM duplicate_reports r
+                   JOIN jobs h ON h.id = r.job_id
+                   JOIN jobs k ON k.id = r.twin_id""").fetchall()
+        return [(row["hidden"] or "", row["kept"] or "") for row in rows]
+
     def get_feedback_examples(self, limit: int = 10, *,
                               with_context: bool = False, user_id: int):
         """Return (liked, disliked) jobs, most recent first."""
@@ -1475,6 +1702,48 @@ class Database:
                 "WHERE user_id = ? AND job_id = ?",
                 (at, place if at else None, user_id, job_id))
             return cursor.rowcount > 0
+
+    def get_rounds(self, job_id: str, *, user_id: int) -> list[dict] | None:
+        """The interview rounds (`src/rounds.py`), None if no application."""
+        with self._conn() as conn:
+            row = conn.execute("SELECT rounds FROM applications WHERE user_id = ? AND job_id = ?",
+                               (user_id, job_id)).fetchone()
+        if row is None:
+            return None
+        try:
+            return json.loads(row["rounds"]) if row["rounds"] else []
+        except ValueError:
+            return []
+
+    def set_rounds(self, job_id: str, rounds: list[dict], *, user_id: int) -> bool:
+        """Writes the rounds (already normalised) and mirrors the next dated
+        one into `interview_at` when any round carries a date. False if no
+        application."""
+        from src.rounds import next_interview
+        dated = any(r.get("at") for r in rounds)
+        with self._conn() as conn:
+            cursor = conn.execute(
+                "UPDATE applications SET rounds = ? WHERE user_id = ? AND job_id = ?",
+                (json.dumps(rounds, ensure_ascii=False), user_id, job_id))
+            if cursor.rowcount and dated:
+                conn.execute("UPDATE applications SET interview_at = ? "
+                             "WHERE user_id = ? AND job_id = ?",
+                             (next_interview(rounds), user_id, job_id))
+            return cursor.rowcount > 0
+
+    def get_rounds_map(self, *, user_id: int) -> dict[str, list]:
+        """job id -> rounds, for the applications that have some."""
+        with self._conn() as conn:
+            rows = conn.execute(
+                "SELECT job_id, rounds FROM applications WHERE user_id = ? "
+                "AND rounds IS NOT NULL AND rounds != '[]'", (user_id,)).fetchall()
+        out = {}
+        for row in rows:
+            try:
+                out[row["job_id"]] = json.loads(row["rounds"])
+            except ValueError:
+                continue
+        return out
 
     def get_interviews(self, *, user_id: int, since: str = "") -> list[dict]:
         """The planned interviews from `since` (UTC ISO), soonest first."""

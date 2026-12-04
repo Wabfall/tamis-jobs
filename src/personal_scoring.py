@@ -26,6 +26,7 @@ from src.users import OWNER_USER_ID
 from src.esn import is_esn, text_is_esn
 from src.llm import Annotation, Refinement, ScoreResult, _fold_label, tech_key
 from src.models import Verdict
+from src import commute
 from src.preferences import _fold, levels_of
 from src.scorer import (_assemble, apply_salary_estimate, assemble_lines, estimate_net_delta,
                         housing_difficulty_for, housing_score, is_mission,
@@ -100,9 +101,26 @@ def _zone_reason(job, sp) -> str | None:
     zone = places.zone_match(job, zones)
     if zone is not None and zone.get("excluded"):
         return f"zone:{zone['place']}"
+    # A zone accepting only some work modes: an offer in another mode is set
+    # aside; an offer saying nothing of its mode is given the benefit.
+    if zone is not None and zone.get("modes"):
+        mode = _job_mode(job)
+        if mode is not None and mode not in zone["modes"]:
+            return f"zone:{mode}:{zone['place']}"
     if zone is None and getattr(sp, "zones_only", False):
         return "zone:hors_zones"
     return None
+
+
+def _job_mode(job) -> str | None:
+    """The offer's work mode when it says one: its field, else its days."""
+    mode = getattr(job, "work_mode", None)
+    if mode in ("onsite", "hybrid", "remote"):
+        return mode
+    days = getattr(job, "onsite_days_per_week", None)
+    if days is None:
+        return None
+    return "remote" if days == 0 else "onsite" if days >= 5 else "hybrid"
 
 
 def _blocked_company(company: str, blocked) -> str | None:
@@ -384,8 +402,13 @@ def personal_finance(finance, sp):
 
 
 def _money_and_housing(job, finance, sp) -> tuple[int | None, int | None]:
+    """Money, and the place axis: the commute from the reader's home once a
+    home is set (`commute`), else the city's housing difficulty as before."""
     personal = personal_finance(finance, sp)
     money = money_score(estimate_net_delta(job, personal))
+    home = getattr(sp, "home_place", None)
+    if home:
+        return money, commute.score(job, home, getattr(sp, "commute_max_minutes", None))
     housing = housing_score(housing_difficulty_for(job, personal)[0])
     return money, housing
 

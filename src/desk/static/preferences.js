@@ -19,7 +19,7 @@ var LOGIN = "/board/login?next=/board/preferences";
 // The fields with no control on the page, copied from the loaded document:
 // PUT replaces everything, and a missing field would fall back to its
 // default.
-var CARRIED = ["schema_version"];
+var CARRIED = ["schema_version", "companies_watch"];
 var STEPS = ["jobs", "profile", "places", "terms", "passions", "notify"];
 var PREVIEW_DELAY_MS = 600;
 
@@ -54,7 +54,6 @@ function $(id) { return document.getElementById(id); }
 
 var el = {
   form: $("prefs-form"),
-  status: $("status"),
   ceiling: $("ceiling"),
   essentials: $("essentials"),
   error: $("error"),
@@ -578,6 +577,7 @@ function preferenceSelect(value, excluded, onChange) {
 function placeContext(info) {
   return [KIND_LABELS[info.kind], info.region_label, info.country_label || info.country].filter(Boolean).join(" · ");
 }
+var ZONE_MODES = [["onsite", t("On site")], ["hybrid", t("Hybrid")], ["remote", t("Full remote")]];
 function zoneRow(zone) {
   var info = placeInfo[zone.place] || { label: zone.place, kind: "" };
   var row = make("div", { className: "line zone" + (zone.excluded ? " is-excluded" : ""), "data-place": zone.place });
@@ -603,6 +603,23 @@ function zoneRow(zone) {
       var choice = button(km + " km", "", function () { zone.radius_km = km; renderZones(); changed(); });
       choice.setAttribute("aria-pressed", km === zone.radius_km ? "true" : "false"); quick.appendChild(choice);
     }); controls.appendChild(quick);
+  }
+  // The work modes accepted here ("Paris, full remote only"): all three by
+  // default, which the document leaves out.
+  if (!zone.excluded) {
+    var modes = make("div", { className: "radius-presets zone-modes", role: "group", "aria-label": t("Work modes accepted in {name}", { name: info.label }) });
+    ZONE_MODES.forEach(function (m) {
+      var on = !zone.modes || zone.modes.indexOf(m[0]) >= 0;
+      var toggle = button(m[1], "", function () {
+        var now = (zone.modes || ZONE_MODES.map(function (x) { return x[0]; })).slice();
+        var at = now.indexOf(m[0]);
+        if (at >= 0) { if (now.length === 1) { return; } now.splice(at, 1); } else { now.push(m[0]); }
+        if (now.length === ZONE_MODES.length) { delete zone.modes; } else { zone.modes = ZONE_MODES.map(function (x) { return x[0]; }).filter(function (x) { return now.indexOf(x) >= 0; }); }
+        renderZones(); changed();
+      });
+      toggle.setAttribute("aria-pressed", on ? "true" : "false"); modes.appendChild(toggle);
+    });
+    controls.appendChild(modes);
   }
   var exact = make("details", { className: "zone-exact" });
   exact.appendChild(make("summary", null, t("Adjust the points")));
@@ -1096,6 +1113,9 @@ var REASONS = {
   zone: t("location"), langue: t("language"), niveau: t("excluded level"), remote: t("full remote required"),
   aucun_metier: t("no job chosen"), aucun_pays: t("no country chosen")
 };
+// The section where each reason for setting offers aside is set.
+var CUT_TABS = { famille: "jobs", titre: "jobs", niveau: "jobs", aucun_metier: "jobs", pays: "places", zone: "places",
+                 remote: "places", aucun_pays: "places", contrat: "terms", esn: "terms", entreprise: "passions", langue: "profile" };
 var previewTimer = null;
 var previewTicket = 0;
 
@@ -1266,12 +1286,20 @@ function renderPreview(data) {
     });
     el.previewBody.appendChild(list);
   }
-  var reasons = Object.keys(data.excluded);
+  // What cuts the most, largest first, each with the section that widens it.
+  var reasons = Object.keys(data.excluded).sort(function (a, b) { return data.excluded[b] - data.excluded[a]; });
   if (reasons.length) {
-    el.previewBody.appendChild(make("p", { className: "preview-excluded" },
-      t("Set aside: {reasons}.", { reasons: reasons.map(function (kind) {
-        return data.excluded[kind] + " (" + (REASONS[kind] || kind) + ")";
-      }).join(", ") })));
+    var cuts = make("div", { className: "preview-cuts" });
+    cuts.appendChild(make("h3", null, t("What cuts the most")));
+    reasons.slice(0, 4).forEach(function (kind) {
+      var row = make("div", { className: "cut" });
+      row.appendChild(make("span", null, REASONS[kind] || kind));
+      row.appendChild(make("span", { className: "num" }, "−" + data.excluded[kind]));
+      var tab = CUT_TABS[kind];
+      if (tab) { row.appendChild(button(t("Widen"), "cut-open", function () { showStep(tab, true); })); }
+      cuts.appendChild(row);
+    });
+    el.previewBody.appendChild(cuts);
   }
   if (data.collect) {
     var details = make("details", { className: "collect-disclosure" });
@@ -1372,11 +1400,10 @@ function show(payload) {
     placeInfo[id] = payload.zone_places[id];
   });
   buildOptions();
+  homeLabel = payload.home_place ? payload.home_place.label : "";
   fill(payload.preferences);
+  syncHome();
   fetchJson(COMPANIES_API + "?limit=15", function (body) { companySuggestions = body.companies; renderCompanySuggestions(); }, { companies: [] });
-  el.status.textContent = payload.updated_at
-    ? t("Saved on {date}", { date: new Date(payload.updated_at).toLocaleString(window.I18N.locale()) })
-    : t("Never saved");
   el.ceiling.textContent = t("With these weights, an excellent job with no passion link tops out at {ceiling}, and a good ordinary job reaches {floor}. The thresholds must stay below.", {
     ceiling: payload.alert_ceiling, floor: payload.digest_floor });
   if (payload.updated_at != null) { closeEssentials(); } else if (!essentialsLeft) { openEssentials(); }
@@ -1553,6 +1580,9 @@ function save(event) {
     if (!result) { return; }
     if (result.ok) {
       show(result.body);
+      if (window.TJCache) { window.TJCache.set("prefs", result.body); }
+      // The offers will be scored again: their copies would show the old order.
+      if (window.TJCache) ["jobs", "cuts", "learn", "funnel"].forEach(function (k) { window.TJCache.set(k, null); });
       if (goToBoard) { $("ess-status").textContent = t("Saved. Opening your offers…"); window.location = "/board"; }
       return;
     }
@@ -1664,6 +1694,22 @@ buildTokenEditors();
   $(id + "-search").addEventListener("blur", function () {
     if (!$(id + "-search").value.trim()) { $(id).value = ""; syncCities(); changed(); }
   });
+});
+// Where the reader lives: a city of the gazetteer, for the commute axis.
+var homeLabel = "";
+function syncHome() {
+  $("home-search").value = homeLabel;
+  $("home-selection").textContent = $("home-place").value
+    ? t("Selected: {city}", { city: homeLabel || $("home-place").value }) : t("No city selected.");
+}
+combo($("home-search"), $("home-search-results"), function (q, done) {
+  if (q.length < 2) { done([]); return; }
+  fetchJson(PLACES_API + "?" + new URLSearchParams({ q: q, limit: "10", kind: "city" }), function (body, error) {
+    done(body.places.map(function (place) { return { label: place.label, hint: placeContext(place), id: place.id }; }), error);
+  }, { places: [] });
+}, function (item) { $("home-place").value = item.id; homeLabel = item.label; syncHome(); changed(); });
+$("home-search").addEventListener("blur", function () {
+  if (!$("home-search").value.trim()) { $("home-place").value = ""; homeLabel = ""; syncHome(); changed(); }
 });
 combo($("custom-family-search"), $("custom-family-search-results"), function (q, done) {
   done(options.role_families.filter(function (code) { return fold(familyLabel(code)).indexOf(fold(q)) >= 0; }).map(function (code) { return { label: familyLabel(code), value: code }; }));
@@ -1865,12 +1911,18 @@ if (cvDialog && typeof cvDialog.showModal === "function") {
   all("[data-cv-open]", document).forEach(function (b) { b.hidden = true; });
 }
 
+// The last copy first (same tab, same account): the form is there at once,
+// then the server's, unless the reader has started editing.
+var cachedPrefs = window.TJCache ? window.TJCache.get("prefs") : null;
+if (cachedPrefs) { try { show(cachedPrefs); } catch (e) { cachedPrefs = null; } }
 fetch(API, { headers: { Accept: "application/json" } }).then(function (response) {
   if (response.status === 401) { window.location = LOGIN; return null; }
   if (!response.ok) { throw new Error(String(response.status)); }
   return response.json();
 }).then(function (payload) {
-  if (payload) { show(payload); }
+  if (!payload) { return; }
+  if (window.TJCache) { window.TJCache.set("prefs", payload); }
+  if (!cachedPrefs || (!dirty && JSON.stringify(payload) !== JSON.stringify(cachedPrefs))) { show(payload); }
 }).catch(function () {
   el.dirty.textContent = t("Loading failed");
   showError(null, t("Could not load your expectations. Reload the page."));

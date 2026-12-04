@@ -138,7 +138,9 @@ class OpportunityWorkspace:
         raise LookupError(lazy("unknown target"))
 
     def shortlist(self, *, user_id):
-        # Favourites and applications stay available after the ad expires.
+        # The "to apply" list and applications stay available after the ad
+        # expires. Not the rating: a 4 says the offer is good, not that one
+        # is going after it (2026-12-04).
         with self.db._conn() as conn:
             jobs = conn.execute("""
                 SELECT j.id, j.company, j.title, j.score, j.location, f.rating,
@@ -146,9 +148,11 @@ class OpportunityWorkspace:
                 FROM jobs j
                 LEFT JOIN feedback f ON f.job_id=j.id AND f.user_id=?
                 LEFT JOIN applications a ON a.job_id=j.id AND a.user_id=?
-                WHERE f.vote='up' OR (a.status IS NOT NULL AND a.status != 'rejected')
+                LEFT JOIN shortlist s ON s.job_id=j.id AND s.user_id=?
+                WHERE s.job_id IS NOT NULL
+                   OR (a.status IS NOT NULL AND a.status != 'rejected')
                 ORDER BY coalesce(f.rating, 0) DESC, coalesce(j.score, 0) DESC, j.id
-            """, (user_id, user_id)).fetchall()
+            """, (user_id, user_id, user_id)).fetchall()
             accounts = conn.execute("""
                 SELECT id, name, city, priority, status FROM outreach_accounts
                 WHERE status != 'clos' AND user_id = ? ORDER BY priority, name, id

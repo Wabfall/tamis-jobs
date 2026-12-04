@@ -1,11 +1,10 @@
 // src/desk/static/session-banner.js
 "use strict";
 
-// Loaded by every page. Three roles, and nothing else:
+// Loaded by every page. Two roles, and nothing else (the admin link lives in the account menu):
 // - under "view as", a permanent banner saying whose account this is, that
 //   everything is read-only, and a button to go back;
 //   the page is marked `data-read-only` for the forms that write;
-// - for an admin, an "Admin" link in the header;
 // - at 80 % then 100 % of the month's LLM budget, a banner saying so.
 // A 401 (sign-in page, expired session) keeps it silent: redirecting is not
 // its job, the batch 1 middleware handles it.
@@ -31,7 +30,9 @@
   }
 
   function showBanner(me) {
+    if (document.querySelector("[data-view-as-banner]")) return;
     var bar = document.createElement("div");
+    bar.setAttribute("data-view-as-banner", "");
     bar.setAttribute("role", "status");
     bar.style.cssText = "position:sticky;top:0;z-index:50;display:flex;gap:12px;" +
       "align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 16px;" +
@@ -52,6 +53,8 @@
   function euros(value) { return window.I18N.number(value, 2) + " €"; }
 
   function showBudget(budget) {
+    var old = document.querySelector("[data-budget-banner]");
+    if (old) old.remove();
     var full = budget.level === "exhausted";
     var bar = document.createElement("div");
     bar.setAttribute("role", "status");
@@ -67,20 +70,14 @@
     document.body.insertBefore(bar, document.body.firstChild);
   }
 
-  function addAdminLink() {
-    var host = document.querySelector("header nav") || document.querySelector("header");
-    if (!host || host.querySelector('a[href="/board/admin"]')) return;
-    var link = document.createElement("a");
-    link.href = "/board/admin";
-    link.textContent = "Admin";
-    host.appendChild(link);
-  }
 
-  fetch("/board/api/me", { credentials: "same-origin", headers: { Accept: "application/json" } })
-    .then(function (response) { return response.ok ? response.json() : null; })
-    .then(function (me) {
+  // The cached copy first (shell.js keeps it), so the bars are there from
+  // the first paint instead of pushing the page down a moment later.
+  function apply(me) {
       if (!me) return;
+      var old = document.querySelector("[data-budget-banner]");
       if (me.budget && me.budget.level && me.budget.level !== "ok") showBudget(me.budget);
+      else if (old) old.remove();
       if (me.impersonator) {
         showBanner(me);
         // The pages that write disable their buttons rather than fail in 403
@@ -89,7 +86,14 @@
         document.documentElement.setAttribute("data-read-only", "");
         document.dispatchEvent(new CustomEvent("jobboard:read-only"));
       }
-      else if (me.is_admin) addAdminLink();
+  }
+  var cached = window.TJCache ? window.TJCache.get("me") : null;
+  if (cached) apply(cached);
+  fetch("/board/api/me", { credentials: "same-origin", headers: { Accept: "application/json" } })
+    .then(function (response) { return response.ok ? response.json() : null; })
+    .then(function (me) {
+      if (me && window.TJCache) window.TJCache.set("me", me);
+      if (!cached || JSON.stringify(me) !== JSON.stringify(cached)) apply(me);
     })
     .catch(function () { /* network down: the page works without a banner */ });
 })();

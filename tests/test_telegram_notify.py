@@ -409,3 +409,23 @@ async def test_an_unlinked_owner_makes_the_cycle_alert_fail_loudly(db, users):
     with pytest.raises(NoChatLinked):
         await CycleChannel(RecordingNotifier(), db, users,
                            multi_user=False).send_alert(make_job())
+
+
+async def test_a_followed_company_alerts_whatever_the_score(db, users):
+    """The star on a company: its new offers are news, even below the threshold."""
+    from src import user_prefs
+    boss = owner(users, chat_id="42")
+    user_prefs.save(db, boss.id, user_prefs.validate({"companies_watch": ["Algolia"]}))
+    followed = make_job(url="https://x/followed", company="Algolia SAS")
+    other = make_job(url="https://x/other", company="Ailleurs")
+    scores = FakeScores(pending={boss.id: [(followed, {"score": 40}), (other, {"score": 40})]})
+    notifier = RecordingNotifier()
+    await send_personal_alerts(db, notifier, users, scores, prefs_for=lambda uid: prefs(alert=80))
+    assert [job.id for _, kind, job in notifier.sent if kind == "alert"] == [followed.id]
+
+
+def test_company_followed_matches_like_liked_companies():
+    from src.preferences import company_followed
+    assert company_followed(make_job(company="Decathlon Digital"), ["decathlon"])
+    assert not company_followed(make_job(company="Oxylane Decathlon"), ["decathlon"])
+    assert not company_followed(make_job(company="Decathlon"), [])
